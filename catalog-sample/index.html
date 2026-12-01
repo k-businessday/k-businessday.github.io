@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>K-BUSINESS DAY 2026 · Online Catalog (sample)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
 <style>
 /* Tokens. Volume accents are fixed project colors; everything else is paper, ink, slate. */
 :root{--paper:#FBFAF8;--panel:#FFFFFF;--ink:#16181D;--slate:#646B78;--hair:#E6E4DF;--soft:#F1EFEA;
- --accent:#A8324F;--accent-ink:#FFFFFF;--tint:#F8EEF1;--font:Manrope,'Noto Sans KR',system-ui,sans-serif}
+ --accent:#A8324F;--accent-ink:#FFFFFF;--tint:#F8EEF1;--font:Manrope,'Noto Sans KR','Noto Sans SC','Noto Sans Thai',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -25,9 +25,8 @@ button{font:inherit;color:inherit}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.01em}.brand small{display:block;font-weight:500;font-size:12.5px;color:var(--slate);letter-spacing:0}
 .when{font-size:13px;color:var(--slate)}
 .mast .right{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.lang{display:inline-flex;border:1px solid var(--hair);border-radius:999px;padding:3px;background:var(--paper)}
-.lang button{border:0;background:none;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--slate);cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);border-radius:999px;padding:0 12px 0 10px;background:var(--paper);color:var(--slate);height:36px}
+.lang select{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);outline:none;cursor:pointer}
 .mt{font-size:12.5px;color:var(--slate);background:var(--soft);padding:7px 24px;text-align:center}
 .vols{background:var(--panel);border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:5}
 .vols .wrap{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
@@ -117,7 +116,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div class="sample"><div class="wrap">시험판 · 접수 자료(선정 전) 중 산업군별 1개사씩 무작위 8개사. 영상이 있는 기업은 제품 사진 옆에서 바로 재생됩니다. 바이어·거래 조건은 가상/미입력.</div></div>
-<header class="mast"><div class="wrap"><div class="brand">K-BUSINESS DAY 2026<small>Online catalog of participating Korean companies</small></div><div class="right"><div class="when" data-t="when">22–23 December 2026 · COEX, Seoul</div><div class="lang" role="group" aria-label="Language"><button data-l="en">English</button><button data-l="vi">Tiếng Việt</button></div></div></div></header>
+<header class="mast"><div class="wrap"><div class="brand">K-BUSINESS DAY 2026<small>Online catalog of participating Korean companies</small></div><div class="right"><div class="when" data-t="when">22–23 December 2026 · COEX, Seoul</div><label class="lang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="langsel" aria-label="Language"></select></label></div></div></header>
 <div class="mt" id="mtnote" hidden></div>
 <nav class="vols"><div class="wrap" id="tabs" role="tablist"></div></nav>
 <main class="wrap" id="main"></main>
@@ -141,15 +140,42 @@ const T={
   vol:{'Beauty & Health':'Làm đẹp & Sức khỏe','Fashion & Textile':'Thời trang & Dệt may','Lifestyle':'Phong cách sống','Fine Food':'Thực phẩm'},volNo:n=>`Tập ${n}`,
   blurb:{'Beauty & Health':'Chăm sóc da, mỹ phẩm, chăm sóc cá nhân và thiết bị y tế.','Fashion & Textile':'Vải, trang phục, phụ kiện và trang sức.','Lifestyle':'Đồ gia dụng, nội thất, văn phòng phẩm, đồ mẹ và bé.','Fine Food':'Thực phẩm chế biến, đồ uống và nguyên liệu.'},
   ch:{'Beauty':'Mỹ phẩm','Medical devices':'Thiết bị y tế','Textile & fashion':'Dệt may & thời trang','Living':'Đồ gia dụng','Furniture & interior':'Nội thất','Stationery':'Văn phòng phẩm','Baby & maternity':'Mẹ & bé','Food':'Thực phẩm'},
-  mt:'Phần tiếng Việt được dịch tự động từ bản tiếng Anh do doanh nghiệp cung cấp, để tham khảo. Khi có khác biệt, bản tiếng Anh là bản gốc.'}};
-let L='en', VI={};
+  mt:'Phần tiếng Việt được dịch tự động từ bản tiếng Anh do doanh nghiệp cung cấp, để tham khảo. Khi có khác biệt, bản tiếng Anh là bản gốc.'},
+ zh:{sub:'参展韩国企业在线目录',when:'2026年12月22–23日 · 首尔 COEX',allCh:'全部章节',allCode:'全部产品代码',search:'公司或产品',count:(a,b)=>`本卷 ${b} 家企业中的 ${a} 家`,none:'没有符合筛选条件的企业。',videos:n=>`${n} 个视频`,photoNo:'未收到照片',photoBig:'未收到照片<br>（文件超过 10 MB）',noVideo:'该产品<br>企业未提交视频',watch:'观看产品视频',capShort:'竖版短视频 · 来自企业的 YouTube',cap:'视频 · 来自企业的 YouTube',about:'企业介绍',product:(i,n)=>`产品 ${i} / ${n}`,brand:'品牌',page:'企业官网的产品页面',why:'产品亮点。',coNo:'企业编号',products:'产品',certs:'认证',exports:'出口市场',updated:'更新',todo:'由企业补充',logoNo:'未收到标志',wa:'通过 WhatsApp 联系',req:'申请其他产品',terms:'交易条件',termsText:'销售单位、最小起订量、每箱数量、交货期和年供应能力由企业在入选后通过自己的编辑页面填写。价格在洽谈会上商议。',foot:'本样本从 840 家申请企业中按行业各选 1 家，共 8 家。产品视频为企业在配对申请表中提交的 YouTube 链接，可在本页直接播放。价格在洽谈会上商议，不在此显示。',loadErr:'无法加载样本数据，请刷新页面。',
+  vol:{'Beauty & Health':'美妆与健康','Fashion & Textile':'时尚与纺织','Lifestyle':'生活方式','Fine Food':'精选食品'},volNo:n=>`第 ${n} 卷`,
+  blurb:{'Beauty & Health':'护肤、化妆品、个人护理和医疗器械。','Fashion & Textile':'面料、服装、配饰和首饰。','Lifestyle':'家居、家具、文具、母婴用品。','Fine Food':'加工食品、饮料和原料。'},
+  ch:{'Beauty':'美妆','Medical devices':'医疗器械','Textile & fashion':'纺织与时尚','Living':'家居','Furniture & interior':'家具与室内','Stationery':'文具','Baby & maternity':'母婴','Food':'食品'},
+  mt:'中文内容由企业提供的英文版自动翻译而成，仅供参考。如有出入，以英文版为准。'},
+ th:{sub:'แคตตาล็อกออนไลน์ของบริษัทเกาหลีที่เข้าร่วม',when:'22–23 ธันวาคม 2026 · COEX กรุงโซล',allCh:'ทุกหมวด',allCode:'ทุกรหัสสินค้า',search:'ชื่อบริษัทหรือสินค้า',count:(a,b)=>`${a} จาก ${b} บริษัทในเล่มนี้`,none:'ไม่มีบริษัทที่ตรงกับตัวกรอง',videos:n=>`${n} วิดีโอ`,photoNo:'ยังไม่ได้รับรูปภาพ',photoBig:'ยังไม่ได้รับรูปภาพ<br>(ไฟล์เกิน 10 MB)',noVideo:'บริษัทยังไม่ได้ส่งวิดีโอ<br>สำหรับสินค้านี้',watch:'ดูวิดีโอสินค้า',capShort:'วิดีโอสั้นแนวตั้ง · จาก YouTube ของบริษัท',cap:'วิดีโอ · จาก YouTube ของบริษัท',about:'เกี่ยวกับบริษัท',product:(i,n)=>`สินค้า ${i} จาก ${n}`,brand:'แบรนด์',page:'หน้าสินค้าบนเว็บไซต์ของบริษัท',why:'จุดเด่น',coNo:'รหัสบริษัท',products:'สินค้า',certs:'การรับรอง',exports:'ตลาดส่งออก',updated:'อัปเดต',todo:'บริษัทจะกรอกเพิ่มเติม',logoNo:'ยังไม่ได้รับโลโก้',wa:'แชทผ่าน WhatsApp',req:'ขอดูสินค้าอื่นเพิ่มเติม',terms:'เงื่อนไขการค้า',termsText:'หน่วยขาย จำนวนสั่งซื้อขั้นต่ำ จำนวนต่อหีบห่อ ระยะเวลาส่งมอบ และกำลังการผลิตต่อปี บริษัทจะกรอกในหน้าจอแก้ไขของตนหลังผ่านการคัดเลือก ราคาจะพูดคุยกันในการเจรจา',foot:'ตัวอย่างนี้แสดง 8 บริษัทจากผู้สมัคร 840 ราย อุตสาหกรรมละ 1 บริษัท วิดีโอสินค้าเป็นลิงก์ YouTube ที่บริษัทส่งมาในแบบฟอร์มจับคู่ และเล่นได้ในหน้านี้ ราคาจะพูดคุยกันในการเจรจาและไม่แสดงที่นี่',loadErr:'โหลดข้อมูลตัวอย่างไม่สำเร็จ กรุณาโหลดหน้าใหม่',
+  vol:{'Beauty & Health':'ความงามและสุขภาพ','Fashion & Textile':'แฟชั่นและสิ่งทอ','Lifestyle':'ไลฟ์สไตล์','Fine Food':'อาหาร'},volNo:n=>`เล่มที่ ${n}`,
+  blurb:{'Beauty & Health':'ผลิตภัณฑ์ดูแลผิว เครื่องสำอาง ของใช้ส่วนตัว และเครื่องมือแพทย์','Fashion & Textile':'ผ้า เสื้อผ้า เครื่องประดับ และจิวเวลรี่','Lifestyle':'ของใช้ในบ้าน เฟอร์นิเจอร์ เครื่องเขียน สินค้าแม่และเด็ก','Fine Food':'อาหารแปรรูป เครื่องดื่ม และวัตถุดิบ'},
+  ch:{'Beauty':'ความงาม','Medical devices':'เครื่องมือแพทย์','Textile & fashion':'สิ่งทอและแฟชั่น','Living':'ของใช้ในบ้าน','Furniture & interior':'เฟอร์นิเจอร์และตกแต่งภายใน','Stationery':'เครื่องเขียน','Baby & maternity':'แม่และเด็ก','Food':'อาหาร'},
+  mt:'เนื้อหาภาษาไทยแปลอัตโนมัติจากต้นฉบับภาษาอังกฤษที่บริษัทจัดทำ เพื่อใช้อ้างอิง หากมีความแตกต่าง ให้ยึดต้นฉบับภาษาอังกฤษ'},
+ tr:{sub:'Katılımcı Kore firmalarının çevrim içi kataloğu',when:'22–23 Aralık 2026 · COEX, Seul',allCh:'Tüm bölümler',allCode:'Tüm ürün kodları',search:'Firma veya ürün',count:(a,b)=>`Bu ciltteki ${b} firmadan ${a} tanesi`,none:'Bu filtrelere uyan firma yok.',videos:n=>`${n} video`,photoNo:'Fotoğraf alınmadı',photoBig:'Fotoğraf alınmadı<br>(dosya 10 MB üzeri)',noVideo:'Bu ürün için<br>video gönderilmedi',watch:'Ürün videosunu izle',capShort:'Kısa, dikey · firmanın YouTube kanalından',cap:'Video · firmanın YouTube kanalından',about:'Firma hakkında',product:(i,n)=>`Ürün ${i} / ${n}`,brand:'Marka',page:'Firmanın sitesindeki ürün sayfası',why:'Öne çıkan yönü.',coNo:'Firma no.',products:'Ürünler',certs:'Sertifikalar',exports:'İhracat pazarları',updated:'Güncelleme',todo:'firma tarafından tamamlanacak',logoNo:'Logo alınmadı',wa:'WhatsApp ile yazın',req:'Başka bir ürün isteyin',terms:'Ticari koşullar',termsText:'Satış birimi, minimum sipariş, koli içi adet, teslim süresi ve yıllık tedarik kapasitesi, seçim sonrasında firma tarafından kendi düzenleme ekranından girilir. Fiyatlar görüşmede konuşulur.',foot:'Bu örnek, 840 başvurudan her sektörden birer olmak üzere 8 firmayı gösterir. Ürün videoları firmaların eşleştirme formunda verdiği YouTube bağlantılarıdır ve bu sayfada oynatılır. Fiyatlar görüşmede konuşulur, burada gösterilmez.',loadErr:'Örnek veriler yüklenemedi. Sayfayı yenileyin.',
+  vol:{'Beauty & Health':'Güzellik ve Sağlık','Fashion & Textile':'Moda ve Tekstil','Lifestyle':'Yaşam Tarzı','Fine Food':'Gıda'},volNo:n=>`Cilt ${n}`,
+  blurb:{'Beauty & Health':'Cilt bakımı, kozmetik, kişisel bakım ve tıbbi cihazlar.','Fashion & Textile':'Kumaş, giyim, aksesuar ve takı.','Lifestyle':'Ev, mobilya, kırtasiye, bebek ve anne ürünleri.','Fine Food':'İşlenmiş gıda, içecek ve hammaddeler.'},
+  ch:{'Beauty':'Güzellik','Medical devices':'Tıbbi cihazlar','Textile & fashion':'Tekstil ve moda','Living':'Ev eşyası','Furniture & interior':'Mobilya ve iç mekân','Stationery':'Kırtasiye','Baby & maternity':'Bebek ve anne','Food':'Gıda'},
+  mt:'Türkçe metinler, firmaların sağladığı İngilizce metinden otomatik çevrilmiştir ve bilgi amaçlıdır. Farklılık olduğunda İngilizce metin esastır.'},
+ id:{sub:'Katalog daring perusahaan Korea peserta',when:'22–23 Desember 2026 · COEX, Seoul',allCh:'Semua bab',allCode:'Semua kode produk',search:'Perusahaan atau produk',count:(a,b)=>`${a} dari ${b} perusahaan di volume ini`,none:'Tidak ada perusahaan yang cocok dengan filter ini.',videos:n=>`${n} video`,photoNo:'Foto belum diterima',photoBig:'Foto belum diterima<br>(file lebih dari 10 MB)',noVideo:'Tidak ada video<br>untuk produk ini',watch:'Tonton video produk',capShort:'Video pendek, vertikal · dari YouTube perusahaan',cap:'Video · dari YouTube perusahaan',about:'Tentang perusahaan',product:(i,n)=>`Produk ${i} dari ${n}`,brand:'Merek',page:'Halaman produk di situs perusahaan',why:'Keunggulan.',coNo:'No. perusahaan',products:'Produk',certs:'Sertifikasi',exports:'Pasar ekspor',updated:'Diperbarui',todo:'akan dilengkapi oleh perusahaan',logoNo:'Logo belum diterima',wa:'Chat via WhatsApp',req:'Minta produk lain',terms:'Syarat perdagangan',termsText:'Satuan jual, pesanan minimum, jumlah per kemasan, waktu pengiriman, dan kapasitas pasokan tahunan diisi oleh perusahaan di layar penyuntingannya sendiri setelah terpilih. Harga dibahas saat pertemuan.',foot:'Contoh ini menampilkan 8 dari 840 pendaftar, satu per industri. Video produk dikirim oleh masing-masing perusahaan sebagai tautan YouTube pada formulir pencocokan dan diputar di halaman ini. Harga dibahas saat pertemuan dan tidak ditampilkan di sini.',loadErr:'Data contoh tidak dapat dimuat. Muat ulang halaman.',
+  vol:{'Beauty & Health':'Kecantikan & Kesehatan','Fashion & Textile':'Mode & Tekstil','Lifestyle':'Gaya Hidup','Fine Food':'Makanan'},volNo:n=>`Volume ${n}`,
+  blurb:{'Beauty & Health':'Perawatan kulit, kosmetik, perawatan pribadi, dan alat kesehatan.','Fashion & Textile':'Kain, pakaian, aksesori, dan perhiasan.','Lifestyle':'Rumah tangga, furnitur, alat tulis, perlengkapan bayi dan ibu.','Fine Food':'Makanan olahan, minuman, dan bahan baku.'},
+  ch:{'Beauty':'Kecantikan','Medical devices':'Alat kesehatan','Textile & fashion':'Tekstil & mode','Living':'Rumah tangga','Furniture & interior':'Furnitur & interior','Stationery':'Alat tulis','Baby & maternity':'Bayi & ibu','Food':'Makanan'},
+  mt:'Teks bahasa Indonesia diterjemahkan secara otomatis dari teks bahasa Inggris yang disediakan perusahaan, sebagai referensi. Jika ada perbedaan, teks bahasa Inggris yang berlaku.'},
+ ru:{sub:'Онлайн-каталог корейских компаний-участниц',when:'22–23 декабря 2026 · COEX, Сеул',allCh:'Все разделы',allCode:'Все коды продукции',search:'Компания или продукт',count:(a,b)=>`${a} из ${b} компаний в этом томе`,none:'Нет компаний, соответствующих фильтрам.',videos:n=>`${n} видео`,photoNo:'Фото не получено',photoBig:'Фото не получено<br>(файл больше 10 МБ)',noVideo:'Видео для этого продукта<br>не предоставлено',watch:'Смотреть видео о продукте',capShort:'Короткое вертикальное видео · с YouTube компании',cap:'Видео · с YouTube компании',about:'О компании',product:(i,n)=>`Продукт ${i} из ${n}`,brand:'Бренд',page:'Страница продукта на сайте компании',why:'Чем выделяется.',coNo:'Номер компании',products:'Продукция',certs:'Сертификаты',exports:'Экспорт в',updated:'Обновлено',todo:'будет заполнено компанией',logoNo:'Логотип не получен',wa:'Написать в WhatsApp',req:'Запросить другой продукт',terms:'Условия сделки',termsText:'Единицу продажи, минимальный заказ, количество в упаковке, срок поставки и годовой объём поставок компания вносит на своей странице редактирования после отбора. Цены обсуждаются на встрече.',foot:'В этом образце показаны 8 из 840 компаний-заявителей, по одной на отрасль. Видео о продуктах предоставлены компаниями в виде ссылок YouTube в анкете и воспроизводятся на этой странице. Цены обсуждаются на встрече и здесь не показываются.',loadErr:'Не удалось загрузить данные образца. Обновите страницу.',
+  vol:{'Beauty & Health':'Красота и здоровье','Fashion & Textile':'Мода и текстиль','Lifestyle':'Товары для дома','Fine Food':'Продукты питания'},volNo:n=>`Том ${n}`,
+  blurb:{'Beauty & Health':'Уход за кожей, косметика, средства гигиены и медицинские изделия.','Fashion & Textile':'Ткани, одежда, аксессуары и украшения.','Lifestyle':'Дом, мебель, канцелярия, товары для детей и мам.','Fine Food':'Пищевые продукты, напитки и ингредиенты.'},
+  ch:{'Beauty':'Красота','Medical devices':'Медицинские изделия','Textile & fashion':'Текстиль и мода','Living':'Товары для дома','Furniture & interior':'Мебель и интерьер','Stationery':'Канцелярия','Baby & maternity':'Детские товары','Food':'Продукты питания'},
+  mt:'Русский текст переведён автоматически с английского текста, предоставленного компанией, и носит справочный характер. При расхождениях приоритет имеет английский текст.'}};
+const LANGS={en:'English',zh:'中文',vi:'Tiếng Việt',th:'ไทย',tr:'Türkçe',id:'Bahasa Indonesia',ru:'Русский'};
+let L='en', TR={};
 let t=T.en;
-const tx=(c,k)=>(L==='vi'&&VI[c.id]&&VI[c.id][k])||c[k];
-const ptx=(c,p,k)=>(L==='vi'&&VI[c.id]&&VI[c.id].products[p.n-1]&&VI[c.id].products[p.n-1][k])||p[k];
-function setLang(l){L=(l==='vi'&&Object.keys(VI).length)?'vi':'en';t=T[L];document.documentElement.lang=L;try{localStorage.setItem('kbd-lang',L)}catch(e){}
- document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
- document.querySelector('[data-t="when"]').textContent=t.when;document.querySelector('.brand small').textContent=t.sub;
- const m=document.getElementById('mtnote');m.textContent=t.mt;m.hidden=!t.mt;route();}
+const tx=(c,k)=>(TR[L]&&TR[L][c.id]&&TR[L][c.id][k])||c[k];
+const ptx=(c,p,k)=>(TR[L]&&TR[L][c.id]&&TR[L][c.id].products[p.n-1]&&TR[L][c.id].products[p.n-1][k])||p[k];
+function setLang(l){if(!T[l])l='en';
+ const go=()=>{L=l;t=T[L];document.documentElement.lang=L==='zh'?'zh-CN':L;try{localStorage.setItem('kbd-lang',L)}catch(e){}
+  $('#langsel').value=L;$('[data-t="when"]').textContent=t.when;$('.brand small').textContent=t.sub;
+  const m=$('#mtnote');m.textContent=t.mt;m.hidden=!t.mt;route();};
+ if(l==='en'||TR[l])go();else fetch(l+'.json').then(r=>r.json()).then(j=>{TR[l]=j;go();}).catch(()=>{TR[l]={};go();});}
 let C=[], vol='Beauty & Health', ch='', code='', q='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -191,8 +217,9 @@ function renderCompany(c){vol=c.vol;applyVol();renderTabs();
 function route(){const id=location.hash.replace('#','');const c=C.find(x=>x.id===id);if(c)renderCompany(c);else{applyVol();renderTabs();renderList();}}
 $('#tabs').onclick=e=>{const t=e.target.closest('button');if(!t)return;vol=t.dataset.v;ch='';code='';q='';if(location.hash)location.hash='';else route();};
 window.addEventListener('hashchange',route);
-document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('vi.json').then(r=>r.json()).catch(()=>({}))]).then(([d,v])=>{C=d;VI=v;let l='en';try{l=localStorage.getItem('kbd-lang')||((navigator.language||'').toLowerCase().startsWith('vi')?'vi':'en')}catch(e){}setLang(l);}).catch(()=>{$('#main').innerHTML=`<p class="empty">${t.loadErr}</p>`;});
+$('#langsel').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#langsel').onchange=e=>setLang(e.target.value);
+fetch('data.json').then(r=>r.json()).then(d=>{C=d;let l='en';try{const nav=(navigator.language||'').toLowerCase();const guess=nav.startsWith('zh')?'zh':Object.keys(LANGS).find(k=>nav.startsWith(k))||'en';l=localStorage.getItem('kbd-lang')||guess}catch(e){}setLang(l);}).catch(()=>{$('#main').innerHTML=`<p class="empty">${t.loadErr}</p>`;});
 </script>
 </body>
 </html>
