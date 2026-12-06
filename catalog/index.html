@@ -75,15 +75,18 @@ a{color:inherit}button{font:inherit;color:inherit}
 .about h2,.product h2,.terms h2{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--slate)}
 .about p{margin:0;max-width:78ch;white-space:pre-line}
 .product{background:var(--panel);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
-.product .media{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--hair)}
+.product .media{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--hair)}
 .product .media.one{grid-template-columns:1fr}
-.product .media>*{min-height:300px}
+.product .media>.photo{min-height:360px}
+.product .media>.video{aspect-ratio:16/9;border-top:1px solid var(--hair)}
+.product .media>.video.shorts{aspect-ratio:auto;height:640px}
+.product .media>.video.extv{aspect-ratio:auto;min-height:150px}
 .photo{background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .photo img{max-width:82%;max-height:82%;object-fit:contain}.photo.sq img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
 .photo .nophoto{font-size:13px;color:var(--slate);text-align:center;padding:20px}
 .video{background:#0E0F12;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .video .player{position:relative;width:100%;height:100%}
-.video.shorts .player{width:auto;aspect-ratio:9/16;height:100%;max-height:420px}
+.video.shorts .player{width:auto;aspect-ratio:9/16;height:100%}
 .player img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .play{position:absolute;inset:0;width:100%;height:100%;border:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 55%);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff}
@@ -125,7 +128,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .allh{font-size:1.25rem;margin:8px 0 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .allh .clear{font:inherit;font-size:.85rem;font-weight:500;border:1px solid var(--hair);background:var(--panel);color:var(--accent);border-radius:999px;padding:4px 12px;cursor:pointer}
 @media (max-width:900px){.ix{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:900px){.page{grid-template-columns:1fr}.side{position:static}.product .media{grid-template-columns:1fr}.product .media>*{min-height:240px}.video.shorts .player{height:420px}}
+@media (max-width:900px){.page{grid-template-columns:1fr}.side{position:static}.product .media{grid-template-columns:1fr}.product .media>.photo{min-height:260px}.product .media>.video.shorts{height:560px}}
 @media (max-width:560px){.hero{padding:26px 22px 22px;min-height:150px}.field input[type=search]{width:140px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .body{padding:12px}.product .text,.about{padding:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -219,7 +222,7 @@ function renderList(keepFocus){const searching=!!q.trim();const box=$('#all');if
 /* Company page */
 function videoBox(p){const v=p.video;if(!v)return '';
  if(v.yt)return `<div class="video ${v.shorts?'shorts':''}"><div class="player" data-yt="${v.yt}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><button class="play" aria-label="Play product video"><b>${playIcon}</b><span>Watch the product video</span></button></div><div class="cap">${v.shorts?'Short, vertical · ':''}from the company's YouTube</div></div>`;
- return `<div class="video"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" style="color:#fff;border-color:#555" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
+ return `<div class="video extv"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" style="color:#fff;border-color:#555" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
 function product(p,c){const vb=videoBox(p);
  const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">Photo to follow</span></div>`;
  return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>Product ${p.n} of ${c.products.length}</h2><h3>${esc(p.name)}</h3>
