@@ -196,7 +196,7 @@ function renderIntro(v,toList){vol=v;applyVol(v);renderTabs(v);const x=VOL[v];co
 function toAll(){const el=$('#all');if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-12);}
 
 /* Company list */
-function hay(c){return (c.name+' '+c.p.join(' ')+' '+c.cats.join(' ')+' '+c.id).toLowerCase();}
+function hay(c){return (c.name+' '+c.p.join(' ')+' '+c.ac.join(' ')+' '+c.id).toLowerCase();}
 function list(){const s=q.trim().toLowerCase();return C.filter(c=>(s?hay(c).includes(s):c.vol===vol)&&(!cat||c.cats.includes(cat))&&(!ch||c.ch===ch)&&(!vonly||c.v>0));}
 function card(c){const nv=c.v;const vf=nv?`<span class="vflag">${camIcon}${nv} video${nv>1?'s':''}</span>`:'';
  const media=c.th?`<div class="media ${c.tr?'':'sq'}"><img src="${img(c.id,c.th,'s')}" alt="" loading="lazy" decoding="async">${vf}</div>`:`<div class="media"><span class="nophoto">Photo to follow</span>${vf}</div>`;

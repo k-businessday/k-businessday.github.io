@@ -43,6 +43,11 @@ for p in P:
 
 VOL = {'BEA': 'Beauty & Health', 'MED': 'Beauty & Health', 'TEX': 'Fashion & Textile',
        'LIF': 'Lifestyle', 'FUR': 'Lifestyle', 'STA': 'Lifestyle', 'BAB': 'Lifestyle', 'FOD': 'Fine Food'}
+# Product codes that belong to each volume. A product coded in another volume's industry
+# (e.g. a shampoo from a food company) stays on the company page and in search,
+# but is not listed among this volume's product categories.
+VOLP = {'Beauty & Health': ('BEA', 'MED'), 'Fashion & Textile': ('TEX',),
+        'Lifestyle': ('LIF', 'FUR', 'STA', 'BAB'), 'Fine Food': ('FOD',)}
 CH = {'BEA': 'Beauty', 'MED': 'Medical devices', 'TEX': 'Textile & fashion', 'LIF': 'Living',
       'FUR': 'Furniture & interior', 'STA': 'Stationery', 'BAB': 'Baby & maternity', 'FOD': 'Food'}
 YT = re.compile(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/))([A-Za-z0-9_-]{11})')
@@ -120,7 +125,8 @@ for p in P:
     index.append({
         'id': k, 'vol': VOL[ind], 'ch': CH[ind], 'name': detail['name'],
         'p': [x['name'] for x in prods], 'codes': sorted({x['code'] for x in prods if x['code']}),
-        'cats': sorted({x['cat'] for x in prods if x['cat']}),
+        'cats': list(dict.fromkeys(x['cat'] for x in prods if x['cat'] and x['code'][:3] in VOLP[VOL[ind]])),
+        'ac': list(dict.fromkeys(x['cat'] for x in prods if x['cat'])),
         'th': thumb, 'tr': (img[thumb]['alpha'] if thumb else False),
         'v': sum(1 for x in prods if x['video'] and x['video'].get('yt')),
         'x': detail['exports'],
