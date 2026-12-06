@@ -1,0 +1,126 @@
+"""Build the public catalog data from the PCO product list (선정 737개사).
+
+Usage: python3 tools/catalog_build.py plist.json master.json
+  plist.json  - values of 「00_참여기업 제품 목록 (선정 737개사)」 tab 「참여기업 제품 목록」 (row 1 = headers)
+  master.json - values of 통합시트 「기업정보」 (row 1 = headers); used only for 카탈로그 게재 동의
+Writes (relative to the repo root):
+  catalog/index.json      - light list for the card grid
+  catalog/c/<관리번호>.json - one detail file per company
+Columns are read by header name. Public scope (D1): no contact person, PCO, 사업자번호, 대표자.
+"""
+import json, os, re, sys
+from collections import Counter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog_en import code_label, btype, exports, certs, no_hangul
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+plist = json.load(open(sys.argv[1], encoding='utf-8'))
+master = json.load(open(sys.argv[2], encoding='utf-8'))
+images = json.load(open(os.path.join(ROOT, 'catalog/img/images.json'), encoding='utf-8'))
+
+
+def table(rows):
+    hdr = [str(h).strip() for h in rows[0]]
+    out = []
+    for r in rows[1:]:
+        r = list(r) + [''] * (len(hdr) - len(r))
+        d = {h: str(v).strip() for h, v in zip(hdr, r)}
+        if d.get('관리번호'):
+            out.append(d)
+    return out
+
+
+P = table(plist)
+consent = {r['관리번호']: r.get('동의_카탈로그', '') for r in table(master)}
+
+VOL = {'BEA': 'Beauty & Health', 'MED': 'Beauty & Health', 'TEX': 'Fashion & Textile',
+       'LIF': 'Lifestyle', 'FUR': 'Lifestyle', 'STA': 'Lifestyle', 'BAB': 'Lifestyle', 'FOD': 'Fine Food'}
+CH = {'BEA': 'Beauty', 'MED': 'Medical devices', 'TEX': 'Textile & fashion', 'LIF': 'Living',
+      'FUR': 'Furniture & interior', 'STA': 'Stationery', 'BAB': 'Baby & maternity', 'FOD': 'Food'}
+YT = re.compile(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/))([A-Za-z0-9_-]{11})')
+MARK = re.compile(r'\s*[①②③④⑤⑥⑦⑧⑨⑩]\s*')
+PLACEHOLDER = re.compile(r'^\s*(e\.g\.|예\s*[:：]|예시|N/A|해당\s*없음|없음|-|x)\s*$', re.I)
+
+
+def clean(t):
+    t = MARK.sub(' ', t or '').strip()
+    t = re.sub(r'[​-‍﻿]', '', t)
+    t = re.sub(r'[ \t]+', ' ', t)
+    return '' if PLACEHOLDER.match(t) else t
+
+
+def url(u):
+    u = clean(u)
+    if not u or ' ' in u or '.' not in u:
+        return ''
+    return u if re.match(r'https?://', u, re.I) else 'https://' + u
+
+
+def video(u):
+    u = clean(u)
+    if not u:
+        return None
+    m = YT.search(u)
+    if m:
+        return {'yt': m.group(1), 'shorts': '/shorts/' in u}
+    return {'link': url(u)} if url(u) else None
+
+
+
+
+index, skipped = [], []
+os.makedirs(os.path.join(ROOT, 'catalog/c'), exist_ok=True)
+for p in P:
+    k = p['관리번호']
+    if consent.get(k) != '동의함':
+        skipped.append(k)
+        continue
+    ind = k[:3]
+    img = images.get(k, {})
+    prods = []
+    for n in (1, 2):
+        name = clean(p[f'대표 제품 {n} (영문)'])
+        if not name:
+            continue
+        prods.append({
+            'n': n, 'name': name, 'name_ko': clean(p[f'대표 제품 {n} (국문)']),
+            'code': code_label(p[f'제품 {n} 품목코드'])[0], 'cat': code_label(p[f'제품 {n} 품목코드'])[1],
+            'brand': no_hangul(clean(p[f'제품 {n} 브랜드명'])),
+            'intro': clean(p[f'제품 {n} 소개 (영문)']), 'why': clean(p[f'제품 {n} 차별성·경쟁력 (영문)']),
+            'certs': certs(clean(p[f'제품 {n} 해외규격인증'])), 'url': url(p[f'제품 {n} 제품 페이지 URL']),
+            'video': video(p[f'제품 {n} 제품 동영상 URL']),
+            'moq': clean(p[f'제품 {n} MOQ (최소 주문 수량)']), 'unit': clean(p[f'제품 {n} 판매 단위']),
+            'pack': clean(p[f'제품 {n} 포장 1개당 수량']),
+            'photo': ({'w': img[f'P{n}']['l'][0], 'h': img[f'P{n}']['l'][1], 'tr': img[f'P{n}']['alpha']}
+                      if f'P{n}' in img else None),
+        })
+    detail = {
+        'id': k, 'vol': VOL[ind], 'ch': CH[ind],
+        'name': clean(p['회사명(영문)']) or clean(p['회사명(국문)']), 'name_ko': clean(p['회사명(국문)']),
+        'brand': no_hangul(clean(p['브랜드명 (영문)'])) or no_hangul(clean(p['브랜드명'])),
+        'about': clean(p['회사 소개 (영문)']),
+        'address': clean(p['회사 주소 (전체)']), 'region': clean(p['소재지 (시·도 시·군·구)']),
+        'homepage': url(p['홈페이지']), 'shop': url(p['SNS·온라인몰 링크']),
+        'type': btype(p['비즈니스 형태']), 'certs': certs(clean(p['보유 인증'])),
+        'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
+        'logo': ({'tr': img['LOGO']['alpha']} if 'LOGO' in img else None),
+        'products': prods,
+    }
+    json.dump(detail, open(os.path.join(ROOT, f'catalog/c/{k}.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    thumb = next((f'P{x["n"]}' for x in prods if x['photo']), 'LOGO' if 'LOGO' in img else None)
+    index.append({
+        'id': k, 'vol': VOL[ind], 'ch': CH[ind], 'name': detail['name'], 'ko': detail['name_ko'],
+        'p': [x['name'] for x in prods], 'codes': sorted({x['code'] for x in prods if x['code']}),
+        'cats': sorted({x['cat'] for x in prods if x['cat']}),
+        'th': thumb, 'tr': (img[thumb]['alpha'] if thumb else False),
+        'v': sum(1 for x in prods if x['video'] and x['video'].get('yt')),
+    })
+
+json.dump({'updated': '2026-12-07', 'companies': index},
+          open(os.path.join(ROOT, 'catalog/index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('companies', len(index), 'skipped (no catalog consent)', skipped)
+print('by volume', Counter(c['vol'] for c in index))
+print('thumb', Counter(c['th'] or 'none' for c in index))
+vids = [x['video'] for c in index for x in json.load(open(os.path.join(ROOT, f"catalog/c/{c['id']}.json")))['products'] if x['video']]
+print('videos', len(vids), 'youtube', sum(1 for v in vids if 'yt' in v), 'links', sum(1 for v in vids if 'link' in v))
