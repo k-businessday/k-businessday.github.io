@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>K-BUSINESS DAY 2026 · Online Catalog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--paper:#FBFAF8;--panel:#FFFFFF;--ink:#16181D;--slate:#646B78;--hair:#E6E4DF;--soft:#F1EFEA;
- --accent:#A8324F;--accent-ink:#FFFFFF;--tint:#F8EEF1;--font:Manrope,'Noto Sans KR',system-ui,sans-serif}
+ --accent:#A8324F;--accent-ink:#FFFFFF;--tint:#F8EEF1;--font:Manrope,system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -101,6 +101,31 @@ a{color:inherit}button{font:inherit;color:inherit}
 .terms table{border-collapse:collapse;font-size:13.5px}.terms td,.terms th{padding:4px 18px 4px 0;text-align:left;vertical-align:top}.terms th{color:var(--slate);font-weight:600}
 .terms p{margin:8px 0 0;color:var(--slate);max-width:78ch}
 .foot{font-size:12.5px;color:var(--slate);padding:24px 0 48px;max-width:80ch}
+.cover{padding:28px 0 56px}
+.cover h1{margin:0 0 6px;font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em}
+.cover>p{margin:0 0 24px;color:var(--slate);max-width:64ch}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.book{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:300px;padding:26px 24px;border-radius:14px;background:var(--c);color:#fff;text-decoration:none;overflow:hidden}
+.book .pat{position:absolute;inset:0;opacity:.22;background-repeat:repeat}
+.book>*{position:relative}.book small{font-weight:600;opacity:.85}
+.book b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.book span{font-size:13px;opacity:.92}.book:hover{filter:brightness(1.06)}
+.intro .hero{min-height:280px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:14px;overflow:hidden;margin:0 0 22px}
+.stats div{background:var(--panel);padding:18px 20px}.stats b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--accent)}.stats span{font-size:13px;color:var(--slate)}
+.ix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px;margin-bottom:22px}
+.box{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:22px 24px}
+.box h2{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--slate)}
+.box p{margin:0 0 10px;max-width:70ch}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{border-top:1px solid var(--hair)}.toc li:first-child{border-top:0}
+.toc button{width:100%;display:flex;justify-content:space-between;gap:12px;background:none;border:0;padding:9px 0;cursor:pointer;text-align:left;font-size:14px}
+.toc button:hover span{color:var(--accent)}.toc em{font-style:normal;color:var(--slate);font-variant-numeric:tabular-nums}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.mosaic a{aspect-ratio:1;background:var(--panel);border:1px solid var(--hair);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mosaic img{max-width:84%;max-height:84%;object-fit:contain}.mosaic a.sq img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.go{display:flex;justify-content:center;padding:6px 0 56px}
+@media (max-width:900px){.ix{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.mosaic{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:900px){.page{grid-template-columns:1fr}.side{position:static}.product .media{grid-template-columns:1fr}.product .media>*{min-height:240px}.video.shorts .player{height:420px}}
 @media (max-width:560px){.hero{padding:26px 22px 22px;min-height:150px}.field input[type=search]{width:140px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .body{padding:12px}.product .text,.about{padding:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
@@ -113,77 +138,119 @@ a{color:inherit}button{font:inherit;color:inherit}
 <main class="wrap" id="main"><p class="empty">Loading the catalog…</p></main>
 <script>
 const VOL={
- 'Beauty & Health':{no:1,accent:'#A8324F',tint:'#F8EEF1',blurb:'Skincare, cosmetics, personal care and medical devices.',pat:'circles'},
- 'Fashion & Textile':{no:2,accent:'#2F3E8F',tint:'#EDEFF8',blurb:'Fabrics, yarns, apparel, accessories and trims.',pat:'weave'},
- 'Lifestyle':{no:3,accent:'#2F6B3F',tint:'#EBF3ED',blurb:'Home and living, furniture, stationery, baby and maternity goods.',pat:'diamonds'},
- 'Fine Food':{no:4,accent:'#B4510F',tint:'#FBEFE5',blurb:'Processed foods, beverages, health foods and ingredients.',pat:'waves'}};
+ 'Beauty & Health':{no:1,accent:'#A8324F',tint:'#F8EEF1',pat:'circles',
+  blurb:'Skincare, cosmetics, personal care and medical devices.',
+  text:['Korean skincare and color cosmetics, hair, body and oral care, beauty devices and tools, cosmetic ingredients, and medical devices for clinics and home use.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
+ 'Fashion & Textile':{no:2,accent:'#2F3E8F',tint:'#EDEFF8',pat:'weave',
+  blurb:'Fabrics, yarns, apparel, accessories and trims.',
+  text:['Korean fabric mills and yarn makers, functional and sustainable materials, apparel for women and men, uniforms and sportswear, shoes, bags, scarves, accessories and trims.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
+ 'Lifestyle':{no:3,accent:'#2F6B3F',tint:'#EBF3ED',pat:'diamonds',
+  blurb:'Home and living, furniture, stationery, baby and maternity goods.',
+  text:['Korean household goods and kitchenware, cleaning and hygiene products, small appliances, office and home furniture, interior decor, pet supplies, outdoor and sports goods, stationery, and baby and maternity products.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
+ 'Fine Food':{no:4,accent:'#B4510F',tint:'#FBEFE5',pat:'waves',
+  blurb:'Processed foods, beverages, health foods and ingredients.',
+  text:['Korean processed and ready meals, rice cakes and noodles, sauces and fermented pastes, kimchi, seaweed and seafood, snacks and bakery, teas and beverages, red ginseng and health foods, and food ingredients.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']}};
 const PAT={
  circles:`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='none' stroke='white' stroke-width='1.2'><circle cx='60' cy='60' r='14'/><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='46'/></g></svg>`,
  weave:`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='white' stroke-width='1.2'><path d='M0 12h24M24 36h24M12 0v24M36 24v24'/></g></svg>`,
  diamonds:`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><g fill='none' stroke='white' stroke-width='1.2'><path d='M48 6l42 42-42 42L6 48zM48 22l26 26-26 26-26-26zM48 38l10 10-10 10-10-10z'/></g></svg>`,
  waves:`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40'><path d='M0 20c15-14 30-14 45 0s30 14 45 0 30-14 45 0' fill='none' stroke='white' stroke-width='1.3'/></svg>`};
-const PAGE=48;
-let C=[], vol='Beauty & Health', cat='', q='', vonly=false, shown=PAGE, listScroll=0;
+const VKEY=Object.keys(VOL), PAGE=48;
+let C=[], vol=VKEY[0], cat='', ch='', q='', vonly=false, shown=PAGE, listScroll=0;
 const cache={};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const svgUrl=s=>`url('data:image/svg+xml;utf8,${encodeURIComponent(s).replace(/'/g,'%27')}')`;
 const playIcon=`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
 const camIcon=`<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
+const backIcon=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`;
 const img=(id,k,size)=>`img/${size}/${id}_${k}.webp`;
+const vno=v=>'v'+VOL[v].no, byNo=n=>VKEY.find(k=>VOL[k].no==n);
+const count=(arr,f)=>{const m=new Map();arr.forEach(x=>[].concat(f(x)).forEach(k=>k&&m.set(k,(m.get(k)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));};
 function applyVol(v){const x=VOL[v];const r=document.documentElement.style;r.setProperty('--accent',x.accent);r.setProperty('--tint',x.tint);}
-function renderTabs(){$('#tabs').innerHTML=Object.entries(VOL).map(([k,v])=>`<button role="tab" aria-selected="${k===vol&&!q}" data-v="${esc(k)}" style="--c:${v.accent}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
-function hay(c){return (c.name+' '+c.ko+' '+c.p.join(' ')+' '+c.cats.join(' ')+' '+c.id).toLowerCase();}
-function list(){const s=q.trim().toLowerCase();
- return C.filter(c=>(s?hay(c).includes(s):c.vol===vol)&&(!cat||c.cats.includes(cat))&&(!vonly||c.v>0));}
+function renderTabs(active){$('#tabs').innerHTML=VKEY.map(k=>`<button role="tab" aria-selected="${k===active}" data-v="${VOL[k].no}" style="--c:${VOL[k].accent}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
+function heroBand(v,big){const x=VOL[v];return `<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">Volume ${x.no}</div><h1>${esc(v)}</h1><p>${x.blurb}</p></section>`;}
+
+/* Cover: the four books */
+function renderCover(){renderTabs('');document.documentElement.style.removeProperty('--accent');
+ $('#main').innerHTML=`<section class="cover"><h1>Korean companies at K-BUSINESS DAY 2026</h1><p>${C.length} companies in four volumes. Choose a volume to see what it covers, then browse its companies and products.</p>
+ <div class="books">${VKEY.map(k=>{const x=VOL[k];const n=C.filter(c=>c.vol===k).length;const chs=count(C.filter(c=>c.vol===k),c=>c.ch).map(a=>a[0]).join(' · ');
+  return `<a class="book" href="#${vno(k)}" style="--c:${x.accent}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>Volume ${x.no}</small><b>${esc(k)}</b><span>${n} companies · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
+
+/* Volume intro page */
+function renderIntro(v){vol=v;applyVol(v);renderTabs(v);const x=VOL[v];const L=C.filter(c=>c.vol===v);
+ const prods=L.reduce((a,c)=>a+c.p.length,0), vids=L.reduce((a,c)=>a+c.v,0), mk=count(L,c=>c.x);
+ const chs=count(L,c=>c.ch), cats=count(L,c=>c.cats);
+ const seen=new Set(), pick=[];for(const [k] of cats){const c=L.find(c=>c.cats.includes(k)&&c.th&&c.th!=='LOGO'&&c.tr&&!seen.has(c.id));if(c){seen.add(c.id);pick.push(c);}if(pick.length===8)break;}
+ for(const c of L){if(pick.length>=8)break;if(c.th&&!seen.has(c.id)){seen.add(c.id);pick.push(c);}}
+ $('#main').innerHTML=`<div class="intro">${heroBand(v)}
+ <div class="stats"><div><b>${L.length}</b><span>companies</span></div><div><b>${prods}</b><span>products</span></div><div><b>${vids}</b><span>product videos</span></div><div><b>${mk.length}</b><span>export markets</span></div></div>
+ <div class="ix"><div class="box"><h2>About this volume</h2>${x.text.map(t=>`<p>${t}</p>`).join('')}
+   ${chs.length>1?`<h2 style="margin-top:18px">Chapters</h2><ul class="toc">${chs.map(([k,n])=>`<li><button data-ch="${esc(k)}"><span>${esc(k)}</span><em>${n}</em></button></li>`).join('')}</ul>`:''}
+   <h2 style="margin-top:18px">Main export markets</h2><p>${esc(mk.slice(0,10).map(a=>a[0]).join(', '))}</p></div>
+  <div class="box"><h2>Product categories</h2><ul class="toc">${cats.map(([k,n])=>`<li><button data-cat="${esc(k)}"><span>${esc(k)}</span><em>${n}</em></button></li>`).join('')}</ul></div></div>
+ <div class="mosaic">${pick.map(c=>`<a href="#${c.id}" class="${c.tr?'':'sq'}" title="${esc(c.name)}"><img src="${img(c.id,c.th,'s')}" alt="${esc(c.p[0]||c.name)}" loading="lazy"></a>`).join('')}</div>
+ <div class="go"><a class="btn fill" href="#${vno(v)}-list">Browse all ${L.length} companies</a></div></div>`;
+ $('#main').querySelectorAll('[data-cat],[data-ch]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat||'';ch=b.dataset.ch||'';q='';vonly=false;shown=PAGE;listScroll=0;location.hash=vno(v)+'-list';});
+ scrollTo(0,0);}
+
+/* Company list */
+function hay(c){return (c.name+' '+c.p.join(' ')+' '+c.cats.join(' ')+' '+c.id).toLowerCase();}
+function list(){const s=q.trim().toLowerCase();return C.filter(c=>(s?hay(c).includes(s):c.vol===vol)&&(!cat||c.cats.includes(cat))&&(!ch||c.ch===ch)&&(!vonly||c.v>0));}
 function card(c){const nv=c.v;const vf=nv?`<span class="vflag">${camIcon}${nv} video${nv>1?'s':''}</span>`:'';
  const media=c.th?`<div class="media ${c.tr?'':'sq'}"><img src="${img(c.id,c.th,'s')}" alt="" loading="lazy" decoding="async">${vf}</div>`:`<div class="media"><span class="nophoto">Photo to follow</span>${vf}</div>`;
- return `<a class="card" href="#${c.id}" style="--accent:${VOL[c.vol].accent}">${media}<div class="body"><div class="co">${esc(c.name)}</div><div class="ko">${esc(c.ko)}</div><div class="pl">${c.p.map(esc).join('<br>')}</div><div class="ft">${c.cats.length?`<b>${esc(c.cats[0])}</b>`:esc(c.vol)}</div></div></a>`;}
-function renderList(keepFocus){const searching=!!q.trim();if(!searching)applyVol(vol);
- const all=searching?C:C.filter(c=>c.vol===vol);const cats=[...new Set(all.flatMap(c=>c.cats))].sort();
- if(cat&&!cats.includes(cat))cat='';const L=list();renderTabs();
- const v=VOL[vol];
- const hero=searching?'':`<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[v.pat])}"></div><div class="vol-no">Volume ${v.no}</div><h1>${esc(vol)}</h1><p>${v.blurb}</p></section>`;
- $('#main').innerHTML=`${hero}<div class="bar" style="${searching?'padding-top:24px':''}"><span class="count">${searching?`${L.length} companies match “${esc(q)}” across all volumes`:`${L.length} of ${all.length} companies in this volume`}</span>
+ return `<a class="card" href="#${c.id}" style="--accent:${VOL[c.vol].accent}">${media}<div class="body"><div class="co">${esc(c.name)}</div><div class="pl">${c.p.map(esc).join('<br>')}</div><div class="ft">${c.cats.length?`<b>${esc(c.cats[0])}</b>`:esc(c.ch)}</div></div></a>`;}
+function renderList(keepFocus){const searching=!!q.trim();applyVol(vol);renderTabs(searching?'':vol);
+ const all=searching?C:C.filter(c=>c.vol===vol);const cats=count(all,c=>c.cats).map(a=>a[0]).sort();
+ if(cat&&!cats.includes(cat))cat='';const L=list();
+ $('#main').innerHTML=`<div class="crumb">${searching?'':`<button id="back">${backIcon}Volume ${VOL[vol].no} · ${esc(vol)}</button><span>/</span><span>${ch?esc(ch):'All companies'}</span>`}</div>
+ <div class="bar"><span class="count">${searching?`${L.length} companies match “${esc(q)}” across all volumes`:`${L.length} of ${all.length} companies`}</span>
   <label class="field"><select id="cat" aria-label="Product category"><option value="">All product categories</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <label class="check"><input type="checkbox" id="vonly" ${vonly?'checked':''}> With video</label>
   <label class="field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" value="${esc(q)}" placeholder="Search all companies or products" aria-label="Search"></label></div>
  <div class="grid">${L.slice(0,shown).map(card).join('')||`<p class="empty">No company matches these filters.</p>`}</div>
  ${L.length>shown?`<div class="more"><button class="btn" id="more">Show ${Math.min(PAGE,L.length-shown)} more of ${L.length-shown}</button></div>`:''}
- <p class="foot">${C.length} Korean companies selected for K-BUSINESS DAY 2026. Product videos come from each company's YouTube and play on this page; other video links open the company's own page. Prices are discussed at the meeting and are not shown here.</p>`;
+ <p class="foot">Product videos come from each company's YouTube and play on this page; other video links open the company's own page. Prices are discussed at the meeting and are not shown here.</p>`;
+ const bk=$('#back');if(bk)bk.onclick=()=>{location.hash=vno(vol)};
  $('#cat').onchange=e=>{cat=e.target.value;shown=PAGE;renderList()};
  $('#vonly').onchange=e=>{vonly=e.target.checked;shown=PAGE;renderList()};
- $('#q').oninput=e=>{q=e.target.value;shown=PAGE;renderList(true)};
+ $('#q').oninput=e=>{q=e.target.value;ch='';shown=PAGE;renderList(true)};
  if(keepFocus){const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length);}
  const m=$('#more');if(m)m.onclick=()=>{shown+=PAGE;const y=scrollY;renderList();scrollTo(0,y);};}
-function videoBox(p){const v=p.video;
- if(!v)return '';
+
+/* Company page */
+function videoBox(p){const v=p.video;if(!v)return '';
  if(v.yt)return `<div class="video ${v.shorts?'shorts':''}"><div class="player" data-yt="${v.yt}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><button class="play" aria-label="Play product video"><b>${playIcon}</b><span>Watch the product video</span></button></div><div class="cap">${v.shorts?'Short, vertical · ':''}from the company's YouTube</div></div>`;
  return `<div class="video"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" style="color:#fff;border-color:#555" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
 function product(p,c){const vb=videoBox(p);
  const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">Photo to follow</span></div>`;
  return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>Product ${p.n} of ${c.products.length}</h2><h3>${esc(p.name)}</h3>
- <div class="meta">${p.cat?`<span class="chip">${esc(p.cat)}</span>`:''}${p.brand?`<span>Brand ${esc(p.brand)}</span>`:''}${p.name_ko?`<span>${esc(p.name_ko)}</span>`:''}</div>
+ <div class="meta">${p.cat?`<span class="chip">${esc(p.cat)}</span>`:''}${p.brand?`<span>Brand ${esc(p.brand)}</span>`:''}</div>
  ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>Why it stands out.</b> ${esc(p.why)}</p>`:''}${p.certs?`<p><b>Certifications.</b> ${esc(p.certs)}</p>`:''}
  ${p.url?`<div class="links"><a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">Product page on the company's site</a></div>`:''}</div></article>`;}
 function terms(c){const rows=c.products.filter(p=>p.moq||p.unit||p.pack);
  return `<section class="terms"><h2>Trade conditions</h2>${rows.length?`<table><tr><th>Product</th><th>Minimum order</th><th>Selling unit</th><th>Units per package</th></tr>${rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.moq)||'–'}</td><td>${esc(p.unit)||'–'}</td><td>${esc(p.pack)||'–'}</td></tr>`).join('')}</table>`:''}<p>Prices, lead time and supply volume are discussed at the meeting.</p></section>`;}
-function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs();
+function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs(vol);
  const ex=c.exports.length?esc(c.exports.join(', '))+(c.exports_more?' and others':''):'';
- const facts=[['Company no.',c.id],['Business',esc(c.type.join(' · '))],['Exports to',ex],['Certifications',esc(c.certs)],['Location',`<span lang="ko">${esc(c.address||c.region)}</span>`]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ const facts=[['Company no.',c.id],['Business',esc(c.type.join(' · '))],['Exports to',ex],['Certifications',esc(c.certs)],['Location',c.region?esc(c.region)+', Korea':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">Company website</a>`:'',c.shop?`<a class="btn" href="${esc(c.shop)}" target="_blank" rel="noopener">Online shop or social</a>`:''].join('');
- $('#main').innerHTML=`<div class="crumb"><button id="back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${esc(q.trim()?'Search results':c.vol)}</button><span>/</span><span>${esc(c.ch)}</span></div>
- <div class="page"><aside class="side"><div class="id"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">Logo to follow</span>`}</div><div><h1>${esc(c.name)}</h1><div class="ko" lang="ko">${esc(c.name_ko)}${c.brand?' · '+esc(c.brand):''}</div></div>
+ $('#main').innerHTML=`<div class="crumb"><button id="back">${backIcon}${q.trim()?'Search results':'Volume '+VOL[vol].no+' · '+esc(vol)}</button><span>/</span><span>${esc(c.ch)}</span></div>
+ <div class="page"><aside class="side"><div class="id"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">Logo to follow</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">Brand ${esc(c.brand)}</div>`:''}</div>
   <dl class="facts">${facts}</dl>${links?`<div class="act">${links}</div>`:''}</div></aside>
  <div class="main">${c.about?`<section class="about"><h2>About the company</h2><p>${esc(c.about)}</p></section>`:''}${c.products.map(p=>product(p,c)).join('')}${terms(c)}</div></div>`;
- $('#back').onclick=()=>{history.length>1?history.back():(location.hash='')};
- window.scrollTo(0,0);}
-function route(){const id=decodeURIComponent(location.hash.slice(1));const c=C.find(x=>x.id===id);
- if(!c){renderList();requestAnimationFrame(()=>scrollTo(0,listScroll));return;}
- if(cache[id]){renderCompany(cache[id]);return;}
- fetch('c/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cache[id]=d;if(location.hash.slice(1)===id)renderCompany(d);})
+ $('#back').onclick=()=>{location.hash=q.trim()?vno(vol)+'-list':vno(vol)+'-list'};
+ scrollTo(0,0);}
+
+/* Router: '' cover · v1..v4 intro · v1-list list · <company id> company */
+function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
+ if(!h){q='';renderCover();scrollTo(0,0);return;}
+ if((m=h.match(/^v([1-4])$/))){q='';renderIntro(byNo(m[1]));return;}
+ if((m=h.match(/^v([1-4])-list$/))){vol=byNo(m[1]);renderList();requestAnimationFrame(()=>scrollTo(0,listScroll));return;}
+ const c=C.find(x=>x.id===h);if(!c){renderCover();return;}
+ if(cache[h]){renderCompany(cache[h]);return;}
+ fetch('c/'+h+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cache[h]=d;if(location.hash.slice(1)===h)renderCompany(d);})
   .catch(()=>{$('#main').innerHTML=`<p class="empty">This company page could not be loaded. Check your connection and reload.</p>`;});}
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;vol=b.dataset.v;cat='';q='';shown=PAGE;listScroll=0;if(location.hash)location.hash='';else renderList();};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat='';ch='';q='';vonly=false;shown=PAGE;listScroll=0;location.hash='v'+b.dataset.v;};
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.play');if(b){const box=b.parentElement;box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="Product video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return;}
  if(e.target.closest('.card'))listScroll=scrollY;});
 window.addEventListener('hashchange',route);

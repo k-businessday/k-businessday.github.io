@@ -133,3 +133,14 @@ def certs(t):
 
 def no_hangul(t):
     return '' if re.search('[가-힣]', t or '') else (t or '')
+
+
+REGION = {'서울': 'Seoul', '경기': 'Gyeonggi-do', '인천': 'Incheon', '대구': 'Daegu', '충남': 'Chungcheongnam-do', '경북': 'Gyeongsangbuk-do',
+ '부산': 'Busan', '대전': 'Daejeon', '경남': 'Gyeongsangnam-do', '전남광주': 'Gwangju & Jeollanam-do', '강원': 'Gangwon-do',
+ '충북': 'Chungcheongbuk-do', '전북': 'Jeonbuk-do', '제주': 'Jeju-do', '울산': 'Ulsan', '세종': 'Sejong', '전남': 'Jeollanam-do', '광주': 'Gwangju'}
+NAME_FIX = {'LIF-K-056': 'Woosung Bioform'}  # no English name in the manuscript; romanized, confirm with the company
+
+
+def region(t):
+    k = (t or '').split(' ')[0]
+    return REGION.get(k, '')

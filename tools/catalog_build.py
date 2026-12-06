@@ -11,7 +11,7 @@ Columns are read by header name. Public scope (D1): no contact person, PCO, 사�
 import json, os, re, sys
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_en import code_label, btype, exports, certs, no_hangul
+from catalog_en import code_label, btype, exports, certs, no_hangul, region, NAME_FIX
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 plist = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -83,23 +83,23 @@ for p in P:
         if not name:
             continue
         prods.append({
-            'n': n, 'name': name, 'name_ko': clean(p[f'대표 제품 {n} (국문)']),
+            'n': n, 'name': no_hangul(name),
             'code': code_label(p[f'제품 {n} 품목코드'])[0], 'cat': code_label(p[f'제품 {n} 품목코드'])[1],
             'brand': no_hangul(clean(p[f'제품 {n} 브랜드명'])),
-            'intro': clean(p[f'제품 {n} 소개 (영문)']), 'why': clean(p[f'제품 {n} 차별성·경쟁력 (영문)']),
+            'intro': no_hangul(clean(p[f'제품 {n} 소개 (영문)'])), 'why': no_hangul(clean(p[f'제품 {n} 차별성·경쟁력 (영문)'])),
             'certs': certs(clean(p[f'제품 {n} 해외규격인증'])), 'url': url(p[f'제품 {n} 제품 페이지 URL']),
             'video': video(p[f'제품 {n} 제품 동영상 URL']),
-            'moq': clean(p[f'제품 {n} MOQ (최소 주문 수량)']), 'unit': clean(p[f'제품 {n} 판매 단위']),
-            'pack': clean(p[f'제품 {n} 포장 1개당 수량']),
+            'moq': no_hangul(clean(p[f'제품 {n} MOQ (최소 주문 수량)'])), 'unit': no_hangul(clean(p[f'제품 {n} 판매 단위'])),
+            'pack': no_hangul(clean(p[f'제품 {n} 포장 1개당 수량'])),
             'photo': ({'w': img[f'P{n}']['l'][0], 'h': img[f'P{n}']['l'][1], 'tr': img[f'P{n}']['alpha']}
                       if f'P{n}' in img else None),
         })
     detail = {
         'id': k, 'vol': VOL[ind], 'ch': CH[ind],
-        'name': clean(p['회사명(영문)']) or clean(p['회사명(국문)']), 'name_ko': clean(p['회사명(국문)']),
+        'name': NAME_FIX.get(k) or no_hangul(clean(p['회사명(영문)'])),
         'brand': no_hangul(clean(p['브랜드명 (영문)'])) or no_hangul(clean(p['브랜드명'])),
-        'about': clean(p['회사 소개 (영문)']),
-        'address': clean(p['회사 주소 (전체)']), 'region': clean(p['소재지 (시·도 시·군·구)']),
+        'about': no_hangul(clean(p['회사 소개 (영문)'])),
+        'region': region(clean(p['소재지 (시·도 시·군·구)']) or clean(p['회사 주소 (전체)'])),
         'homepage': url(p['홈페이지']), 'shop': url(p['SNS·온라인몰 링크']),
         'type': btype(p['비즈니스 형태']), 'certs': certs(clean(p['보유 인증'])),
         'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
@@ -110,11 +110,12 @@ for p in P:
               ensure_ascii=False, separators=(',', ':'))
     thumb = next((f'P{x["n"]}' for x in prods if x['photo']), 'LOGO' if 'LOGO' in img else None)
     index.append({
-        'id': k, 'vol': VOL[ind], 'ch': CH[ind], 'name': detail['name'], 'ko': detail['name_ko'],
+        'id': k, 'vol': VOL[ind], 'ch': CH[ind], 'name': detail['name'],
         'p': [x['name'] for x in prods], 'codes': sorted({x['code'] for x in prods if x['code']}),
         'cats': sorted({x['cat'] for x in prods if x['cat']}),
         'th': thumb, 'tr': (img[thumb]['alpha'] if thumb else False),
         'v': sum(1 for x in prods if x['video'] and x['video'].get('yt')),
+        'x': detail['exports'],
     })
 
 json.dump({'updated': '2026-12-07', 'companies': index},
