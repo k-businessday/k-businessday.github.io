@@ -116,7 +116,7 @@ for p in P:
         'homepage': url(p['홈페이지']), 'shop': url(p['SNS·온라인몰 링크']),
         'type': btype(p['비즈니스 형태']), 'certs': certs(clean(p['보유 인증'])),
         'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
-        'logo': ({'tr': img['LOGO']['alpha']} if 'LOGO' in img else None),
+        'logo': ({'tr': img['LOGO']['alpha'], 'light': img['LOGO'].get('light', False)} if 'LOGO' in img else None),
         'products': prods,
     }
     json.dump(detail, open(os.path.join(ROOT, f'catalog/c/{k}.json'), 'w', encoding='utf-8'),

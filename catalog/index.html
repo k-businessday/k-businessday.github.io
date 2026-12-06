@@ -59,7 +59,9 @@ a{color:inherit}button{font:inherit;color:inherit}
 .page{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start;padding-bottom:64px}
 .side{position:sticky;top:64px;display:flex;flex-direction:column;gap:14px}
 .id{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.id .logo{height:84px;display:flex;align-items:center}.id .logo img{max-height:72px;max-width:200px;object-fit:contain}
+.id .logo{height:100px;display:flex;align-items:center}.id .logo img{width:240px;max-width:100%;height:96px;object-fit:contain;object-position:left center}
+.id .head{display:flex;flex-direction:column;gap:14px}
+.id .head.dark{background:var(--accent);color:#fff;margin:-22px -22px 0;padding:22px;border-radius:13px 13px 0 0}.id .head.dark .ko{color:rgba(255,255,255,.82)}
 .id .logo .none{font-size:12px;color:var(--slate)}
 .id h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.12;overflow-wrap:anywhere}
 .id .ko{font-size:13.5px;color:var(--slate);margin-top:4px}
@@ -236,7 +238,7 @@ function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs(vol);
  const facts=[['Company no.',c.id],['Business',esc(c.type.join(' · '))],['Exports to',ex],['Certifications',esc(c.certs)],['Location',c.region?esc(c.region)+', Korea':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">Company website</a>`:'',c.shop?`<a class="btn" href="${esc(c.shop)}" target="_blank" rel="noopener">Online shop or social</a>`:''].join('');
  $('#main').innerHTML=`<div class="crumb"><button id="back">${backIcon}${q.trim()?'Search results':'Volume '+VOL[vol].no+' · '+esc(vol)}</button><span>/</span><span>${esc(c.ch)}</span></div>
- <div class="page"><aside class="side"><div class="id"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">Logo to follow</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">Brand ${esc(c.brand)}</div>`:''}</div>
+ <div class="page"><aside class="side"><div class="id"><div class="head ${c.logo&&c.logo.light?'dark':''}"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">Logo to follow</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">Brand ${esc(c.brand)}</div>`:''}</div></div>
   <dl class="facts">${facts}</dl>${links?`<div class="act">${links}</div>`:''}</div></aside>
  <div class="main">${c.about?`<section class="about"><h2>About the company</h2><p>${esc(c.about)}</p></section>`:''}${c.products.map(p=>product(p,c)).join('')}${terms(c)}</div></div>`;
  $('#back').onclick=()=>{location.hash=q.trim()?vno(vol)+'-list':vno(vol)+'-list'};
