@@ -32,6 +32,14 @@ def table(rows):
 
 P = table(plist)
 consent = {r['관리번호']: r.get('동의_카탈로그', '') for r in table(master)}
+# Rows the product list does not hold yet (e.g. 보완 forms); filled only where the list is blank.
+SUPP = json.load(open(os.path.join(ROOT, 'tools/catalog_supplement.json'), encoding='utf-8'))
+for p in P:
+    for h, v in SUPP.get(p['관리번호'], {}).items():
+        if h == '동의_카탈로그':
+            consent[p['관리번호']] = v
+        elif not p.get(h):
+            p[h] = v
 
 VOL = {'BEA': 'Beauty & Health', 'MED': 'Beauty & Health', 'TEX': 'Fashion & Textile',
        'LIF': 'Lifestyle', 'FUR': 'Lifestyle', 'STA': 'Lifestyle', 'BAB': 'Lifestyle', 'FOD': 'Fine Food'}
