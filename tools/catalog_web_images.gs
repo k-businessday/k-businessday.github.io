@@ -4,15 +4,16 @@
  * 하는 일
  *  - 「00_참여기업 제품 목록 (선정 737개사)」에서 기업별 로고·제품1·제품2 사진 파일명을 읽고,
  *  - 「참여기업 제품 사진 (바이어 공유용)」의 기업 폴더에서 그 파일을 찾아,
- *  - 긴 변 800픽셀 웹용 축소본(WebP)을 새 폴더 「카탈로그 웹이미지」에 `관리번호_LOGO/P1/P2` 이름으로 만들고,
+ *  - 긴 변 800픽셀 웹용 축소본(작은 PNG는 원본 그대로)을 새 폴더 「카탈로그 웹이미지」에 `관리번호_LOGO/P1/P2` 이름으로 만들고,
  *  - 사진마다 원래 크기·판정을 「카탈로그 웹이미지 기록」 시트에 남기고,
  *  - 끝나면 축소본을 9MB 이하 ZIP 묶음으로 만든다.
  *  원본 파일·폴더·시트는 읽기만 하고 바꾸지 않는다.
  *
- * 실행: 함수 `start`를 한 번 실행(권한 허락). 6분 제한 때문에 1분 뒤 자동으로 이어서 돈다.
- *       진행 상황은 `status` 실행 또는 기록 시트 맨 위 줄에서 확인.
- *       처음부터 다시 하려면 `start`를 다시 실행(이전 결과 폴더는 그대로 두고 새 폴더를 만든다).
+ * 실행: 함수 `start2`를 한 번 실행(권한 허락). 6분 제한 때문에 1분 뒤 자동으로 이어서 돈다.
+ *       진행 상황은 `status2` 실행 또는 기록 시트 맨 위 줄에서 확인.
+ *       처음부터 다시 하려면 `start2`를 다시 실행(이전 결과 폴더는 그대로 두고 새 폴더를 만든다).
  */
+// v2 (12/6 16:30): 투명 배경 보존 — 작은 PNG는 원본 복사, 축소본은 형식 지정 없이 받음. 함수 이름 start2/work2/status2.
 const CONFIG = {
   PRODUCT_LIST_ID: '147-wNBKZXkT2KFTajSsaSwhGpofmGvlkzoBM16x4cqs',
   PRODUCT_TAB: '참여기업 제품 목록',
@@ -20,6 +21,7 @@ const CONFIG = {
   OUTPUT_PARENT_ID: '1l6PmW-vyS2S_Ti_GgPu03cTmYnuVWwQI', // 00_주관·관리
   OUTPUT_NAME: '카탈로그 웹이미지',
   SIZE: 800,                       // 긴 변 픽셀
+  COPY_PNG_MAX: 1.5 * 1024 * 1024, // 이보다 작은 PNG는 원본 그대로 복사(투명 배경 유지)
   SMALL_SHORT_EDGE: 500,           // 짧은 변이 이보다 작으면 "작음"
   ZIP_LIMIT: 9 * 1024 * 1024,      // ZIP 하나 최대 용량
   TIME_LIMIT_MS: 4.5 * 60 * 1000,  // 한 번 실행에서 쓰는 시간
@@ -30,8 +32,8 @@ const LOG_HEADER = ['관리번호', '접수번호', '구분', '원본 파일명'
                     '결과', '결과 파일', '결과 형식', '판정', '처리 시각'];
 
 /* ---------- 실행용 ---------- */
-function start() {
-  const props = PropertiesService.getScriptProperties();
+function start2() {
+  const props = PropertiesService.getUserProperties();
   deleteTriggers_();
   const parent = DriveApp.getFolderById(CONFIG.OUTPUT_PARENT_ID);
   const stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd_HHmm');
@@ -51,11 +53,11 @@ function start() {
                         NEXT: '0', TOTAL: String(jobs.length), PHASE: 'images' });
   sh.getRange(1, 1).setValue(`상태: 진행 중 0 / ${jobs.length}`);
   console.log(`작업 시작: 사진 ${jobs.length}개. 결과 폴더: ${out.getUrl()}`);
-  work();
+  work2();
 }
 
-function status() {
-  const p = PropertiesService.getScriptProperties().getProperties();
+function status2() {
+  const p = PropertiesService.getUserProperties().getProperties();
   const msg = `단계 ${p.PHASE || '-'} / 처리 ${p.NEXT || 0} / 전체 ${p.TOTAL || 0}` +
               (p.OUT ? `\n결과 폴더: https://drive.google.com/drive/folders/${p.OUT}` : '');
   console.log(msg);
@@ -63,9 +65,9 @@ function status() {
 }
 
 /* ---------- 자동으로 이어서 도는 부분 ---------- */
-function work() {
+function work2() {
   const t0 = Date.now();
-  const props = PropertiesService.getScriptProperties();
+  const props = PropertiesService.getUserProperties();
   const p = props.getProperties();
   deleteTriggers_();
   if (p.PHASE === 'zip') return makeZips_(t0);
@@ -90,7 +92,7 @@ function work() {
     props.setProperty('ZIPNEXT', '0');
     sh.getRange(1, 1).setValue(`상태: 축소 끝 ${jobs.length}개 — ZIP 묶는 중`);
   }
-  ScriptApp.newTrigger('work').timeBased().after(60 * 1000).create();
+  ScriptApp.newTrigger('work2').timeBased().after(60 * 1000).create();
 }
 
 /* ---------- 작업 목록 ---------- */
@@ -152,10 +154,16 @@ function processJob_(job, folders, out) {
   const isImage = /^image\//.test(meta.mimeType || '');
   let verdict = isImage ? '정상' : '사진 아님(' + (meta.mimeType || '?') + ')';
   if (isImage && w && h && Math.min(w, h) < CONFIG.SMALL_SHORT_EDGE) verdict = `작음(짧은 변 ${Math.min(w, h)}px)`;
-  if (!meta.thumbnailLink) return row(job.name, meta.mimeType, px, mb, '실패', '', '', verdict + ' / 축소본 없음');
+  if (!meta.thumbnailLink && !(meta.mimeType === 'image/png' && Number(meta.size) <= CONFIG.COPY_PNG_MAX))
+    return row(job.name, meta.mimeType, px, mb, '실패', '', '', verdict + ' / 축소본 없음');
 
-  const target = w && h ? Math.min(CONFIG.SIZE, Math.max(w, h)) : CONFIG.SIZE;
-  const blob = fetchThumb_(meta.thumbnailLink, target);
+  let blob = null, how = '';
+  if (meta.mimeType === 'image/png' && Number(meta.size) <= CONFIG.COPY_PNG_MAX) {
+    blob = file.getBlob(); how = '원본 복사';
+  } else {
+    const target = w && h ? Math.min(CONFIG.SIZE, Math.max(w, h)) : CONFIG.SIZE;
+    blob = fetchThumb_(meta.thumbnailLink, target); how = '축소본';
+  }
   if (!blob) return row(job.name, meta.mimeType, px, mb, '실패', '', '', verdict + ' / 축소본 받기 실패');
   const type = blob.getContentType() || '';
   const ext = type.indexOf('webp') >= 0 ? 'webp' : type.indexOf('png') >= 0 ? 'png' : 'jpg';
@@ -163,7 +171,7 @@ function processJob_(job, folders, out) {
   const old = out.getFilesByName(outName);
   while (old.hasNext()) old.next().setTrashed(true);
   out.createFile(blob.setName(outName));
-  return row(job.name, meta.mimeType, px, mb, '완료', outName, type, verdict);
+  return row(job.name, meta.mimeType, px, mb, '완료(' + how + ')', outName, type, verdict);
 }
 
 function findFile_(folderId, name) {
@@ -187,7 +195,7 @@ function driveMeta_(id) {
 }
 
 function fetchThumb_(link, size) {
-  const url = link.replace(/=s\d+[^/]*$/, `=s${size}-rw`);
+  const url = link.replace(/=s\d+[^/]*$/, `=s${size}`);
   const tries = [{ muteHttpExceptions: true },
                  { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }];
   for (const opt of tries) {
@@ -207,7 +215,7 @@ function flush_(sh, rows) {
 
 /* ---------- ZIP 묶음 ---------- */
 function makeZips_(t0) {
-  const props = PropertiesService.getScriptProperties();
+  const props = PropertiesService.getUserProperties();
   const p = props.getProperties();
   const out = DriveApp.getFolderById(p.OUT);
   const zipFolder = DriveApp.getFolderById(p.ZIP);
@@ -237,9 +245,9 @@ function makeZips_(t0) {
     return;
   }
   sh.getRange(1, 1).setValue(`상태: ZIP 묶는 중 ${k} / ${names.length}`);
-  ScriptApp.newTrigger('work').timeBased().after(60 * 1000).create();
+  ScriptApp.newTrigger('work2').timeBased().after(60 * 1000).create();
 }
 
 function deleteTriggers_() {
-  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'work') ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(t => { if ((t.getHandlerFunction() === 'work' || t.getHandlerFunction() === 'work2')) ScriptApp.deleteTrigger(t); });
 }
