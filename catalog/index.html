@@ -81,12 +81,12 @@ a{color:inherit}button{font:inherit;color:inherit}
 .product{background:var(--panel);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
 .product .media{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--hair)}
 .product .media.one{grid-template-columns:1fr}
-.product .media>.photo{min-height:360px}
+.product .media>.photo{height:clamp(300px,40vw,460px)}
 .product .media>.video{aspect-ratio:16/9;border-top:1px solid var(--hair)}
 .product .media>.video.shorts{aspect-ratio:auto;height:640px}
 .product .media>.video.extv{aspect-ratio:auto;min-height:150px}
 .photo{background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.photo img{max-width:82%;max-height:82%;object-fit:contain}.photo.sq img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.photo img{max-width:82%;max-height:82%;width:auto;height:auto;object-fit:contain}.photo.sq img{max-width:100%;max-height:100%}
 .photo .nophoto{font-size:13px;color:var(--slate);text-align:center;padding:20px}
 .video{background:#0E0F12;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .video .player{position:relative;width:100%;height:100%}
@@ -133,7 +133,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .allh{font-size:1.25rem;margin:8px 0 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .allh .clear{font:inherit;font-size:.85rem;font-weight:500;border:1px solid var(--hair);background:var(--panel);color:var(--accent);border-radius:999px;padding:4px 12px;cursor:pointer}
 @media (max-width:900px){.ix{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:900px){.page{grid-template-columns:1fr}.side{position:static}.product .media{grid-template-columns:1fr}.product .media>.photo{min-height:260px}.product .media>.video.shorts{height:560px}}
+@media (max-width:900px){.page{grid-template-columns:1fr}.side{position:static}.product .media{grid-template-columns:1fr}.product .media>.photo{height:300px}.product .media>.video.shorts{height:560px}}
 @media (max-width:560px){.hero{padding:26px 22px 22px;min-height:150px}.field input[type=search]{width:140px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .body{padding:12px}.product .text,.about{padding:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
