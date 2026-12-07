@@ -164,17 +164,25 @@ a{color:inherit}button{font:inherit;color:inherit}
 .org ul{margin:0;padding:0;list-style:none}.org li{margin:2px 0}
 @media (max-width:760px){.kvA{grid-template-columns:1fr;padding:24px}.kvA img{max-height:260px;width:auto;margin:0 auto}
  .kvB{min-height:520px;align-items:flex-end}.kvB img{left:50%;transform:translateX(-50%);top:-6%;height:70%}.kvB .kvT{background:linear-gradient(180deg,rgba(255,255,255,0),#fff 18%);max-width:none;width:100%}}
+
+.lang{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 10px;border:1px solid var(--hair);border-radius:999px;background:var(--panel);color:var(--ink)}
+.lang select{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);max-width:150px;cursor:pointer;outline:none}
+.mtnote{background:var(--soft);border-bottom:1px solid var(--hair);font-size:12.5px;color:var(--slate)}.mtnote .wrap{padding-top:7px;padding-bottom:7px}.mtnote a{color:var(--ink);font-weight:600}
+@media (max-width:640px){.lang select{max-width:92px}.lang{padding-left:8px}}
+.org .copy{grid-column:1/-1;margin:8px 0 0;padding-top:16px;border-top:1px solid var(--hair);font-size:12px;color:var(--slate)}
 </style>
 </head>
 <body>
-<header class="mast"><div class="wrap"><a class="brand" href="#"><img src="kv/k-mark-64.png" alt=""><span>K-BUSINESS DAY 2026<small>Online catalog of participating Korean companies</small></span></a><div class="when">22–23 December 2026 · COEX, Seoul</div></div></header>
-<nav class="vols"><div class="wrap"><div class="tabs" id="tabs" role="tablist"></div><a class="home" href="https://www.k-businessday.com/" target="_top" title="Back to k-businessday.com" aria-label="Back to k-businessday.com"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>k-businessday.com</span></a></div></nav>
+<header class="mast"><div class="wrap"><a class="brand" href="#"><img src="kv/k-mark-64.png" alt=""><span>K-BUSINESS DAY 2026<small data-t="Online catalog of participating Korean companies">Online catalog of participating Korean companies</small></span></a><div class="when" data-t="22–23 December 2026 · COEX, Seoul">22–23 December 2026 · COEX, Seoul</div></div></header>
+<nav class="vols"><div class="wrap"><div class="tabs" id="tabs" role="tablist"></div><a class="home" href="https://www.k-businessday.com/" target="_top" title="Back to k-businessday.com" aria-label="Back to k-businessday.com" id="homeLink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>k-businessday.com</span></a><label class="lang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><select id="langSel" aria-label="Language"></select></label></div></nav>
+<div class="mtnote" id="mtnote" hidden></div>
 <main class="wrap" id="main"><p class="empty">Loading the catalog…</p></main>
 <footer class="org"><div class="wrap">
-<div><h2>Hosted by</h2><ul><li>Ministry of SMEs and Startups</li></ul></div>
-<div><h2>Organized by</h2><ul><li>KBIZ</li><li>Global FM Corp.</li></ul></div>
-<div><h2>Co-organized by</h2><ul><li>Korea Federation of Furniture Industry Cooperatives</li><li>Korea Stationery Industry Cooperatives</li><li>Korea Textile Center</li><li>Korea Rice Foodstuffs Association</li></ul></div>
+<div><h2 data-t="Hosted by">Hosted by</h2><ul><li>Ministry of SMEs and Startups</li></ul></div>
+<div><h2 data-t="Organized by">Organized by</h2><ul><li>KBIZ</li><li>Global FM Corp.</li></ul></div>
+<div><h2 data-t="Co-organized by">Co-organized by</h2><ul><li>Korea Federation of Furniture Industry Cooperatives</li><li>Korea Stationery Industry Cooperatives</li><li>Korea Textile Center</li><li>Korea Rice Foodstuffs Association</li></ul></div>
 <div><h2>&nbsp;</h2><ul><li>Korea Outdoor &amp; Sports Industry Association</li><li>Korea Medical Devices Association</li><li>Korea Fashion Textile Association</li><li>EXPORUM Inc.</li></ul></div>
+<p class="copy">© 2026 ExpoConsulting. All rights reserved.</p>
 </div></footer>
 <script>
 const HERO='b', BAND='vol';
@@ -196,6 +204,33 @@ const PAT={
  weave:`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='white' stroke-width='1.2'><path d='M0 12h24M24 36h24M12 0v24M36 24v24'/></g></svg>`,
  diamonds:`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><g fill='none' stroke='white' stroke-width='1.2'><path d='M48 6l42 42-42 42L6 48zM48 22l26 26-26 26-26-26zM48 38l10 10-10 10-10-10z'/></g></svg>`,
  waves:`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40'><path d='M0 20c15-14 30-14 45 0s30 14 45 0 30-14 45 0' fill='none' stroke='white' stroke-width='1.3'/></svg>`};
+
+/* ---------- Languages ---------- */
+const LANGS=[['en','English'],['zh-Hans','简体中文'],['zh-Hant','繁體中文'],['vi','Tiếng Việt'],['th','ไทย'],['tr','Türkçe'],['id','Bahasa Indonesia'],['ru','Русский'],['ja','日本語']];
+const LFONT={'zh-Hans':'Noto+Sans+SC','zh-Hant':'Noto+Sans+TC','ja':'Noto+Sans+JP','th':'Noto+Sans+Thai','vi':'Inter','ru':'Inter','tr':'Inter','id':'Inter'};
+let LANG='en', I={ui:{},g:{}}, PL={};
+function pickLang(){const ok=LANGS.map(x=>x[0]);const u=new URLSearchParams(location.search).get('lang');if(u&&ok.includes(u))return u;
+ try{const s=localStorage.getItem('kbd-lang');if(s&&ok.includes(s))return s;}catch(e){}
+ for(const l of (navigator.languages||[navigator.language||'en'])){const x=l.toLowerCase();
+  if(x.startsWith('zh'))return /tw|hk|mo|hant/.test(x)?'zh-Hant':'zh-Hans';
+  const b=x.split('-')[0];if(b==='in')return 'id';if(ok.includes(b))return b;}
+ return 'en';}
+function t(k,v){let s=(I.ui[k]??k);if(v)for(const n in v)s=s.split('{'+n+'}').join(v[n]);return s;}
+function g(k){return I.g[k]??k;}
+function gl(a){return a.map(g);}
+async function loadLang(l){LANG=l;document.documentElement.lang=l;
+ I={ui:{},g:{}};PL={};if(l!=='en'){try{I=await fetch('i18n/'+l+'.json').then(r=>r.json());}catch(e){I={ui:{},g:{}};}try{PL=await fetch('i18n/'+l+'/p.json').then(r=>r.ok?r.json():{});}catch(e){PL={};}}
+ const f=LFONT[l];const old=document.getElementById('lfont');if(old)old.remove();
+ if(f){const k=document.createElement('link');k.id='lfont';k.rel='stylesheet';k.href=`https://fonts.googleapis.com/css2?family=${f}:wght@400;500;600;700;800&display=swap`;document.head.appendChild(k);
+  document.documentElement.style.setProperty('--font',`'Pretendard Variable',Pretendard,'${f.replace(/\+/g,' ')}',system-ui,sans-serif`);}
+ else document.documentElement.style.removeProperty('--font');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ const h=$('#homeLink');h.title=h.ariaLabel=t('Back to k-businessday.com');
+ const n=$('#mtnote');if(l==='en'){n.hidden=true;}else{n.hidden=false;n.innerHTML=`<div class="wrap">${t('Machine translation for reference. The English text is the original.')} <a href="#" id="toEn">${t('View in English')}</a></div>`;$('#toEn').onclick=e=>{e.preventDefault();setLang('en');};}
+ $('#langSel').value=l;document.title=t('K-BUSINESS DAY 2026 · Online Catalog');}
+async function setLang(l){try{localStorage.setItem('kbd-lang',l);}catch(e){}
+ const u=new URL(location.href);if(l==='en')u.searchParams.delete('lang');else u.searchParams.set('lang',l);history.replaceState(null,'',u);
+ for(const k in cache)delete cache[k];await loadLang(l);route();}
 const VKEY=Object.keys(VOL), PAGE=48;
 let C=[], vol=VKEY[0], cat='', ch='', q='', vonly=false, shown=PAGE, listScroll=0;
 const cache={};
@@ -210,48 +245,48 @@ const vno=v=>'v'+VOL[v].no, byNo=n=>VKEY.find(k=>VOL[k].no==n);
 const count=(arr,f)=>{const m=new Map();arr.forEach(x=>[].concat(f(x)).forEach(k=>k&&m.set(k,(m.get(k)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));};
 function applyVol(v){const x=VOL[v];const r=document.documentElement.style;r.setProperty('--accent',x.accent);r.setProperty('--tint',x.tint);}
 function renderTabs(active){$('#tabs').innerHTML=VKEY.map(k=>`<button role="tab" aria-selected="${k===active}" data-v="${VOL[k].no}" style="--c:${VOL[k].accent}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
-function heroBand(v,big){const x=VOL[v];if(BAND==='k')return `<section class="hero kband"><div class="tag"><i></i>Volume ${x.no}</div><h1>${esc(v)}</h1><p>${x.blurb}</p></section>`;return `<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">Volume ${x.no}</div><h1>${esc(v)}</h1><p>${x.blurb}</p></section>`;}
+function heroBand(v,big){const x=VOL[v];return `<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">${t('Volume {n}',{n:x.no})}</div><h1>${esc(v)}</h1><p>${t(x.blurb)}</p></section>`;}
 
 /* Cover: the four books */
 function renderCover(){renderTabs('');document.documentElement.style.removeProperty('--accent');
- const kv=HERO==='b'?`<section class="kvB"><img src="kv/k-top.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX. CONFERENCE E</p><p class="s">Online catalog of ${C.length} Korean companies meeting overseas buyers, in four volumes by industry.</p></div></section>`:`<section class="kvA"><img src="kv/k-full.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX. CONFERENCE E</p><p class="s">Online catalog of ${C.length} Korean companies meeting overseas buyers, in four volumes by industry.</p></div></section>`;
- $('#main').innerHTML=kv+`<section class="cover kv"><h1>Browse by industry</h1><p>Choose a volume to see what it covers, then browse its companies and products.</p>
- <div class="books">${VKEY.map(k=>{const x=VOL[k];const n=C.filter(c=>c.vol===k).length;const chs=count(C.filter(c=>c.vol===k),c=>c.ch).map(a=>a[0]).join(' · ');
-  return `<a class="book" href="#${vno(k)}" style="--c:${x.accent}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>Volume ${x.no}</small><b>${esc(k)}</b><span>${n} companies · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
+ const kv=HERO==='b'?`<section class="kvB"><img src="kv/k-top.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX. CONFERENCE E</p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`:`<section class="kvA"><img src="kv/k-full.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX. CONFERENCE E</p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`;
+ $('#main').innerHTML=kv+`<section class="cover kv"><h1>${t('Browse by industry')}</h1><p>${t('Choose a volume to see what it covers, then browse its companies and products.')}</p>
+ <div class="books">${VKEY.map(k=>{const x=VOL[k];const n=C.filter(c=>c.vol===k).length;const chs=count(C.filter(c=>c.vol===k),c=>c.ch).map(a=>g(a[0])).join(' · ');
+  return `<a class="book" href="#${vno(k)}" style="--c:${x.accent}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>${t('Volume {n}',{n:x.no})}</small><b>${esc(k)}</b><span>${t('{n} companies',{n})} · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
 
 /* Volume intro page */
 function renderIntro(v,toList){vol=v;applyVol(v);renderTabs(v);const x=VOL[v];const L=C.filter(c=>c.vol===v);
  const prods=L.reduce((a,c)=>a+c.p.length,0), vids=L.reduce((a,c)=>a+c.v,0), mk=count(L,c=>c.x);
  const chs=count(L,c=>c.ch), cats=count(L,c=>c.cats);
  $('#main').innerHTML=`<div class="intro">${heroBand(v)}
- <div class="stats"><div><b>${L.length}</b><span>companies</span></div><div><b>${prods}</b><span>products</span></div><div><b>${vids}</b><span>product videos</span></div><div><b>${mk.length}</b><span>export markets</span></div></div>
- <div class="ix"><div class="box"><h2>About this volume</h2>${x.text.map(t=>`<p>${t}</p>`).join('')}
-   ${chs.length>1?`<h2 style="margin-top:18px">Chapters</h2><ul class="toc">${chs.map(([k,n])=>`<li><button data-ch="${esc(k)}"><span>${esc(k)}</span><em>${n}</em></button></li>`).join('')}</ul>`:''}
-   <h2 style="margin-top:18px">Main export markets</h2><p>${esc(mk.slice(0,10).map(a=>a[0]).join(', '))}</p></div>
-  <div class="box"><h2>Product categories</h2><ul class="toc">${cats.map(([k,n])=>`<li><button data-cat="${esc(k)}"><span>${esc(k)}</span><em>${n}</em></button></li>`).join('')}</ul></div></div></div>
- <section class="all" id="all" aria-label="Companies and products"></section>`;
+ <div class="stats"><div><b>${L.length}</b><span>${t('companies')}</span></div><div><b>${prods}</b><span>${t('products')}</span></div><div><b>${vids}</b><span>${t('product videos')}</span></div><div><b>${mk.length}</b><span>${t('export markets')}</span></div></div>
+ <div class="ix"><div class="box"><h2>${t('About this volume')}</h2>${x.text.map(s=>`<p>${t(s)}</p>`).join('')}
+   ${chs.length>1?`<h2 style="margin-top:18px">${t('Chapters')}</h2><ul class="toc">${chs.map(([k,n])=>`<li><button data-ch="${esc(k)}"><span>${esc(g(k))}</span><em>${n}</em></button></li>`).join('')}</ul>`:''}
+   <h2 style="margin-top:18px">${t('Main export markets')}</h2><p>${esc(mk.slice(0,10).map(a=>g(a[0])).join(t(', ')))}</p></div>
+  <div class="box"><h2>${t('Product categories')}</h2><ul class="toc">${cats.map(([k,n])=>`<li><button data-cat="${esc(k)}"><span>${esc(g(k))}</span><em>${n}</em></button></li>`).join('')}</ul></div></div></div>
+ <section class="all" id="all" aria-label="${t('All companies and products')}"></section>`;
  $('#main').querySelectorAll('[data-cat],[data-ch]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat||'';ch=b.dataset.ch||'';q='';vonly=false;shown=PAGE;renderList();toAll();});
  renderList();
  if(toList)requestAnimationFrame(()=>listScroll?scrollTo(0,listScroll):toAll());else scrollTo(0,0);}
 function toAll(){const el=$('#all');if(el)scrollTo(0,el.getBoundingClientRect().top+scrollY-12);}
 
 /* Company list */
-function hay(c){return (c.name+' '+c.p.join(' ')+' '+c.ac.join(' ')+' '+c.id).toLowerCase();}
+function hay(c){return (c.name+' '+c.p.join(' ')+' '+(PL[c.id]||[]).join(' ')+' '+c.ac.join(' ')+' '+gl(c.ac).join(' ')+' '+c.id).toLowerCase();}
 function list(){const s=q.trim().toLowerCase();return C.filter(c=>(s?hay(c).includes(s):c.vol===vol)&&(!cat||c.cats.includes(cat))&&(!ch||c.ch===ch)&&(!vonly||c.v>0));}
-function card(c){const nv=c.v;const vf=nv?`<span class="vflag">${camIcon}${nv} video${nv>1?'s':''}</span>`:'';
- const media=c.th?`<div class="media ${c.tr?'':'sq'}"><img src="${img(c.id,c.th,'s')}" alt="" loading="lazy" decoding="async">${vf}</div>`:`<div class="media"><span class="nophoto">Photo to follow</span>${vf}</div>`;
- return `<a class="card" href="#${c.id}" style="--accent:${VOL[c.vol].accent}">${media}<div class="body"><div class="co">${esc(c.name)}</div><div class="pl">${c.p.map(esc).join('<br>')}</div><div class="ft">${c.cats.length?`<b>${esc(c.cats[0])}</b>`:esc(c.ch)}</div></div></a>`;}
+function card(c){const nv=c.v;const vf=nv?`<span class="vflag">${camIcon}${t(nv>1?'{n} videos':'{n} video',{n:nv})}</span>`:'';
+ const media=c.th?`<div class="media ${c.tr?'':'sq'}"><img src="${img(c.id,c.th,'s')}" alt="" loading="lazy" decoding="async">${vf}</div>`:`<div class="media"><span class="nophoto">${t('Photo to follow')}</span>${vf}</div>`;
+ return `<a class="card" href="#${c.id}" style="--accent:${VOL[c.vol].accent}">${media}<div class="body"><div class="co">${esc(c.name)}</div><div class="pl">${(PL[c.id]||c.p).map(esc).join('<br>')}</div><div class="ft">${c.cats.length?`<b>${esc(g(c.cats[0]))}</b>`:esc(g(c.ch))}</div></div></a>`;}
 function renderList(keepFocus){const searching=!!q.trim();const box=$('#all');if(!box)return;
- const all=searching?C:C.filter(c=>c.vol===vol);const cats=count(all,c=>c.cats).map(a=>a[0]).sort();
+ const all=searching?C:C.filter(c=>c.vol===vol);const cats=count(all,c=>c.cats).map(a=>a[0]).sort((a,b)=>g(a).localeCompare(g(b),LANG));
  if(cat&&!cats.includes(cat))cat='';const L=list();
- box.innerHTML=`<h2 class="allh">${searching?'Search results':ch?esc(ch):cat?esc(cat):'All companies and products'}${(cat||ch)&&!searching?` <button class="clear" id="clear">Show all</button>`:''}</h2>
- <div class="bar"><span class="count">${searching?`${L.length} companies match “${esc(q)}” across all volumes`:`${L.length} of ${all.length} companies`}</span>
-  <label class="field"><select id="cat" aria-label="Product category"><option value="">All product categories</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
-  <label class="check"><input type="checkbox" id="vonly" ${vonly?'checked':''}> With video</label>
-  <label class="field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" value="${esc(q)}" placeholder="Search all companies or products" aria-label="Search"></label></div>
- <div class="grid">${L.slice(0,shown).map(card).join('')||`<p class="empty">No company matches these filters.</p>`}</div>
- ${L.length>shown?`<div class="more"><button class="btn" id="more">Show ${Math.min(PAGE,L.length-shown)} more of ${L.length-shown}</button></div>`:''}
- <p class="foot">Product videos come from each company's YouTube and play on this page; other video links open the company's own page. Prices are discussed at the meeting and are not shown here.</p>`;
+ box.innerHTML=`<h2 class="allh">${searching?t('Search results'):ch?esc(g(ch)):cat?esc(g(cat)):t('All companies and products')}${(cat||ch)&&!searching?` <button class="clear" id="clear">${t('Show all')}</button>`:''}</h2>
+ <div class="bar"><span class="count">${searching?t('{n} companies match “{q}” across all volumes',{n:L.length,q:esc(q)}):t('{n} of {m} companies',{n:L.length,m:all.length})}</span>
+  <label class="field"><select id="cat" aria-label="${t('Product categories')}"><option value="">${t('All product categories')}</option>${cats.map(c=>`<option value="${esc(c)}" ${c===cat?'selected':''}>${esc(g(c))}</option>`).join('')}</select></label>
+  <label class="check"><input type="checkbox" id="vonly" ${vonly?'checked':''}> ${t('With video')}</label>
+  <label class="field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" value="${esc(q)}" placeholder="${t('Search all companies or products')}" aria-label="${t('Search')}"></label></div>
+ <div class="grid">${L.slice(0,shown).map(card).join('')||`<p class="empty">${t('No company matches these filters.')}</p>`}</div>
+ ${L.length>shown?`<div class="more"><button class="btn" id="more">${t('Show {n} more of {m}',{n:Math.min(PAGE,L.length-shown),m:L.length-shown})}</button></div>`:''}
+ <p class="foot">${t("Product videos come from each company's YouTube and play on this page; other video links open the company's own page. Prices are discussed at the meeting and are not shown here.")}</p>`;
  const cl=$('#clear');if(cl)cl.onclick=()=>{cat='';ch='';shown=PAGE;renderList();toAll();};
  $('#cat').onchange=e=>{cat=e.target.value;ch='';shown=PAGE;renderList()};
  $('#vonly').onchange=e=>{vonly=e.target.checked;shown=PAGE;renderList()};
@@ -263,37 +298,41 @@ function renderList(keepFocus){const searching=!!q.trim();const box=$('#all');if
 /* YouTube: English player UI; if the owner blocks playback on other sites, offer YouTube instead */
 let ytReady=null;
 function ytApi(){if(ytReady)return ytReady;ytReady=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=()=>res();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>res('fail');document.head.appendChild(t);});return ytReady;}
-function ytBlocked(box){const id=box.dataset.yt;box.innerHTML=`<div class="ext"><span>The company's settings allow this video to play only on YouTube.</span><a class="btn sm" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube</a></div>`;box.classList.add('blocked');}
-function ytFrame(box){box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1&hl=en&cc_lang_pref=en" title="Product video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;}
+function ytBlocked(box){const id=box.dataset.yt;box.innerHTML=`<div class="ext"><span>${t("The company's settings allow this video to play only on YouTube.")}</span><a class="btn sm" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${t('Watch on YouTube')}</a></div>`;box.classList.add('blocked');}
+function ytFrame(box){box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1&hl=${ytl()}&cc_lang_pref=${ytl()}" title="${t('Product video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;}
 async function playYT(box){const r=await ytApi();if(r==='fail'||!window.YT||!YT.Player){ytFrame(box);return;}
  const id=box.dataset.yt;box.innerHTML='<div></div>';
  new YT.Player(box.firstChild,{host:'https://www.youtube-nocookie.com',videoId:id,width:'100%',height:'100%',
-  playerVars:{autoplay:1,rel:0,playsinline:1,hl:'en',cc_lang_pref:'en'},
+  playerVars:{autoplay:1,rel:0,playsinline:1,hl:ytl(),cc_lang_pref:ytl()},
   events:{onError:ev=>{if([100,101,150,153].includes(ev.data))ytBlocked(box);}}});}
+function ytl(){return {'zh-Hans':'zh-CN','zh-Hant':'zh-TW'}[LANG]||LANG;}
 /* Company page */
 function videoBox(p,c){const v=p.video;if(!v)return '';
  const alt=p.photo&&c?`this.onerror=null;this.src='${img(c.id,'P'+p.n,'l')}';this.className='alt'`:'this.remove()';
- if(v.yt)return `<div class="video ${v.shorts?'shorts':''}"><div class="player" data-yt="${v.yt}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="${alt}"><button class="play" aria-label="Play product video"><b>${playIcon}</b><span>Watch the product video</span></button></div><div class="cap">${v.shorts?'Short, vertical · ':''}from the company's YouTube</div></div>`;
- return `<div class="video extv"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
+ if(v.yt)return `<div class="video ${v.shorts?'shorts':''}"><div class="player" data-yt="${v.yt}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="${alt}"><button class="play" aria-label="${t('Watch the product video')}"><b>${playIcon}</b><span>${t('Watch the product video')}</span></button></div><div class="cap">${v.shorts?t('Short, vertical')+' · ':''}${t("from the company's YouTube")}</div></div>`;
+ return `<div class="video extv"><div class="ext">${playIcon}<span>${t('The company shared a video on another site.')}</span><a class="btn sm" href="${esc(v.link)}" target="_blank" rel="noopener">${t('Open the video')}</a></div></div>`;}
 function product(p,c){const vb=videoBox(p,c);
- const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">Photo to follow</span></div>`;
- return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>Product ${p.n} of ${c.products.length}</h2><h3>${esc(p.name)}</h3>
- <div class="meta">${p.cat?`<span class="chip">${esc(p.cat)}</span>`:''}${p.brand?`<span>Brand ${esc(p.brand)}</span>`:''}</div>
- ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>Why it stands out.</b> ${esc(p.why)}</p>`:''}${p.certs?`<p><b>Certifications.</b> ${esc(p.certs)}</p>`:''}
- ${p.url?`<div class="links"><a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">Product page on the company's site</a></div>`:''}</div></article>`;}
+ const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">${t('Photo to follow')}</span></div>`;
+ return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>${t('Product {n} of {m}',{n:p.n,m:c.products.length})}</h2><h3>${esc(p.name)}</h3>
+ <div class="meta">${p.cat?`<span class="chip">${esc(g(p.cat))}</span>`:''}${p.brand?`<span>${t('Brand')} ${esc(p.brand)}</span>`:''}</div>
+ ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>${t('Why it stands out.')}</b> ${esc(p.why)}</p>`:''}${p.certs?`<p><b>${t('Certifications.')}</b> ${esc(p.certs)}</p>`:''}
+ ${p.url?`<div class="links"><a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${t("Product page on the company's site")}</a></div>`:''}</div></article>`;}
 function terms(c){const rows=c.products.filter(p=>p.moq||p.unit||p.pack);
- return `<section class="terms"><h2>Trade conditions</h2>${rows.length?`<table><tr><th>Product</th><th>Minimum order</th><th>Selling unit</th><th>Units per package</th></tr>${rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.moq)||'–'}</td><td>${esc(p.unit)||'–'}</td><td>${esc(p.pack)||'–'}</td></tr>`).join('')}</table>`:''}<p>Prices, lead time and supply volume are discussed at the meeting.</p></section>`;}
+ return `<section class="terms"><h2>${t('Trade conditions')}</h2>${rows.length?`<table><tr><th>${t('Product')}</th><th>${t('Minimum order')}</th><th>${t('Selling unit')}</th><th>${t('Units per package')}</th></tr>${rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.moq)||'–'}</td><td>${esc(p.unit)||'–'}</td><td>${esc(p.pack)||'–'}</td></tr>`).join('')}</table>`:''}<p>${t('Prices, lead time and supply volume are discussed at the meeting.')}</p></section>`;}
 function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs(vol);
- const ex=c.exports.length?esc(c.exports.join(', '))+(c.exports_more?' and others':''):'';
- const facts=[['Company no.',c.id],['Business',esc(c.type.join(' · '))],['Exports to',ex],['Certifications',esc(c.certs)],['Location',c.region?esc(c.region)+', Korea':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
- const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">Company website</a>`:'',c.shop?`<a class="btn" href="${esc(c.shop)}" target="_blank" rel="noopener">Online shop or social</a>`:''].join('');
- $('#main').innerHTML=`<div class="crumb"><button id="back">${backIcon}${q.trim()?'Search results':'Volume '+VOL[vol].no+' · '+esc(vol)}</button><span>/</span><span>${esc(c.ch)}</span></div>
- <div class="page"><aside class="side"><div class="id"><div class="head ${c.logo&&c.logo.light?'dark':''}"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">Logo to follow</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">Brand ${esc(c.brand)}</div>`:''}</div></div>
+ const ex=c.exports.length?esc(gl(c.exports).join(t(', ')))+(c.exports_more?t(' and others'):''):'';
+ const facts=[[t('Company no.'),c.id],[t('Business'),esc(gl(c.type).join(' · '))],[t('Exports to'),ex],[t('Certifications'),esc(c.certs)],[t('Location'),c.region?t('{r}, Korea',{r:esc(g(c.region))}):'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">${t('Company website')}</a>`:'',c.shop?`<a class="btn" href="${esc(c.shop)}" target="_blank" rel="noopener">${t('Online shop or social')}</a>`:''].join('');
+ $('#main').innerHTML=`<div class="crumb"><button id="back">${backIcon}${q.trim()?t('Search results'):t('Volume {n}',{n:VOL[vol].no})+' · '+esc(vol)}</button><span>/</span><span>${esc(g(c.ch))}</span></div>
+ <div class="page"><aside class="side"><div class="id"><div class="head ${c.logo&&c.logo.light?'dark':''}"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">${t('Logo to follow')}</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">${t('Brand')} ${esc(c.brand)}</div>`:''}</div></div>
   <dl class="facts">${facts}</dl>${links?`<div class="act">${links}</div>`:''}</div></aside>
- <div class="main">${c.about?`<section class="about"><h2>About the company</h2><p>${esc(c.about)}</p></section>`:''}${c.products.map(p=>product(p,c)).join('')}${terms(c)}</div></div>`;
+ <div class="main">${c.about?`<section class="about"><h2>${t('About the company')}</h2><p>${esc(c.about)}</p></section>`:''}${c.products.map(p=>product(p,c)).join('')}${terms(c)}</div></div>`;
  $('#back').onclick=()=>{location.hash=q.trim()?vno(vol)+'-list':vno(vol)+'-list'};
  scrollTo(0,0);}
 
+/* Translated company text (about, product names and texts) is laid over the English when it exists */
+function overlay(d){if(LANG==='en')return d;return fetch('i18n/'+LANG+'/c/'+d.id+'.json').then(r=>r.ok?r.json():null).catch(()=>null).then(o=>{if(!o)return d;
+ const x=JSON.parse(JSON.stringify(d));if(o.about)x.about=o.about;(o.products||[]).forEach((op,i)=>{const p=x.products[i];if(!p)return;['name','intro','why'].forEach(k=>{if(op[k])p[k]=op[k];});});return x;});}
 /* Router: '' cover · v1..v4 intro · v1-list list · <company id> company */
 function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
  if(!h){q='';renderCover();scrollTo(0,0);return;}
@@ -301,13 +340,13 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
  if((m=h.match(/^v([1-4])-list$/))){renderIntro(byNo(m[1]),true);return;}
  const c=C.find(x=>x.id===h);if(!c){renderCover();return;}
  if(cache[h]){renderCompany(cache[h]);return;}
- fetch('c/'+h+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cache[h]=d;if(location.hash.slice(1)===h)renderCompany(d);})
-  .catch(()=>{$('#main').innerHTML=`<p class="empty">This company page could not be loaded. Check your connection and reload.</p>`;});}
+ fetch('c/'+h+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>overlay(d)).then(d=>{cache[h]=d;if(location.hash.slice(1)===h)renderCompany(d);})
+  .catch(()=>{$('#main').innerHTML=`<p class="empty">${t('This company page could not be loaded. Check your connection and reload.')}</p>`;});}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat='';ch='';q='';vonly=false;shown=PAGE;listScroll=0;location.hash='v'+b.dataset.v;};
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.play');if(b){playYT(b.parentElement);return;}
  if(e.target.closest('.card'))listScroll=scrollY;});
 window.addEventListener('hashchange',route);
-fetch('index.json').then(r=>r.json()).then(d=>{C=d.companies;route();}).catch(()=>{$('#main').innerHTML=`<p class="empty">Could not load the catalog. Reload the page to try again.</p>`;});
+Promise.all([fetch('index.json').then(r=>r.json()),(async()=>{$('#langSel').innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('#langSel').onchange=e=>setLang(e.target.value);await loadLang(pickLang());})()]).then(([d])=>{C=d.companies;route();}).catch(()=>{$('#main').innerHTML=`<p class="empty">${t('Could not load the catalog. Reload the page to try again.')}</p>`;});
 </script>
 </body>
 </html>
