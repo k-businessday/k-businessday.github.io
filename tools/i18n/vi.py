@@ -78,6 +78,12 @@ UI = [
  "Các nhà máy dệt và sản xuất sợi Hàn Quốc, vật liệu chức năng và bền vững, quần áo nam nữ, đồng phục và đồ thể thao, giày, túi, khăn quàng, phụ kiện và phụ liệu.",
  "Đồ gia dụng và dụng cụ nhà bếp Hàn Quốc, sản phẩm tẩy rửa và vệ sinh, thiết bị điện nhỏ, nội thất văn phòng và gia đình, đồ trang trí nội thất, đồ dùng cho thú cưng, đồ dã ngoại và thể thao, văn phòng phẩm, và sản phẩm cho mẹ và bé.",
  "Mỗi doanh nghiệp giới thiệu tối đa hai sản phẩm mang đến buổi gặp, kèm ảnh và video sản phẩm nếu có.",
+ 'Người liên hệ tại buổi gặp',
+ 'Email',
+ 'Gửi tin nhắn',
+ 'Lịch gặp do ban tổ chức sắp xếp.',
+ 'Mã HS',
+ 'theo khai báo của doanh nghiệp',
 ]
 GLOSS = [
  "Làm đẹp","Thiết bị y tế","Thực phẩm","Dệt may & thời trang","Đời sống","Nội thất","Văn phòng phẩm","Mẹ & bé",

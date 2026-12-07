@@ -78,6 +78,12 @@ UI = [
  "Pabrik kain dan produsen benang Korea, bahan fungsional dan berkelanjutan, pakaian wanita dan pria, seragam dan pakaian olahraga, sepatu, tas, syal, aksesori, dan perlengkapan jahit.",
  "Peralatan rumah tangga dan dapur Korea, produk kebersihan dan higiene, peralatan listrik kecil, furnitur kantor dan rumah, dekorasi interior, perlengkapan hewan peliharaan, perlengkapan luar ruang dan olahraga, alat tulis, serta produk ibu dan bayi.",
  "Setiap perusahaan menampilkan hingga dua produk yang dibawa ke pertemuan, dengan foto dan, jika ada, video produk.",
+ 'Kontak pertemuan',
+ 'Email',
+ 'Kirim pesan',
+ 'Jadwal pertemuan diatur oleh penyelenggara.',
+ 'Kode HS',
+ 'sesuai pernyataan perusahaan',
 ]
 GLOSS = [
  "Kecantikan","Alat kesehatan","Makanan","Tekstil & fesyen","Gaya hidup","Furnitur & interior","Alat tulis","Ibu & bayi",

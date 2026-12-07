@@ -78,6 +78,12 @@ UI = [
  "Kore kumaş ve iplik üreticileri, fonksiyonel ve sürdürülebilir malzemeler, kadın ve erkek giyimi, üniforma ve spor giyim, ayakkabı, çanta, eşarp, aksesuar ve tuhafiye.",
  "Kore ev eşyaları ve mutfak gereçleri, temizlik ve hijyen ürünleri, küçük ev aletleri, ofis ve ev mobilyası, iç dekorasyon, evcil hayvan ürünleri, outdoor ve spor ürünleri, kırtasiye, bebek ve anne ürünleri.",
  "Her şirket görüşmeye getirdiği en fazla iki ürünü, fotoğraflarıyla ve varsa ürün videosuyla gösterir.",
+ 'Görüşme irtibat kişisi',
+ 'E-posta',
+ 'Mesaj gönder',
+ 'Görüşme programları organizatör tarafından düzenlenir.',
+ 'GTİP (HS) kodu',
+ 'şirketin beyanına göre',
 ]
 GLOSS = [
  "Güzellik","Tıbbi cihazlar","Gıda","Tekstil ve moda","Yaşam","Mobilya ve iç mekân","Kırtasiye","Bebek ve anne",

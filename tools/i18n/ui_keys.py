@@ -78,6 +78,12 @@ UI = [
  "Korean fabric mills and yarn makers, functional and sustainable materials, apparel for women and men, uniforms and sportswear, shoes, bags, scarves, accessories and trims.",
  "Korean household goods and kitchenware, cleaning and hygiene products, small appliances, office and home furniture, interior decor, pet supplies, outdoor and sports goods, stationery, and baby and maternity products.",
  "Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.",
+ 'Meeting contact',
+ 'Email',
+ 'Send a message',
+ 'Meeting schedules are arranged by the organizer.',
+ 'HS code',
+ 'as declared by the company',
 ]
 GLOSS = [
  # chapters

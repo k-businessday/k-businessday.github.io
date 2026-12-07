@@ -83,6 +83,34 @@ def video(u):
 
 
 
+def hs_codes(v):
+    """Company-declared HS codes -> [{'hs6': '3304.99', 'full': '3304.99-1000'}]; text that is not a code is dropped."""
+    out = []
+    for part in re.split(r'[\n/,;]+|\s{2,}', clean(v)):
+        d = re.sub(r'\D', '', part)
+        if len(d) < 6 or re.search(r'[A-Z]{3}-\d', part):
+            continue
+        hs6 = d[:4] + '.' + d[4:6]
+        full = hs6 + ('.' + d[6:] if len(d) > 6 else '')
+        if all(x['hs6'] != hs6 for x in out):
+            out.append({'hs6': hs6, 'full': full if len(d) > 6 else ''})
+    return out[:2]
+
+
+def wa_number(flag, num):
+    """WhatsApp only when the company said it uses it; Korean mobile -> international form."""
+    if '미사용' in clean(flag) or '사용' not in clean(flag):
+        return ''
+    d = re.sub(r'\D', '', clean(num))
+    if d.startswith('0'):
+        d = '82' + d[1:]
+    return d if 10 <= len(d) <= 15 else ''
+
+
+def email(v):
+    v = clean(v).split()[0] if clean(v) else ''
+    return v if re.fullmatch(r'[^@\s]+@[^@\s]+\.[A-Za-z]{2,}', v) else ''
+
 
 index, skipped = [], []
 os.makedirs(os.path.join(ROOT, 'catalog/c'), exist_ok=True)
@@ -107,6 +135,7 @@ for p in P:
             'video': (lambda v: None if v and v.get('yt') in DEAD_VIDEOS else v)(video(p[f'제품 {n} 제품 동영상 URL'])),
             'moq': no_hangul(clean(p[f'제품 {n} MOQ (최소 주문 수량)'])), 'unit': no_hangul(clean(p[f'제품 {n} 판매 단위'])),
             'pack': no_hangul(clean(p[f'제품 {n} 포장 1개당 수량'])),
+            'hs': hs_codes(p.get(f'제품 {n} HS Code', '')),
             'photo': ({'w': img[f'P{n}']['l'][0], 'h': img[f'P{n}']['l'][1], 'tr': img[f'P{n}']['alpha']}
                       if f'P{n}' in img else None),
         })
@@ -120,6 +149,9 @@ for p in P:
         'type': btype(p['비즈니스 형태']), 'certs': certs(clean(p['보유 인증'])),
         'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
         'logo': ({'tr': img['LOGO']['alpha'], 'light': img['LOGO'].get('light', False)} if 'LOGO' in img else None),
+        'contact': {k2: v2 for k2, v2 in {
+            'name': no_hangul(clean(p['담당자 성명 (영문)'])), 'title': no_hangul(clean(p['담당자 직함 (영문)'])),
+            'email': email(p['담당자 이메일']), 'wa': wa_number(p['WhatsApp 사용 여부'], p['WhatsApp 번호'])}.items() if v2},
         'products': prods,
     }
     json.dump(detail, open(os.path.join(ROOT, f'catalog/c/{k}.json'), 'w', encoding='utf-8'),
