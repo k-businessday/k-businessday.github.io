@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>K-BUSINESS DAY 2026 · Online Catalog</title>
+<link rel="icon" type="image/png" sizes="32x32" href="kv/k-mark-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="kv/k-mark-64.png">
+<link rel="apple-touch-icon" href="kv/k-mark-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -132,13 +135,42 @@ a{color:inherit}button{font:inherit;color:inherit}
 @media (max-width:900px){.page{grid-template-columns:1fr}.side{position:static}.product .media{grid-template-columns:1fr}.product .media>.photo{min-height:260px}.product .media>.video.shorts{height:560px}}
 @media (max-width:560px){.hero{padding:26px 22px 22px;min-height:150px}.field input[type=search]{width:140px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .body{padding:12px}.product .text,.about{padding:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+/* Key visual */
+:root{--kv1:#C8469D;--kv2:#7590D2;--kv3:#B8C5EA}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:30px;height:42px;object-fit:contain;flex:none}
+.kvA{display:grid;grid-template-columns:minmax(200px,340px) 1fr;gap:clamp(24px,5vw,72px);align-items:center;background:var(--panel);border:1px solid var(--hair);border-radius:16px;padding:28px clamp(24px,4vw,48px);margin:24px 0 28px;overflow:hidden}
+.kvA img{width:100%;height:auto;max-height:440px;object-fit:contain;object-position:left center;display:block}
+.kvT h1{margin:0;font-size:clamp(34px,5.2vw,60px);font-weight:800;letter-spacing:-.025em;line-height:1.02;color:#3A3A3C}
+.kvT .d{margin:18px 0 0;font-size:clamp(18px,2.2vw,24px);font-weight:700;line-height:1.3;color:#3A3A3C}
+.kvT .s{margin:18px 0 0;color:var(--slate);max-width:52ch}
+.kvB{position:relative;min-height:420px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--hair);margin:24px 0 28px;display:flex;align-items:flex-end;justify-content:flex-end}
+.kvB img{position:absolute;left:-4%;top:-14%;height:128%;width:auto;max-width:none}
+.kvB .kvT{position:relative;padding:36px clamp(24px,4vw,48px);max-width:560px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 22%)}
+.cover.kv>h1{font-size:clamp(22px,2.6vw,28px)}
+.hero.kband{background:linear-gradient(105deg,var(--kv1),var(--kv2) 60%,var(--kv3))}
+.hero.kband .tag{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.hero.kband .tag i{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #fff}
+.org{border-top:1px solid var(--hair);background:var(--panel);margin-top:48px}
+.org .wrap{padding-top:28px;padding-bottom:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 32px;font-size:13px;color:var(--slate)}
+.org h2{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink)}
+.org ul{margin:0;padding:0;list-style:none}.org li{margin:2px 0}
+@media (max-width:760px){.kvA{grid-template-columns:1fr;padding:24px}.kvA img{max-height:260px;width:auto;margin:0 auto}
+ .kvB{min-height:520px;align-items:flex-end}.kvB img{left:50%;transform:translateX(-50%);top:-6%;height:70%}.kvB .kvT{background:linear-gradient(180deg,rgba(255,255,255,0),#fff 18%);max-width:none;width:100%}}
 </style>
 </head>
 <body>
-<header class="mast"><div class="wrap"><a class="brand" href="#">K-BUSINESS DAY 2026<small>Online catalog of participating Korean companies</small></a><div class="when">22–23 December 2026 · COEX, Seoul</div></div></header>
+<header class="mast"><div class="wrap"><a class="brand" href="#"><img src="kv/k-mark-64.png" alt=""><span>K-BUSINESS DAY 2026<small>Online catalog of participating Korean companies</small></span></a><div class="when">22–23 December 2026 · COEX, Seoul</div></div></header>
 <nav class="vols"><div class="wrap" id="tabs" role="tablist"></div></nav>
 <main class="wrap" id="main"><p class="empty">Loading the catalog…</p></main>
+<footer class="org"><div class="wrap">
+<div><h2>Hosted by</h2><ul><li>Ministry of SMEs and Startups</li></ul></div>
+<div><h2>Organized by</h2><ul><li>The Korea Federation of Small and Medium Business</li><li>Global FM Corp.</li></ul></div>
+<div><h2>Co-organized by</h2><ul><li>Korea Federation of Furniture Industry Cooperatives</li><li>Korea Stationery Industry Cooperatives</li><li>Korea Textile Center</li><li>Korea Rice Foodstuffs Association</li></ul></div>
+<div><h2>&nbsp;</h2><ul><li>Korea Outdoor &amp; Sports Industry Association</li><li>Korea Medical Devices Association</li><li>Korea Fashion Textile Association</li><li>EXPORUM Inc.</li></ul></div>
+</div></footer>
 <script>
+const HERO='b', BAND='k';
 const VOL={
  'Beauty & Health':{no:1,accent:'#ED068B',tint:'#FEEBF6',pat:'circles',
   blurb:'Skincare, cosmetics, personal care and medical devices.',
@@ -171,11 +203,12 @@ const vno=v=>'v'+VOL[v].no, byNo=n=>VKEY.find(k=>VOL[k].no==n);
 const count=(arr,f)=>{const m=new Map();arr.forEach(x=>[].concat(f(x)).forEach(k=>k&&m.set(k,(m.get(k)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));};
 function applyVol(v){const x=VOL[v];const r=document.documentElement.style;r.setProperty('--accent',x.accent);r.setProperty('--tint',x.tint);}
 function renderTabs(active){$('#tabs').innerHTML=VKEY.map(k=>`<button role="tab" aria-selected="${k===active}" data-v="${VOL[k].no}" style="--c:${VOL[k].accent}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
-function heroBand(v,big){const x=VOL[v];return `<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">Volume ${x.no}</div><h1>${esc(v)}</h1><p>${x.blurb}</p></section>`;}
+function heroBand(v,big){const x=VOL[v];if(BAND==='k')return `<section class="hero kband"><div class="tag"><i></i>Volume ${x.no}</div><h1>${esc(v)}</h1><p>${x.blurb}</p></section>`;return `<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">Volume ${x.no}</div><h1>${esc(v)}</h1><p>${x.blurb}</p></section>`;}
 
 /* Cover: the four books */
 function renderCover(){renderTabs('');document.documentElement.style.removeProperty('--accent');
- $('#main').innerHTML=`<section class="cover"><h1>Korean companies at K-BUSINESS DAY 2026</h1><p>${C.length} companies in four volumes. Choose a volume to see what it covers, then browse its companies and products.</p>
+ const kv=HERO==='b'?`<section class="kvB"><img src="kv/k-top.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX. CONFERENCE E</p><p class="s">Online catalog of ${C.length} Korean companies meeting overseas buyers, in four volumes by industry.</p></div></section>`:`<section class="kvA"><img src="kv/k-full.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX. CONFERENCE E</p><p class="s">Online catalog of ${C.length} Korean companies meeting overseas buyers, in four volumes by industry.</p></div></section>`;
+ $('#main').innerHTML=kv+`<section class="cover kv"><h1>Browse by industry</h1><p>Choose a volume to see what it covers, then browse its companies and products.</p>
  <div class="books">${VKEY.map(k=>{const x=VOL[k];const n=C.filter(c=>c.vol===k).length;const chs=count(C.filter(c=>c.vol===k),c=>c.ch).map(a=>a[0]).join(' · ');
   return `<a class="book" href="#${vno(k)}" style="--c:${x.accent}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>Volume ${x.no}</small><b>${esc(k)}</b><span>${n} companies · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
 
