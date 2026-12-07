@@ -41,13 +41,13 @@ for p in P:
         elif not p.get(h):
             p[h] = v
 
-VOL = {'BEA': 'Beauty & Health', 'MED': 'Beauty & Health', 'TEX': 'Fashion & Textile',
-       'LIF': 'Lifestyle', 'FUR': 'Lifestyle', 'STA': 'Lifestyle', 'BAB': 'Lifestyle', 'FOD': 'Fine Food'}
+VOL = {'BEA': 'BEAUTY & HEALTH', 'MED': 'BEAUTY & HEALTH', 'TEX': 'FASHION & TEXTILE',
+       'LIF': 'LIVING & LIFE', 'FUR': 'LIVING & LIFE', 'STA': 'LIVING & LIFE', 'BAB': 'LIVING & LIFE', 'FOD': 'FOOD'}
 # Product codes that belong to each volume. A product coded in another volume's industry
 # (e.g. a shampoo from a food company) stays on the company page and in search,
 # but is not listed among this volume's product categories.
-VOLP = {'Beauty & Health': ('BEA', 'MED'), 'Fashion & Textile': ('TEX',),
-        'Lifestyle': ('LIF', 'FUR', 'STA', 'BAB'), 'Fine Food': ('FOD',)}
+VOLP = {'BEAUTY & HEALTH': ('BEA', 'MED'), 'FASHION & TEXTILE': ('TEX',),
+        'LIVING & LIFE': ('LIF', 'FUR', 'STA', 'BAB'), 'FOOD': ('FOD',)}
 CH = {'BEA': 'Beauty', 'MED': 'Medical devices', 'TEX': 'Textile & fashion', 'LIF': 'Living',
       'FUR': 'Furniture & interior', 'STA': 'Stationery', 'BAB': 'Baby & maternity', 'FOD': 'Food'}
 YT = re.compile(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/))([A-Za-z0-9_-]{11})')
