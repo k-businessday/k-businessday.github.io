@@ -94,6 +94,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 .photo .nophoto{font-size:13px;color:var(--slate);text-align:center;padding:20px}
 .video{background:#0E0F12;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .video .player{position:relative;width:100%;height:100%}
+.video .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .player.blocked{display:flex;align-items:center;justify-content:center}
 .video.shorts .player{width:auto;aspect-ratio:9/16;height:100%}
 .player img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
 .player img.alt{object-fit:contain;opacity:.4;filter:blur(2px);transform:scale(1.04)}
@@ -103,7 +105,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .play b svg{margin-left:4px}.play span{font-size:13px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .video .cap{position:absolute;left:14px;bottom:12px;font-size:12px;color:rgba(255,255,255,.8);pointer-events:none}
 .video .ext{display:flex;flex-direction:column;align-items:center;gap:10px;color:#C9CDD4;font-size:13px;text-align:center;padding:20px}
-.video .ext a{color:#fff}
+.video .ext a{color:#fff}.video .ext a.btn{background:#fff;color:#16181D;border-color:#fff}
 .product .text{padding:22px 26px 24px}
 .product .text h3{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
 .product .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 14px;font-size:13px;color:var(--slate)}
@@ -257,11 +259,22 @@ function renderList(keepFocus){const searching=!!q.trim();const box=$('#all');if
  if(keepFocus){const i=$('#q');i.focus();i.setSelectionRange(q.length,q.length);}
  const m=$('#more');if(m)m.onclick=()=>{shown+=PAGE;const y=scrollY;renderList();scrollTo(0,y);};}
 
+
+/* YouTube: English player UI; if the owner blocks playback on other sites, offer YouTube instead */
+let ytReady=null;
+function ytApi(){if(ytReady)return ytReady;ytReady=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=()=>res();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>res('fail');document.head.appendChild(t);});return ytReady;}
+function ytBlocked(box){const id=box.dataset.yt;box.innerHTML=`<div class="ext"><span>The company's settings allow this video to play only on YouTube.</span><a class="btn sm" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube</a></div>`;box.classList.add('blocked');}
+function ytFrame(box){box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1&hl=en&cc_lang_pref=en" title="Product video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;}
+async function playYT(box){const r=await ytApi();if(r==='fail'||!window.YT||!YT.Player){ytFrame(box);return;}
+ const id=box.dataset.yt;box.innerHTML='<div></div>';
+ new YT.Player(box.firstChild,{host:'https://www.youtube-nocookie.com',videoId:id,width:'100%',height:'100%',
+  playerVars:{autoplay:1,rel:0,playsinline:1,hl:'en',cc_lang_pref:'en'},
+  events:{onError:ev=>{if([100,101,150,153].includes(ev.data))ytBlocked(box);}}});}
 /* Company page */
 function videoBox(p,c){const v=p.video;if(!v)return '';
  const alt=p.photo&&c?`this.onerror=null;this.src='${img(c.id,'P'+p.n,'l')}';this.className='alt'`:'this.remove()';
  if(v.yt)return `<div class="video ${v.shorts?'shorts':''}"><div class="player" data-yt="${v.yt}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="${alt}"><button class="play" aria-label="Play product video"><b>${playIcon}</b><span>Watch the product video</span></button></div><div class="cap">${v.shorts?'Short, vertical · ':''}from the company's YouTube</div></div>`;
- return `<div class="video extv"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" style="color:#fff;border-color:#555" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
+ return `<div class="video extv"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
 function product(p,c){const vb=videoBox(p,c);
  const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">Photo to follow</span></div>`;
  return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>Product ${p.n} of ${c.products.length}</h2><h3>${esc(p.name)}</h3>
@@ -291,7 +304,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
  fetch('c/'+h+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cache[h]=d;if(location.hash.slice(1)===h)renderCompany(d);})
   .catch(()=>{$('#main').innerHTML=`<p class="empty">This company page could not be loaded. Check your connection and reload.</p>`;});}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat='';ch='';q='';vonly=false;shown=PAGE;listScroll=0;location.hash='v'+b.dataset.v;};
-$('#main').addEventListener('click',e=>{const b=e.target.closest('.play');if(b){const box=b.parentElement;box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="Product video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return;}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.play');if(b){playYT(b.parentElement);return;}
  if(e.target.closest('.card'))listScroll=scrollY;});
 window.addEventListener('hashchange',route);
 fetch('index.json').then(r=>r.json()).then(d=>{C=d.companies;route();}).catch(()=>{$('#main').innerHTML=`<p class="empty">Could not load the catalog. Reload the page to try again.</p>`;});

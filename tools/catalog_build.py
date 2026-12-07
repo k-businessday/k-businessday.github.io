@@ -70,7 +70,7 @@ def url(u):
 
 
 # Videos confirmed not to play (checked by the secretariat); hidden until the company sends a new link.
-DEAD_VIDEOS = {'uwuT6sxiUs8'}  # FOD-K-022 Glami P1, 12/7
+DEAD_VIDEOS = set()  # (FOD-K-022 uwuT6sxiUs8 exists; embedding is blocked by the owner -> page shows 'Watch on YouTube')
 
 def video(u):
     u = clean(u)
