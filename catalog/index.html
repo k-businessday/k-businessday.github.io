@@ -177,6 +177,24 @@ a{color:inherit}button{font:inherit;color:inherit}
 .cbtns{display:flex;flex-wrap:wrap;gap:6px}.cbtn{gap:6px}.cbtn.wa{color:#128C4A}
 .cnote{margin:0;font-size:12px;color:var(--slate)}
 .hs .code{font-variant-numeric:tabular-nums;font-weight:600}.hs small{color:var(--slate)}
+.mailpick{position:relative}.mailpick summary{list-style:none;cursor:pointer}.mailpick summary::-webkit-details-marker{display:none}
+.mailpick .menu{position:absolute;z-index:6;top:calc(100% + 4px);left:0;min-width:200px;background:var(--panel);border:1px solid var(--hair);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.08);padding:6px;display:flex;flex-direction:column}
+.mailpick .menu a,.mailpick .menu button{font:inherit;font-size:13.5px;text-align:left;padding:8px 10px;border-radius:7px;border:0;background:none;color:var(--ink);text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.mailpick .menu a:hover,.mailpick .menu button:hover{background:var(--soft)}
+
+dialog#msgDlg{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
+#msgForm{padding:22px;display:flex;flex-direction:column;gap:12px}#msgForm h2{margin:0;font-size:18px}
+.mf{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.mf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;min-width:0}
+.mf .w{grid-column:1/-1}.mf input,.mf textarea{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--hair);border-radius:9px;min-width:0}
+.mf .ck{flex-direction:row;align-items:flex-start;gap:8px;font-weight:400;color:var(--slate)}.mf .ck input{margin-top:3px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.mres{margin:0;font-size:13.5px;min-height:1em}.mres.ok{color:#2E7D32}.mres.err{color:#C62828}
+.mact{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:520px){.mf{grid-template-columns:1fr}}
+.logi{list-style:none;margin:12px 0 4px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;background:var(--soft);border-radius:10px}
+.logi li{display:flex;gap:9px;align-items:flex-start;min-width:0}.logi svg{flex:none;color:var(--accent);margin-top:2px}
+.logi span{display:flex;flex-direction:column;min-width:0}.logi small{font-size:12px;color:var(--slate)}.logi b{font-size:14px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -184,6 +202,17 @@ a{color:inherit}button{font:inherit;color:inherit}
 <nav class="vols"><div class="wrap"><div class="tabs" id="tabs" role="tablist"></div><a class="home" href="https://www.k-businessday.com/" target="_top" title="Back to k-businessday.com" aria-label="Back to k-businessday.com" id="homeLink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>k-businessday.com</span></a><label class="lang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><select id="langSel" aria-label="Language"></select></label></div></nav>
 <div class="mtnote" id="mtnote" hidden></div>
 <main class="wrap" id="main"><p class="empty">Loading the catalog…</p></main>
+<dialog id="msgDlg"><form method="dialog" id="msgForm"><h2 id="msgTitle"></h2>
+<div class="mf"><label><span><span data-t="Your name">Your name</span> *</span><input name="name" required maxlength="80" autocomplete="name"></label>
+<label><span><span data-t="Company">Company</span> *</span><input name="company" required maxlength="120" autocomplete="organization"></label>
+<label><span><span data-t="Country">Country</span> *</span><input name="country" required maxlength="60" autocomplete="country-name"></label>
+<label><span><span data-t="Email">Email</span> *</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+<label><span data-t="WhatsApp (optional)">WhatsApp (optional)</span><input name="wa" maxlength="30" inputmode="tel"></label>
+<label class="w"><span><span data-t="Message">Message</span> *</span><textarea name="text" rows="5" required maxlength="3000"></textarea></label>
+<input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<label class="w ck"><input type="checkbox" name="consent" required> <span data-t="I agree that my name, company, country and contact details are passed to this company and the organizer to answer my inquiry.">I agree that my name, company, country and contact details are passed to this company and the organizer to answer my inquiry.</span></label></div>
+<p class="mres" id="mres"></p>
+<div class="mact"><button type="button" class="btn" id="mCancel" data-t="Cancel">Cancel</button><button type="submit" class="btn fill" id="mSend" data-t="Send">Send</button></div></form></dialog>
 <footer class="org"><div class="wrap">
 <div><h2 data-t="Hosted by">Hosted by</h2><ul><li>Ministry of SMEs and Startups</li></ul></div>
 <div><h2 data-t="Organized by">Organized by</h2><ul><li>KBIZ</li><li>Global FM Corp.</li></ul></div>
@@ -193,7 +222,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 </div></footer>
 <script>
 const HERO='b', BAND='vol';
-const MSG_ENDPOINT=''; /* Apps Script web app URL for 'Send a message' (relay); empty = button hidden */
+let MSG_ENDPOINT=''; /* from config.json: Apps Script web app URL (message relay + click log); empty = message button hidden */
 const VOL={
  'BEAUTY & HEALTH':{no:1,accent:'#ED068B',tint:'#FEEBF6',pat:'circles',
   blurb:'Skincare, cosmetics, personal care and medical devices.',
@@ -324,9 +353,8 @@ function product(p,c){const vb=videoBox(p,c);
  return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>${t('Product {n} of {m}',{n:p.n,m:c.products.length})}</h2><h3>${esc(p.name)}</h3>
  <div class="meta">${p.cat?`<span class="chip">${esc(g(p.cat))}</span>`:''}${p.brand?`<span>${t('Brand')} ${esc(p.brand)}</span>`:''}</div>
  ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>${t('Why it stands out.')}</b> ${esc(p.why)}</p>`:''}${p.certs?`<p><b>${t('Certifications.')}</b> ${esc(p.certs)}</p>`:''}${p.hs&&p.hs.length?`<p class="hs"><b>${t('HS code')}</b> ${p.hs.map(h=>`<span class="code">${h.hs6}</span>${h.full?` <small>HSK ${h.full}</small>`:''}`).join(' · ')} <small class="decl">(${t('as declared by the company')})</small></p>`:''}
- ${p.url?`<div class="links"><a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${t("Product page on the company's site")}</a></div>`:''}</div></article>`;}
-function terms(c){const rows=c.products.filter(p=>p.moq||p.unit||p.pack);
- return `<section class="terms"><h2>${t('Trade conditions')}</h2>${rows.length?`<table><tr><th>${t('Product')}</th><th>${t('Minimum order')}</th><th>${t('Selling unit')}</th><th>${t('Units per package')}</th></tr>${rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.moq)||'–'}</td><td>${esc(p.unit)||'–'}</td><td>${esc(p.pack)||'–'}</td></tr>`).join('')}</table>`:''}<p>${t('Prices, lead time and supply volume are discussed at the meeting.')}</p></section>`;}
+ ${logi(p)}${p.url?`<div class="links"><a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${t("Product page on the company's site")}</a></div>`:''}</div></article>`;}
+function terms(c){return `<section class="terms"><h2>${t('Trade conditions')}</h2><p>${t('Prices, lead time and supply volume are discussed at the meeting.')}</p></section>`;}
 function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs(vol);
  const ex=c.exports.length?esc(gl(c.exports).join(t(', ')))+(c.exports_more?t(' and others'):''):'';
  const facts=[[t('Company no.'),c.id],[t('Business'),esc(gl(c.type).join(' · '))],[t('Exports to'),ex],[t('Certifications'),esc(c.certs)],[t('Location'),c.region?t('{r}, Korea',{r:esc(g(c.region))}):'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
@@ -351,9 +379,40 @@ function contactBox(c){const k=c.contact||{};if(!k.name&&!k.email&&!k.wa)return 
  const body=encodeURIComponent(`Hello,\n\nI found ${c.name}${pn?` (${pn})`:''} in the K-BUSINESS DAY 2026 online catalog (${c.id}).\n\n`);
  const wtxt=encodeURIComponent(`Hello, I found ${c.name}${pn?` (${pn})`:''} in the K-BUSINESS DAY 2026 catalog (${c.id}).`);
  const btn=[MSG_ENDPOINT?`<button class="btn sm cbtn" data-msg="${c.id}">${msgIcon}${t('Send a message')}</button>`:'',
-  k.email?`<a class="btn sm cbtn" href="mailto:${esc(k.email)}?subject=${subj}&body=${body}" data-track="mail">${mailIcon}${t('Email')}</a>`:'',
+  k.email?`<details class="mailpick"><summary class="btn sm cbtn">${mailIcon}${t('Email')}</summary><div class="menu">
+   <a href="mailto:${esc(k.email)}?subject=${subj}&body=${body}" data-track="mail">${t('Your mail app')}</a>
+   <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(k.email)}&su=${subj}&body=${body}" target="_blank" rel="noopener" data-track="gmail">Gmail</a>
+   <a href="https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(k.email)}&subject=${subj}&body=${body}" target="_blank" rel="noopener" data-track="outlook">Outlook</a>
+   <button type="button" data-copy="${esc(k.email)}" data-track="copy">${t('Copy email address')}</button></div></details>`:'',
   k.wa?`<a class="btn sm cbtn wa" href="https://wa.me/${k.wa}?text=${wtxt}" target="_blank" rel="noopener" data-track="wa">${waIcon}WhatsApp</a>`:''].join('');
  return `<div class="contact"><h2>${t('Meeting contact')}</h2>${k.name?`<p class="who"><b>${esc(k.name)}</b>${k.title?`<span>${esc(k.title)}</span>`:''}</p>`:''}${btn?`<div class="cbtns">${btn}</div>`:''}<p class="cnote">${t('Meeting schedules are arranged by the organizer.')}</p></div>`;}
+function track(id,btn){if(!MSG_ENDPOINT)return;try{fetch(MSG_ENDPOINT,{method:'POST',body:JSON.stringify({type:'track',id,btn,lang:LANG}),keepalive:true}).catch(()=>{});}catch(e){}}
+function openMsg(c){const d=$('#msgDlg'),f=$('#msgForm');f.reset();$('#mres').textContent='';$('#mres').className='mres';$('#mSend').disabled=false;
+ $('#msgTitle').textContent=t('Send a message to {c}',{c:c.name});d.dataset.id=c.id;d.showModal();}
+function msgInit(){const d=$('#msgDlg'),f=$('#msgForm');$('#mCancel').onclick=()=>d.close();
+ f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));const r=$('#mres');
+  if(!v.name||!v.company||!v.country||!v.email||!v.text||!f.consent.checked){r.className='mres err';r.textContent=t('Please fill in all required fields.');return;}
+  $('#mSend').disabled=true;r.className='mres';r.textContent=t('Sending…');
+  try{const o=await fetch(MSG_ENDPOINT,{method:'POST',body:JSON.stringify({type:'message',id:d.dataset.id,lang:LANG,name:v.name,company:v.company,country:v.country,email:v.email,wa:v.wa||'',text:v.text,website:v.website||'',consent:f.consent.checked})}).then(x=>x.json());
+   if(o.ok){r.className='mres ok';r.textContent=t('Your message has been sent. The company will reply to your email.');$('#mCancel').textContent=t('Close');return;}
+   r.className='mres err';r.textContent=o.error==='limit'?t('Too many messages. Please try again later.'):t('The message could not be sent. Please try again or use the Email button.');}
+  catch(err){r.className='mres err';r.textContent=t('The message could not be sent. Please try again or use the Email button.');}
+  $('#mSend').disabled=false;};}
+
+/* Packing & loading (from the company intake page): icons row under the product text */
+const ico={box:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>`,
+ kg:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5" r="2"/></svg>`,
+ pcs:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+ ctr:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg>`,
+ moq:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`};
+const nf=v=>{const n=Number(String(v).replace(/,/g,''));return isFinite(n)&&String(v)!==''?n.toLocaleString(LANG==='en'?'en-US':LANG):v;};
+function logi(p){const k=p.logi;if(!k)return '';const u=k.unit?' '+esc(k.unit):'';const it=[];
+ if(k.moq)it.push([ico.moq,t('Minimum order'),nf(k.moq)+u]);
+ if(k.l&&k.w&&k.h)it.push([ico.box,t('Carton size'),`${nf(k.l)} × ${nf(k.w)} × ${nf(k.h)} cm`+(k.cbm?` · ${k.cbm} CBM`:'')]);
+ if(k.kg)it.push([ico.kg,t('Carton weight'),nf(k.kg)+' kg']);
+ if(k.perBox)it.push([ico.pcs,t('Per carton'),nf(k.perBox)+u]);
+ if(k.box20||k.box40)it.push([ico.ctr,t('Cartons per container'),[k.box20?`20ft ${nf(k.box20)}`:'',k.box40?`40ft ${nf(k.box40)}`:''].filter(Boolean).join(' · ')]);
+ return it.length?`<ul class="logi">${it.map(([i,l,v])=>`<li>${i}<span><small>${l}</small><b>${v}</b></span></li>`).join('')}</ul>`:'';}
 /* Router: '' cover · v1..v4 intro · v1-list list · <company id> company */
 function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
  if(!h){q='';renderCover();scrollTo(0,0);return;}
@@ -365,8 +424,13 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
   .catch(()=>{$('#main').innerHTML=`<p class="empty">${t('This company page could not be loaded. Check your connection and reload.')}</p>`;});}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat='';ch='';q='';vonly=false;shown=PAGE;listScroll=0;location.hash='v'+b.dataset.v;};
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.play');if(b){playYT(b.parentElement);return;}
+ const tr=e.target.closest('[data-track]');if(tr)track(location.hash.slice(1),tr.dataset.track);
+ const cp=e.target.closest('[data-copy]');if(cp){const v=cp.dataset.copy;const done=()=>{cp.textContent=t('Copied')+': '+v;};
+  (navigator.clipboard?navigator.clipboard.writeText(v).then(done):Promise.reject()).catch(()=>{cp.textContent=v;const r=document.createRange();r.selectNodeContents(cp);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);});return;}
+ const mb=e.target.closest('[data-msg]');if(mb){const c=cache[mb.dataset.msg];if(c)openMsg(c);return;}
  if(e.target.closest('.card'))listScroll=scrollY;});
 window.addEventListener('hashchange',route);
+msgInit();fetch('config.json?'+Date.now()).then(r=>r.json()).then(c=>{MSG_ENDPOINT=c.endpoint||'';if(MSG_ENDPOINT&&/^[A-Z]{3}-K-\d{3}$/.test(location.hash.slice(1)))route();}).catch(()=>{});
 Promise.all([fetch('index.json').then(r=>r.json()),(async()=>{$('#langSel').innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('#langSel').onchange=e=>setLang(e.target.value);await loadLang(pickLang());})()]).then(([d])=>{C=d.companies;route();}).catch(()=>{$('#main').innerHTML=`<p class="empty">${t('Could not load the catalog. Reload the page to try again.')}</p>`;});
 </script>
 </body>

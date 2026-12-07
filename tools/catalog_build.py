@@ -8,7 +8,7 @@ Writes (relative to the repo root):
   catalog/c/<관리번호>.json - one detail file per company
 Columns are read by header name. Public scope (D1): no contact person, PCO, 사업자번호, 대표자.
 """
-import json, os, re, sys
+import json, sys, os, re, sys
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_en import code_label, btype, exports, certs, no_hangul, region, NAME_FIX
@@ -112,6 +112,38 @@ def email(v):
     return v if re.fullmatch(r'[^@\s]+@[^@\s]+\.[A-Za-z]{2,}', v) else ''
 
 
+# Packing/loading rows from the intake page (sheet 「포장 정보」, saved as JSON rows incl. header).
+SUPPLY = {}
+_sp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'supply.json')
+if os.path.exists(_sp):
+    _rows = json.load(open(_sp, encoding='utf-8'))
+    for r in _rows[1:]:  # later rows win
+        r = (r + [''] * 17)[:17]
+        SUPPLY[(str(r[1]).strip(), str(r[3]).strip())] = r
+
+def unit_en(u):
+    u = clean(u)
+    m = re.search(r'\(([^)]+)\)', u)
+    return m.group(1) if m else no_hangul(u)
+
+def logi(k, n):
+    r = SUPPLY.get((k, str(n)))
+    if not r:
+        return None
+    num = lambda v: re.sub(r'[^0-9.]', '', str(v).replace(',', ''))
+    o = {'unit': unit_en(r[5]), 'moq': num(r[6]), 'l': num(r[7]), 'w': num(r[8]), 'h': num(r[9]), 'kg': num(r[10]),
+         'perBox': num(r[11]), 'box20': num(r[12]), 'box40': num(r[13])}
+    try:
+        o['cbm'] = f"{float(o['l']) * float(o['w']) * float(o['h']) / 1e6:.3f}"
+    except ValueError:
+        pass
+    o = {a: b for a, b in o.items() if b}
+    return o if set(o) - {'unit'} else None
+
+def hs_override(k, n):
+    r = SUPPLY.get((k, str(n)))
+    return hs_codes(r[14]) if r and clean(r[14]) else None
+
 index, skipped = [], []
 os.makedirs(os.path.join(ROOT, 'catalog/c'), exist_ok=True)
 for p in P:
@@ -135,7 +167,8 @@ for p in P:
             'video': (lambda v: None if v and v.get('yt') in DEAD_VIDEOS else v)(video(p[f'제품 {n} 제품 동영상 URL'])),
             'moq': no_hangul(clean(p[f'제품 {n} MOQ (최소 주문 수량)'])), 'unit': no_hangul(clean(p[f'제품 {n} 판매 단위'])),
             'pack': no_hangul(clean(p[f'제품 {n} 포장 1개당 수량'])),
-            'hs': hs_codes(p.get(f'제품 {n} HS Code', '')),
+            'hs': hs_override(k, n) or hs_codes(p.get(f'제품 {n} HS Code', '')),
+            'logi': logi(k, n),
             'photo': ({'w': img[f'P{n}']['l'][0], 'h': img[f'P{n}']['l'][1], 'tr': img[f'P{n}']['alpha']}
                       if f'P{n}' in img else None),
         })

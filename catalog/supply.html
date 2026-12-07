@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>K-BUSINESS DAY 2026 · 거래 조건 입력</title>
+<link rel="icon" type="image/png" href="kv/k-mark-32.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--paper:#FBFAF8;--panel:#fff;--ink:#16181D;--slate:#646B78;--hair:#E6E4DF;--soft:#F1EFEA;--accent:#7590D2;--err:#C62828;--ok:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:28px max(18px,env(safe-area-inset-right)) 64px max(18px,env(safe-area-inset-left))}
+header{display:flex;gap:12px;align-items:center;margin-bottom:22px}header img{width:28px;height:40px;object-fit:contain}
+header b{display:block;font-size:17px}header span{font-size:13px;color:var(--slate)}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--slate);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:22px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:17px}.card .sub{margin:0 0 16px;color:var(--slate);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+label small{font-weight:400;color:var(--slate)}
+input,select,textarea{font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--hair);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.dims{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.full{grid-column:1/-1}
+.cbm{font-size:13px;color:var(--slate);margin-top:6px}
+button{font:inherit;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px}.msg.ok{background:#E8F5E9;color:var(--ok)}.msg.err{background:#FDECEA;color:var(--err)}
+.note{font-size:13px;color:var(--slate)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="kv/k-mark-64.png" alt=""><div><b>K-BUSINESS DAY 2026</b><span>참가기업 거래 조건 입력</span></div></header>
+<main id="main"><p>불러오는 중…</p></main>
+</div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=new URLSearchParams(location.search), ID=(P.get('id')||'').trim(), KEY=(P.get('k')||'').trim();
+const UNITS=['개 (pcs)','세트 (set)','박스 (box)','켤레 (pair)','롤 (roll)','미터 (m)','야드 (yd)','kg','리터 (L)','팩 (pack)','병 (bottle)'];
+let EP='';
+async function post(o){const r=await fetch(EP,{method:'POST',body:JSON.stringify(o)});return r.json();}
+function prodBlock(p){const hs=(p.hs||[]).map(h=>h.full||h.hs6).join(', ');const n=p.n;
+ return `<section class="card" data-n="${n}"><h2>제품 ${n}. ${esc(p.name)}</h2><p class="sub">카탈로그에 영문으로 표시됩니다. 모르는 칸은 비워 두셔도 됩니다.</p>
+ <div class="grid">
+  <label>판매 단위<select name="unit"><option value="">선택</option>${UNITS.map(u=>`<option>${u}</option>`).join('')}<option value="__">기타 (직접 입력)</option></select><input name="unitx" placeholder="기타 단위" hidden></label>
+  <label>MOQ (최소 주문 수량)<small>숫자, 판매 단위 기준</small><input name="moq" inputmode="numeric" placeholder="예: 1000"></label>
+  <label class="full">박스 크기 (cm)<small>수출용 외박스(카톤) 기준 가로 × 세로 × 높이</small><span class="dims"><input name="l" inputmode="decimal" placeholder="가로"><input name="w" inputmode="decimal" placeholder="세로"><input name="h" inputmode="decimal" placeholder="높이"></span><span class="cbm"></span></label>
+  <label>박스 1개 무게 (kg)<small>제품 포함 총중량</small><input name="kg" inputmode="decimal" placeholder="예: 12.5"></label>
+  <label>박스 1개당 제품 수<small>판매 단위 기준</small><input name="perBox" inputmode="numeric" placeholder="예: 48"></label>
+  <label>20피트 컨테이너당 박스 수<input name="box20" inputmode="numeric" placeholder="예: 1100"></label>
+  <label>40피트 컨테이너당 박스 수<input name="box40" inputmode="numeric" placeholder="예: 2300"></label>
+  <label class="full">HS 코드<small>현재 카탈로그 값: ${hs?esc(hs):'없음'} — 다르거나 비어 있으면 6자리 이상 숫자로 적어 주세요.</small><input name="hs" value="${esc(hs)}" placeholder="예: 3304.99-1000"></label>
+  <label class="full">메모 (선택)<textarea name="note" rows="2" placeholder="예: 팔레트 적재 시 20피트 900박스"></textarea></label>
+ </div></section>`;}
+function read(sec){const v=n=>(sec.querySelector(`[name=${n}]`).value||'').trim();const u=v('unit');
+ return {n:sec.dataset.n,name:sec.querySelector('h2').textContent.replace(/^제품 \d+\. /,''),unit:u==='__'?v('unitx'):u,moq:v('moq'),l:v('l'),w:v('w'),h:v('h'),kg:v('kg'),perBox:v('perBox'),box20:v('box20'),box40:v('box40'),hs:v('hs'),note:v('note')};}
+function numOk(p){for(const k of ['moq','l','w','h','kg','perBox','box20','box40'])if(p[k]&&!/^\d+([.,]\d+)?$/.test(p[k].replace(/,/g,'')))return k;return '';}
+(async()=>{
+ const m=$('#main');
+ try{EP=(await fetch('config.json?'+Date.now()).then(r=>r.json())).endpoint||'';}catch(e){}
+ if(!ID||!KEY||!EP){m.innerHTML='<div class="card"><p>입력 링크가 올바르지 않거나 아직 열리지 않았습니다. 사무국이 보낸 메일의 링크를 그대로 열어 주세요.</p></div>';return;}
+ let chk;try{chk=await post({type:'supplyCheck',id:ID,key:KEY});}catch(e){chk={ok:false};}
+ if(!chk.ok){m.innerHTML='<div class="card"><p>입력 링크를 확인할 수 없습니다. 사무국이 보낸 메일의 링크를 그대로 열어 주세요.</p></div>';return;}
+ let c;try{c=await fetch('c/'+ID+'.json').then(r=>r.json());}catch(e){m.innerHTML='<div class="card"><p>기업 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p></div>';return;}
+ m.innerHTML=`<h1>${esc(c.name)} <span class="note">${esc(ID)}</span></h1>
+ <p class="lead">바이어가 운임과 수입 원가를 계산할 수 있도록, 카탈로그 제품 설명 아래에 포장·적재 정보와 HS 코드를 표시합니다. 숫자만 적어 주세요. 입력 마감: 12월 10일.</p>
+ ${c.products.map(prodBlock).join('')}
+ <div class="card"><label>입력하신 분 성함<input id="by" placeholder="예: 홍길동"></label>
+ <p class="note">저장한 뒤 다시 입력하면 마지막 입력 내용이 반영됩니다.</p>
+ <button id="save">저장</button><div id="res"></div></div>`;
+ m.querySelectorAll('[name=unit]').forEach(s=>s.onchange=()=>{s.nextElementSibling.hidden=s.value!=='__';});
+ m.querySelectorAll('.card[data-n]').forEach(sec=>{const upd=()=>{const p=read(sec);const v=[p.l,p.w,p.h].map(x=>parseFloat(x));
+   sec.querySelector('.cbm').textContent=v.every(x=>x>0)?`박스 1개 부피 ${(v[0]*v[1]*v[2]/1e6).toFixed(3)} CBM`:'';};
+  sec.querySelectorAll('[name=l],[name=w],[name=h]').forEach(i=>i.oninput=upd);});
+ $('#save').onclick=async()=>{const res=$('#res');const ps=[...m.querySelectorAll('.card[data-n]')].map(read);
+  for(const p of ps){const bad=numOk(p);if(bad){res.className='msg err';res.textContent=`제품 ${p.n}: 숫자 칸에 숫자만 적어 주세요.`;return;}}
+  if(!$('#by').value.trim()){res.className='msg err';res.textContent='입력하신 분 성함을 적어 주세요.';return;}
+  $('#save').disabled=true;res.className='msg';res.textContent='저장 중…';
+  try{const r=await post({type:'supply',id:ID,key:KEY,by:$('#by').value.trim(),products:ps});
+   if(r.ok){res.className='msg ok';res.textContent='저장되었습니다. 감사합니다. 카탈로그에는 사무국 확인 후 반영됩니다.';}
+   else throw 0;}catch(e){res.className='msg err';res.textContent='저장하지 못했습니다. 잠시 후 다시 눌러 주세요.';}
+  $('#save').disabled=false;};
+})();
+</script>
+</body>
+</html>
