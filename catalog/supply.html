@@ -4,85 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>K-BUSINESS DAY 2026 · 거래 조건 입력</title>
+<title>K-BUSINESS DAY 2026 · 참가기업 추가 정보 입력</title>
 <link rel="icon" type="image/png" href="kv/k-mark-32.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--paper:#FBFAF8;--panel:#fff;--ink:#16181D;--slate:#646B78;--hair:#E6E4DF;--soft:#F1EFEA;--accent:#7590D2;--err:#C62828;--ok:#2E7D32}
+:root{--paper:#FBFAF8;--panel:#fff;--ink:#16181D;--slate:#646B78;--hair:#E6E4DF;--soft:#F1EFEA;--accent:#7590D2;--err:#C62828;--ok:#2E7D32;--priv:#FFF7E6;--privline:#F0D9A8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;font-size:15px;line-height:1.6}
-.wrap{max-width:820px;margin:0 auto;padding:28px max(18px,env(safe-area-inset-right)) 64px max(18px,env(safe-area-inset-left))}
+.wrap{max-width:860px;margin:0 auto;padding:28px max(18px,env(safe-area-inset-right)) 64px max(18px,env(safe-area-inset-left))}
 header{display:flex;gap:12px;align-items:center;margin-bottom:22px}header img{width:28px;height:40px;object-fit:contain}
 header b{display:block;font-size:17px}header span{font-size:13px;color:var(--slate)}
 h1{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
-.lead{color:var(--slate);margin:0 0 22px}
+.lead{color:var(--slate);margin:0 0 10px}
+.toc{font-size:13.5px;color:var(--slate);margin:0 0 22px;padding-left:18px}
 .card{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:22px;margin-bottom:16px}
-.card h2{margin:0 0 4px;font-size:17px}.card .sub{margin:0 0 16px;color:var(--slate);font-size:13.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px}
-label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+.card.priv{background:var(--priv);border-color:var(--privline)}
+.card h2{margin:0 0 4px;font-size:18px}.card .sub{margin:0 0 6px;color:var(--slate);font-size:13.5px}
+.card h3{margin:20px 0 10px;font-size:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.card.priv h3{border-top-color:var(--privline)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.tag.pub{background:#E8EEF9;color:#2F4F9A}.tag.pv{background:#FCE8C3;color:#8A5A00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;min-width:0}
 label small{font-weight:400;color:var(--slate)}
-input,select,textarea{font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--hair);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+input,select,textarea{font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--hair);border-radius:9px;background:#fff;color:var(--ink);min-width:0;width:100%}
+input[type=checkbox],input[type=radio]{width:auto}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
-.dims{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dims,.pair{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.pair{grid-template-columns:1fr 1fr}
 .full{grid-column:1/-1}
-.cbm{font-size:13px;color:var(--slate);margin-top:6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:400;font-size:14px}.checks label{flex-direction:row;align-items:center;gap:6px;font-weight:400;font-size:14px}
+.cbm{font-size:13px;color:var(--slate)}
+.files{font-size:13px;color:var(--slate)}
 button{font:inherit;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
-.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px}.msg.ok{background:#E8F5E9;color:var(--ok)}.msg.err{background:#FDECEA;color:var(--err)}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;white-space:pre-line}.msg.ok{background:#E8F5E9;color:var(--ok)}.msg.err{background:#FDECEA;color:var(--err)}
 .note{font-size:13px;color:var(--slate)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><img src="kv/k-mark-64.png" alt=""><div><b>K-BUSINESS DAY 2026</b><span>참가기업 거래 조건 입력</span></div></header>
+<header><img src="kv/k-mark-64.png" alt=""><div><b>K-BUSINESS DAY 2026</b><span>참가기업 추가 정보 입력</span></div></header>
 <main id="main"><p>불러오는 중…</p></main>
 </div>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=new URLSearchParams(location.search), ID=(P.get('id')||'').trim(), KEY=(P.get('k')||'').trim();
 const UNITS=['개 (pcs)','세트 (set)','박스 (box)','켤레 (pair)','롤 (roll)','미터 (m)','야드 (yd)','kg','리터 (L)','팩 (pack)','병 (bottle)'];
+const INCO=['EXW','FCA','FOB','CFR','CIF','DAP','DDP'], PAY=['T/T','L/C','D/P','D/A','PayPal·카드'], OEM=['OEM','ODM','PB (바이어 상표)'];
+const MAXMB=15;
 let EP='';
 async function post(o){const r=await fetch(EP,{method:'POST',body:JSON.stringify(o)});return r.json();}
+const sel=(name,opts,first='선택')=>`<select name="${name}"><option value="">${first}</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+const chk=(name,opts)=>`<div class="checks">${opts.map(o=>`<label><input type="checkbox" name="${name}" value="${o}"> ${o}</label>`).join('')}</div>`;
 function prodBlock(p){const hs=(p.hs||[]).map(h=>h.full||h.hs6).join(', ');const n=p.n;
- return `<section class="card" data-n="${n}"><h2>제품 ${n}. ${esc(p.name)}</h2><p class="sub">카탈로그에 영문으로 표시됩니다. 모르는 칸은 비워 두셔도 됩니다.</p>
- <div class="grid">
-  <label>판매 단위<select name="unit"><option value="">선택</option>${UNITS.map(u=>`<option>${u}</option>`).join('')}<option value="__">기타 (직접 입력)</option></select><input name="unitx" placeholder="기타 단위" hidden></label>
-  <label>MOQ (최소 주문 수량)<small>숫자, 판매 단위 기준</small><input name="moq" inputmode="numeric" placeholder="예: 1000"></label>
+ return `<section class="card" data-n="${n}"><h2>제품 ${n}. <span class="pname">${esc(p.name)}</span></h2><p class="sub">모르는 칸은 비워 두셔도 됩니다. <span class="tag pub">바이어 공개</span> 항목은 카탈로그에 영문으로 표시됩니다.</p>
+ <h3>포장·적재 <span class="tag pub">바이어 공개</span></h3><div class="grid">
+  <label>판매 단위${sel('unit',UNITS).replace('</select>','<option value="__">기타 (직접 입력)</option></select>')}<input name="unitx" placeholder="기타 단위" hidden></label>
+  <label>MOQ (최소 주문 수량)<small>판매 단위 기준 숫자</small><input name="moq" inputmode="numeric" placeholder="예: 1000"></label>
   <label class="full">박스 크기 (cm)<small>수출용 외박스(카톤) 기준 가로 × 세로 × 높이</small><span class="dims"><input name="l" inputmode="decimal" placeholder="가로"><input name="w" inputmode="decimal" placeholder="세로"><input name="h" inputmode="decimal" placeholder="높이"></span><span class="cbm"></span></label>
   <label>박스 1개 무게 (kg)<small>제품 포함 총중량</small><input name="kg" inputmode="decimal" placeholder="예: 12.5"></label>
   <label>박스 1개당 제품 수<small>판매 단위 기준</small><input name="perBox" inputmode="numeric" placeholder="예: 48"></label>
   <label>20피트 컨테이너당 박스 수<input name="box20" inputmode="numeric" placeholder="예: 1100"></label>
-  <label>40피트 컨테이너당 박스 수<input name="box40" inputmode="numeric" placeholder="예: 2300"></label>
+  <label>40피트 컨테이너당 박스 수<input name="box40" inputmode="numeric" placeholder="예: 2300"></label></div>
+ <h3>공급·샘플 <span class="tag pub">바이어 공개</span></h3><div class="grid">
+  <label>생산 리드타임 (일)<small>주문 확정부터 출고까지</small><input name="lead" inputmode="numeric" placeholder="예: 30"></label>
+  <label>월 공급 가능량<small>판매 단위 기준 숫자</small><input name="cap" inputmode="numeric" placeholder="예: 50000"></label>
+  <label>샘플 제공${sel('sample',['무료 제공','유료 제공','제공 불가'])}</label>
+  <label>샘플 비고<input name="sampleNote" placeholder="예: 3개까지 무료, 배송비 바이어 부담"></label></div>
+ <h3>제품 정보 <span class="tag pub">바이어 공개</span></h3><div class="grid">
+  <label>유통기한 (개월)<small>식품·화장품 등 해당 시</small><input name="shelf" inputmode="numeric" placeholder="예: 24"></label>
+  <label>보관 조건${sel('storage',['상온','냉장','냉동','해당 없음'])}</label>
+  <label class="full">제품 해외 인증<small>영문으로, 쉼표로 구분</small><input name="certs" placeholder="예: Halal (KMF), US FDA registration, CE"></label>
+  <label class="full">주요 원료·소재<small>영문으로 적어 주세요</small><input name="material" placeholder="예: Rice 90%, colostrum powder 5% / Cotton 60%, Polyester 40%"></label>
   <label class="full">HS 코드<small>현재 카탈로그 값: ${hs?esc(hs):'없음'} — 다르거나 비어 있으면 6자리 이상 숫자로 적어 주세요.</small><input name="hs" value="${esc(hs)}" placeholder="예: 3304.99-1000"></label>
-  <label class="full">메모 (선택)<textarea name="note" rows="2" placeholder="예: 팔레트 적재 시 20피트 900박스"></textarea></label>
- </div></section>`;}
-function read(sec){const v=n=>(sec.querySelector(`[name=${n}]`).value||'').trim();const u=v('unit');
- return {n:sec.dataset.n,name:sec.querySelector('h2').textContent.replace(/^제품 \d+\. /,''),unit:u==='__'?v('unitx'):u,moq:v('moq'),l:v('l'),w:v('w'),h:v('h'),kg:v('kg'),perBox:v('perBox'),box20:v('box20'),box40:v('box40'),hs:v('hs'),note:v('note')};}
-function numOk(p){for(const k of ['moq','l','w','h','kg','perBox','box20','box40'])if(p[k]&&!/^\d+([.,]\d+)?$/.test(p[k].replace(/,/g,'')))return k;return '';}
+  <label class="full">제품 사진 올리기 (선택)<small>더 좋은 사진으로 바꾸고 싶을 때. JPG·PNG, 1장당 ${MAXMB}MB 이하, 여러 장 가능</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" multiple></label></div>
+ <h3>FOB 단가 범위 <span class="tag pv">비공개 · 사무국·PCO만</span></h3><div class="grid">
+  <label>최소 단가<input name="fobMin" inputmode="decimal" placeholder="예: 1.20"></label>
+  <label>최대 단가<input name="fobMax" inputmode="decimal" placeholder="예: 1.80"></label>
+  <label>통화${sel('fobCur',['USD','EUR','KRW','JPY','CNY'],'USD')}</label>
+  <label>단가 기준 단위<input name="fobUnit" placeholder="예: 팩당"></label></div>
+ <div class="grid" style="margin-top:12px"><label class="full">메모 (선택)<textarea name="note" rows="2" placeholder="예: 팔레트 적재 시 20피트 900박스"></textarea></label></div>
+ </section>`;}
+function compBlock(){return `<section class="card" id="comp"><h2>회사 공통 거래 조건 <span class="tag pub">바이어 공개</span></h2><p class="sub">해당하는 것을 모두 고르세요.</p>
+ <div class="grid"><label class="full">가능한 인코텀즈${chk('incoterms',INCO)}</label>
+ <label class="full">결제 조건${chk('payment',PAY)}</label>
+ <label class="full">생산 방식${chk('oem',OEM)}<small>OEM: 바이어 사양으로 생산 · ODM: 자사 설계 제품을 바이어 브랜드로 · PB: 바이어 상표 부착</small></label>
+ <label class="full">영문 회사 소개서·카탈로그 PDF (선택)<small>PDF, ${MAXMB}MB 이하</small><input type="file" name="brochure" accept="application/pdf"></label></div></section>
+ <section class="card priv" id="priv"><h2>상담회 운영 정보 <span class="tag pv">비공개 · 사무국·PCO만</span></h2><p class="sub">바이어에게 공개되지 않습니다. 명찰·출입과 현장 준비에 씁니다. 회사당 2명까지.</p>
+ ${[1,2].map(i=>`<h3>참석자 ${i}</h3><div class="grid">
+  <label>이름 (국문)<input name="att${i}Ko"></label><label>이름 (영문)<small>명찰 표기</small><input name="att${i}En" placeholder="예: Gildong Hong"></label>
+  <label>직함 (영문)<input name="att${i}Title" placeholder="예: Export Manager"></label><label>휴대전화<input name="att${i}Phone" inputmode="tel" placeholder="010-0000-0000"></label>
+  <label>이메일<input name="att${i}Email" type="email"></label><label>참석일${chk('att'+i+'Days',['12/22','12/23'])}</label></div>`).join('')}
+ <h3>현장 샘플·통역</h3><div class="grid">
+  <label>상담장에 샘플을 가져오시나요?${sel('sampleIn',['예','아니오'])}</label>
+  <label>샘플 박스 수<input name="sampleBoxes" inputmode="numeric" placeholder="예: 2"></label>
+  <label class="full">샘플 메모<small>크기·전원 필요 여부 등</small><input name="sampleNote" placeholder="예: 진열용 소형 박스 2개, 전원 불필요"></label>
+  <label class="full">필요 통역 언어<input name="interp" placeholder="예: 영어 가능, 베트남어 통역 필요"></label>
+  <label class="full">요청 사항<textarea name="requests" rows="2"></textarea></label></div></section>`;}
+const val=(root,n)=>{const e=root.querySelector(`[name="${n}"]`);return e?(e.value||'').trim():'';};
+const checked=(root,n)=>[...root.querySelectorAll(`[name="${n}"]:checked`)].map(e=>e.value).join(', ');
+function readProd(sec){const u=val(sec,'unit');const o={n:sec.dataset.n,name:sec.querySelector('.pname').textContent,unit:u==='__'?val(sec,'unitx'):u};
+ ['moq','l','w','h','kg','perBox','box20','box40','hs','lead','cap','sample','sampleNote','shelf','storage','certs','material','fobMin','fobMax','fobCur','fobUnit','note'].forEach(k=>o[k]=val(sec,k));
+ o.capUnit=o.unit;if(!o.fobCur)o.fobCur='USD';return o;}
+function readComp(){const c=$('#comp'),p=$('#priv');const o={incoterms:checked(c,'incoterms'),payment:checked(c,'payment'),oem:checked(c,'oem')};
+ for(const i of [1,2]){['Ko','En','Title','Phone','Email'].forEach(k=>o['att'+i+k]=val(p,'att'+i+k));o['att'+i+'Days']=checked(p,'att'+i+'Days');}
+ ['sampleIn','sampleBoxes','sampleNote','interp','requests'].forEach(k=>o[k]=val(p,k));return o;}
+const NUM=['moq','l','w','h','kg','perBox','box20','box40','lead','cap','shelf','fobMin','fobMax'];
+function numBad(p){return NUM.find(k=>p[k]&&!/^\d+([.,]\d+)?$/.test(p[k].replace(/,/g,'')))||'';}
+const LBL={moq:'MOQ',l:'박스 가로',w:'박스 세로',h:'박스 높이',kg:'박스 무게',perBox:'박스당 제품 수',box20:'20피트 박스 수',box40:'40피트 박스 수',lead:'생산 리드타임',cap:'월 공급 가능량',shelf:'유통기한',fobMin:'최소 단가',fobMax:'최대 단가'};
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
+/* draft kept in this browser so a company can come back and finish */
+const DK='kbd-supply-'+ID;
+function saveDraft(){try{const d={};document.querySelectorAll('#main input:not([type=file]),#main select,#main textarea').forEach((e,i)=>{d[i]=e.type==='checkbox'?e.checked:e.value;});localStorage.setItem(DK,JSON.stringify(d));}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(!d)return;document.querySelectorAll('#main input:not([type=file]),#main select,#main textarea').forEach((e,i)=>{if(!(i in d))return;if(e.type==='checkbox')e.checked=d[i];else e.value=d[i];});}catch(e){}}
 (async()=>{
  const m=$('#main');
  try{EP=(await fetch('config.json?'+Date.now()).then(r=>r.json())).endpoint||'';}catch(e){}
  if(!ID||!KEY||!EP){m.innerHTML='<div class="card"><p>입력 링크가 올바르지 않거나 아직 열리지 않았습니다. 사무국이 보낸 메일의 링크를 그대로 열어 주세요.</p></div>';return;}
- let chk;try{chk=await post({type:'supplyCheck',id:ID,key:KEY});}catch(e){chk={ok:false};}
- if(!chk.ok){m.innerHTML='<div class="card"><p>입력 링크를 확인할 수 없습니다. 사무국이 보낸 메일의 링크를 그대로 열어 주세요.</p></div>';return;}
+ let ck;try{ck=await post({type:'supplyCheck',id:ID,key:KEY});}catch(e){ck={ok:false};}
+ if(!ck.ok){m.innerHTML='<div class="card"><p>입력 링크를 확인할 수 없습니다. 사무국이 보낸 메일의 링크를 그대로 열어 주세요.</p></div>';return;}
  let c;try{c=await fetch('c/'+ID+'.json').then(r=>r.json());}catch(e){m.innerHTML='<div class="card"><p>기업 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p></div>';return;}
  m.innerHTML=`<h1>${esc(c.name)} <span class="note">${esc(ID)}</span></h1>
- <p class="lead">바이어가 운임과 수입 원가를 계산할 수 있도록, 카탈로그 제품 설명 아래에 포장·적재 정보와 HS 코드를 표시합니다. 숫자만 적어 주세요. 입력 마감: 12월 10일.</p>
- ${c.products.map(prodBlock).join('')}
+ <p class="lead">바이어가 거래 조건과 수입 원가를 미리 확인할 수 있도록 카탈로그에 표시할 정보와, 상담회 운영에 필요한 정보를 받습니다. 입력 마감: 12월 10일.</p>
+ <ol class="toc"><li>제품별 정보 (포장·적재, 공급·샘플, 제품 정보, FOB 단가)</li><li>회사 공통 거래 조건</li><li>상담회 운영 정보 (비공개)</li></ol>
+ ${c.products.map(prodBlock).join('')}${compBlock()}
  <div class="card"><label>입력하신 분 성함<input id="by" placeholder="예: 홍길동"></label>
- <p class="note">저장한 뒤 다시 입력하면 마지막 입력 내용이 반영됩니다.</p>
+ <p class="note">입력 중인 내용은 이 브라우저에 임시 저장됩니다. 저장한 뒤 다시 저장하면 마지막 입력 내용이 반영됩니다.</p>
  <button id="save">저장</button><div id="res"></div></div>`;
- m.querySelectorAll('[name=unit]').forEach(s=>s.onchange=()=>{s.nextElementSibling.hidden=s.value!=='__';});
- m.querySelectorAll('.card[data-n]').forEach(sec=>{const upd=()=>{const p=read(sec);const v=[p.l,p.w,p.h].map(x=>parseFloat(x));
+ loadDraft();
+ m.querySelectorAll('[name=unit]').forEach(s=>{const f=()=>{s.nextElementSibling.hidden=s.value!=='__';};s.onchange=f;f();});
+ m.querySelectorAll('.card[data-n]').forEach(sec=>{const upd=()=>{const v=['l','w','h'].map(k=>parseFloat(val(sec,k)));
    sec.querySelector('.cbm').textContent=v.every(x=>x>0)?`박스 1개 부피 ${(v[0]*v[1]*v[2]/1e6).toFixed(3)} CBM`:'';};
-  sec.querySelectorAll('[name=l],[name=w],[name=h]').forEach(i=>i.oninput=upd);});
- $('#save').onclick=async()=>{const res=$('#res');const ps=[...m.querySelectorAll('.card[data-n]')].map(read);
-  for(const p of ps){const bad=numOk(p);if(bad){res.className='msg err';res.textContent=`제품 ${p.n}: 숫자 칸에 숫자만 적어 주세요.`;return;}}
-  if(!$('#by').value.trim()){res.className='msg err';res.textContent='입력하신 분 성함을 적어 주세요.';return;}
+  sec.querySelectorAll('[name=l],[name=w],[name=h]').forEach(i=>i.addEventListener('input',upd));upd();});
+ m.addEventListener('input',saveDraft);m.addEventListener('change',saveDraft);
+ $('#save').onclick=async()=>{const res=$('#res');const ps=[...m.querySelectorAll('.card[data-n]')].map(readProd);
+  for(const p of ps){const bad=numBad(p);if(bad){res.className='msg err';res.textContent=`제품 ${p.n} · ${LBL[bad]}: 숫자만 적어 주세요.`;return;}}
+  const by=$('#by').value.trim();if(!by){res.className='msg err';res.textContent='입력하신 분 성함을 적어 주세요.';return;}
+  const files=[];m.querySelectorAll('.card[data-n]').forEach(sec=>[...sec.querySelector('[name=photo]').files].forEach(f=>files.push([f,'P'+sec.dataset.n])));
+  [...m.querySelector('[name=brochure]').files].forEach(f=>files.push([f,'brochure']));
+  const big=files.find(([f])=>f.size>MAXMB*1024*1024);if(big){res.className='msg err';res.textContent=`${big[0].name}: ${MAXMB}MB 이하 파일만 올릴 수 있습니다.`;return;}
   $('#save').disabled=true;res.className='msg';res.textContent='저장 중…';
-  try{const r=await post({type:'supply',id:ID,key:KEY,by:$('#by').value.trim(),products:ps});
-   if(r.ok){res.className='msg ok';res.textContent='저장되었습니다. 감사합니다. 카탈로그에는 사무국 확인 후 반영됩니다.';}
-   else throw 0;}catch(e){res.className='msg err';res.textContent='저장하지 못했습니다. 잠시 후 다시 눌러 주세요.';}
+  try{const r=await post({type:'supply',id:ID,key:KEY,by,products:ps,company:readComp()});if(!r.ok)throw 0;}
+  catch(e){res.className='msg err';res.textContent='저장하지 못했습니다. 잠시 후 다시 눌러 주세요.';$('#save').disabled=false;return;}
+  let okN=0,fail=[];
+  for(const [i,[f,kind]] of files.entries()){res.textContent=`입력 내용 저장 완료. 파일 올리는 중… (${i+1}/${files.length}) ${f.name}`;
+   try{const r=await post({type:'upload',id:ID,key:KEY,by,kind,name:f.name,mime:f.type,data:await b64(f)});if(r.ok)okN++;else fail.push(f.name);}catch(e){fail.push(f.name);}}
+  res.className=fail.length?'msg err':'msg ok';
+  res.textContent='저장되었습니다. 감사합니다. 카탈로그에는 사무국 확인 후 반영됩니다.'+(files.length?`\n파일 ${okN}개 올림`+(fail.length?` · 실패: ${fail.join(', ')} (다시 저장을 눌러 주세요)`:''):'');
+  m.querySelectorAll('input[type=file]').forEach(i=>{if(!fail.length)i.value='';});
   $('#save').disabled=false;};
 })();
 </script>

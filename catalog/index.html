@@ -352,12 +352,14 @@ function product(p,c){const vb=videoBox(p,c);
  const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">${t('Photo to follow')}</span></div>`;
  return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>${t('Product {n} of {m}',{n:p.n,m:c.products.length})}</h2><h3>${esc(p.name)}</h3>
  <div class="meta">${p.cat?`<span class="chip">${esc(g(p.cat))}</span>`:''}${p.brand?`<span>${t('Brand')} ${esc(p.brand)}</span>`:''}</div>
- ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>${t('Why it stands out.')}</b> ${esc(p.why)}</p>`:''}${p.certs?`<p><b>${t('Certifications.')}</b> ${esc(p.certs)}</p>`:''}${p.hs&&p.hs.length?`<p class="hs"><b>${t('HS code')}</b> ${p.hs.map(h=>`<span class="code">${h.hs6}</span>${h.full?` <small>HSK ${h.full}</small>`:''}`).join(' · ')} <small class="decl">(${t('as declared by the company')})</small></p>`:''}
+ ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>${t('Why it stands out.')}</b> ${esc(p.why)}</p>`:''}${(p.logi&&p.logi.certs)||p.certs?`<p><b>${t('Certifications.')}</b> ${esc((p.logi&&p.logi.certs)||p.certs)}</p>`:''}${p.logi&&p.logi.material?`<p><b>${t('Main materials.')}</b> ${esc(p.logi.material)}</p>`:''}${p.hs&&p.hs.length?`<p class="hs"><b>${t('HS code')}</b> ${p.hs.map(h=>`<span class="code">${h.hs6}</span>${h.full?` <small>HSK ${h.full}</small>`:''}`).join(' · ')} <small class="decl">(${t('as declared by the company')})</small></p>`:''}
  ${logi(p)}${p.url?`<div class="links"><a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${t("Product page on the company's site")}</a></div>`:''}</div></article>`;}
 function terms(c){return `<section class="terms"><h2>${t('Trade conditions')}</h2><p>${t('Prices, lead time and supply volume are discussed at the meeting.')}</p></section>`;}
 function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs(vol);
  const ex=c.exports.length?esc(gl(c.exports).join(t(', ')))+(c.exports_more?t(' and others'):''):'';
- const facts=[[t('Company no.'),c.id],[t('Business'),esc(gl(c.type).join(' · '))],[t('Exports to'),ex],[t('Certifications'),esc(c.certs)],[t('Location'),c.region?t('{r}, Korea',{r:esc(g(c.region))}):'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ const facts=[[t('Company no.'),c.id],[t('Business'),esc(gl(c.type).join(' · '))],[t('Exports to'),ex],[t('Certifications'),esc(c.certs)],[t('Location'),c.region?t('{r}, Korea',{r:esc(g(c.region))}):''],
+  [t('Incoterms'),c.trade&&c.trade.incoterms?esc(c.trade.incoterms.join(' · ')):''],[t('Payment terms'),c.trade&&c.trade.payment?esc(c.trade.payment.join(' · ')):''],
+  [t('Production'),c.trade&&c.trade.production?esc(c.trade.production.map(g).join(' · ')):'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">${t('Company website')}</a>`:'',c.shop?`<a class="btn" href="${esc(c.shop)}" target="_blank" rel="noopener">${t('Online shop or social')}</a>`:''].join('');
  $('#main').innerHTML=`<div class="crumb"><button id="back">${backIcon}${q.trim()?t('Search results'):t('Volume {n}',{n:VOL[vol].no})+' · '+esc(vol)}</button><span>/</span><span>${esc(g(c.ch))}</span></div>
  <div class="page"><aside class="side"><div class="id"><div class="head ${c.logo&&c.logo.light?'dark':''}"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">${t('Logo to follow')}</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">${t('Brand')} ${esc(c.brand)}</div>`:''}</div></div>
@@ -404,6 +406,11 @@ const ico={box:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
  kg:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5" r="2"/></svg>`,
  pcs:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
  ctr:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 9v6M10 9v6M14 9v6M18 9v6"/></svg>`,
+ clock:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+ factory:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V5h6v16z"/></svg>`,
+ gift:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8S9 3 7 5s2 3 5 3c3 0 7-1 5-3s-5 3-5 3"/></svg>`,
+ cal:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+ temp:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>`,
  moq:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`};
 const nf=v=>{const n=Number(String(v).replace(/,/g,''));return isFinite(n)&&String(v)!==''?n.toLocaleString(LANG==='en'?'en-US':LANG):v;};
 function logi(p){const k=p.logi;if(!k)return '';const u=k.unit?' '+esc(k.unit):'';const it=[];
@@ -412,6 +419,11 @@ function logi(p){const k=p.logi;if(!k)return '';const u=k.unit?' '+esc(k.unit):'
  if(k.kg)it.push([ico.kg,t('Carton weight'),nf(k.kg)+' kg']);
  if(k.perBox)it.push([ico.pcs,t('Per carton'),nf(k.perBox)+u]);
  if(k.box20||k.box40)it.push([ico.ctr,t('Cartons per container'),[k.box20?`20ft ${nf(k.box20)}`:'',k.box40?`40ft ${nf(k.box40)}`:''].filter(Boolean).join(' · ')]);
+ if(k.lead)it.push([ico.clock,t('Lead time'),t('{n} days',{n:nf(k.lead)})]);
+ if(k.cap)it.push([ico.factory,t('Monthly capacity'),nf(k.cap)+u]);
+ if(k.sample)it.push([ico.gift,t('Samples'),t({free:'Free samples',paid:'Paid samples',none:'No samples'}[k.sample])+(k.sampleNote?` · ${esc(k.sampleNote)}`:'')]);
+ if(k.shelf)it.push([ico.cal,t('Shelf life'),t('{n} months',{n:nf(k.shelf)})]);
+ if(k.storage)it.push([ico.temp,t('Storage'),t({ambient:'Ambient',chilled:'Chilled',frozen:'Frozen'}[k.storage])]);
  return it.length?`<ul class="logi">${it.map(([i,l,v])=>`<li>${i}<span><small>${l}</small><b>${v}</b></span></li>`).join('')}</ul>`:'';}
 /* Router: '' cover · v1..v4 intro · v1-list list · <company id> company */
 function route(){const h=decodeURIComponent(location.hash.slice(1));let m;

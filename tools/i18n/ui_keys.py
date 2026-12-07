@@ -106,6 +106,23 @@ UI = [
  'Carton weight',
  'Per carton',
  'Cartons per container',
+ 'Lead time',
+ '{n} days',
+ 'Monthly capacity',
+ 'Samples',
+ 'Free samples',
+ 'Paid samples',
+ 'No samples',
+ 'Shelf life',
+ '{n} months',
+ 'Storage',
+ 'Ambient',
+ 'Chilled',
+ 'Frozen',
+ 'Main materials.',
+ 'Incoterms',
+ 'Payment terms',
+ 'Production',
 ]
 GLOSS = [
  # chapters
@@ -125,4 +142,5 @@ GLOSS = [
  "Pet supplies","Probiotics, vitamins & supplements","Recycled & sustainable materials","Red ginseng & ginseng","Rice snacks, snacks & chips","Safes, storage & partitions","Sauces, dressings, seasonings & salt","Scarves, mufflers & accessories","Seafood & processed seafood","Shampoo, scalp & hair care",
  "Sheet & hydrogel masks","Shoes, bags & goods","Skin & scalp analyzers","Sports goods & tapes","Storage containers, tumblers & silicone","Strollers, car seats & outing goods","Sun care","Synthetic wovens","Toners, mists & cleansers","Toys, educational toys & blocks",
  "Traditional fermented pastes (jang)","Traditional health foods","Trims & finishing","Tteokbokki & rice cakes","Women's wear","Writing instruments","Yarns, nonwovens & industrial materials",
+ "Private label",
 ]

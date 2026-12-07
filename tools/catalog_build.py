@@ -112,19 +112,26 @@ def email(v):
     return v if re.fullmatch(r'[^@\s]+@[^@\s]+\.[A-Za-z]{2,}', v) else ''
 
 
-# Packing/loading rows from the intake page (sheet 「포장 정보」, saved as JSON rows incl. header).
-SUPPLY = {}
-_sp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'supply.json')
-if os.path.exists(_sp):
-    _rows = json.load(open(_sp, encoding='utf-8'))
-    for r in _rows[1:]:  # later rows win
-        r = (r + [''] * 17)[:17]
-        SUPPLY[(str(r[1]).strip(), str(r[3]).strip())] = r
+# Rows from the company intake page (sheet tabs 「제품 정보」 and 「회사 정보」, saved as JSON row arrays incl. header).
+# Only public columns are used; FOB prices, attendees, samples on site and requests never reach the catalog.
+SUPPLY, COMPANY = {}, {}
+_dir = os.path.dirname(os.path.abspath(sys.argv[1]))
+if os.path.exists(os.path.join(_dir, 'supply_products.json')):
+    for r in json.load(open(os.path.join(_dir, 'supply_products.json'), encoding='utf-8'))[1:]:  # later rows win
+        r = [str(x).strip() for x in (r + [''] * 30)[:30]]
+        SUPPLY[(r[1], r[3])] = r
+if os.path.exists(os.path.join(_dir, 'supply_company.json')):
+    for r in json.load(open(os.path.join(_dir, 'supply_company.json'), encoding='utf-8'))[1:]:
+        r = [str(x).strip() for x in (r + [''] * 24)[:24]]
+        COMPANY[r[1]] = r
 
 def unit_en(u):
     u = clean(u)
     m = re.search(r'\(([^)]+)\)', u)
     return m.group(1) if m else no_hangul(u)
+
+SAMPLE = {'무료 제공': 'free', '유료 제공': 'paid', '제공 불가': 'none'}
+STORAGE = {'상온': 'ambient', '냉장': 'chilled', '냉동': 'frozen'}
 
 def logi(k, n):
     r = SUPPLY.get((k, str(n)))
@@ -132,7 +139,9 @@ def logi(k, n):
         return None
     num = lambda v: re.sub(r'[^0-9.]', '', str(v).replace(',', ''))
     o = {'unit': unit_en(r[5]), 'moq': num(r[6]), 'l': num(r[7]), 'w': num(r[8]), 'h': num(r[9]), 'kg': num(r[10]),
-         'perBox': num(r[11]), 'box20': num(r[12]), 'box40': num(r[13])}
+         'perBox': num(r[11]), 'box20': num(r[12]), 'box40': num(r[13]),
+         'lead': num(r[15]), 'cap': num(r[16]), 'sample': SAMPLE.get(r[18], ''), 'sampleNote': no_hangul(clean(r[19])),
+         'shelf': num(r[20]), 'storage': STORAGE.get(r[21], ''), 'certs': no_hangul(clean(r[22])), 'material': no_hangul(clean(r[23]))}
     try:
         o['cbm'] = f"{float(o['l']) * float(o['w']) * float(o['h']) / 1e6:.3f}"
     except ValueError:
@@ -143,6 +152,17 @@ def logi(k, n):
 def hs_override(k, n):
     r = SUPPLY.get((k, str(n)))
     return hs_codes(r[14]) if r and clean(r[14]) else None
+
+def trade(k):
+    r = COMPANY.get(k)
+    if not r:
+        return None
+    sp = lambda v: [x.strip() for x in v.split(',') if x.strip()]
+    pay = [{'PayPal·카드': 'PayPal / card'}.get(x, x) for x in sp(r[4])]
+    oem = [{'PB (바이어 상표)': 'Private label'}.get(x, x) for x in sp(r[5])]
+    o = {'incoterms': sp(r[3]), 'payment': [no_hangul(x) for x in pay if no_hangul(x)], 'production': oem}
+    o = {a: b for a, b in o.items() if b}
+    return o or None
 
 index, skipped = [], []
 os.makedirs(os.path.join(ROOT, 'catalog/c'), exist_ok=True)
@@ -185,6 +205,7 @@ for p in P:
         'contact': {k2: v2 for k2, v2 in {
             'name': no_hangul(clean(p['담당자 성명 (영문)'])), 'title': no_hangul(clean(p['담당자 직함 (영문)'])),
             'email': email(p['담당자 이메일']), 'wa': wa_number(p['WhatsApp 사용 여부'], p['WhatsApp 번호'])}.items() if v2},
+        'trade': trade(k),
         'products': prods,
     }
     json.dump(detail, open(os.path.join(ROOT, f'catalog/c/{k}.json'), 'w', encoding='utf-8'),
