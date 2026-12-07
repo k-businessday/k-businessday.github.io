@@ -69,6 +69,9 @@ def url(u):
     return u if re.match(r'https?://', u, re.I) else 'https://' + u
 
 
+# Videos confirmed not to play (checked by the secretariat); hidden until the company sends a new link.
+DEAD_VIDEOS = {'uwuT6sxiUs8'}  # FOD-K-022 Glami P1, 12/7
+
 def video(u):
     u = clean(u)
     if not u:
@@ -101,7 +104,7 @@ for p in P:
             'brand': no_hangul(clean(p[f'제품 {n} 브랜드명'])),
             'intro': no_hangul(clean(p[f'제품 {n} 소개 (영문)'])), 'why': no_hangul(clean(p[f'제품 {n} 차별성·경쟁력 (영문)'])),
             'certs': certs(clean(p[f'제품 {n} 해외규격인증'])), 'url': url(p[f'제품 {n} 제품 페이지 URL']),
-            'video': video(p[f'제품 {n} 제품 동영상 URL']),
+            'video': (lambda v: None if v and v.get('yt') in DEAD_VIDEOS else v)(video(p[f'제품 {n} 제품 동영상 URL'])),
             'moq': no_hangul(clean(p[f'제품 {n} MOQ (최소 주문 수량)'])), 'unit': no_hangul(clean(p[f'제품 {n} 판매 단위'])),
             'pack': no_hangul(clean(p[f'제품 {n} 포장 1개당 수량'])),
             'photo': ({'w': img[f'P{n}']['l'][0], 'h': img[f'P{n}']['l'][1], 'tr': img[f'P{n}']['alpha']}
