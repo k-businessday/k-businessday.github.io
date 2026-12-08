@@ -205,7 +205,7 @@ function mkMeeting(id,buyerNo,slot,mode,coNo,extra){const b=BUYERS[buyerNo],c=CO
  return {id,buyerNo,slot,time:SLOT[slot],mode,buyer:b.name,country:b.country,co:c.name,coNo,ind:c.ind,
   products:c.products.map(x=>({no:x[0],name:x[1],src:'등록 제품',conv:x[2],ind:x[3]||c.ind,u:x[4],pk:x[5]})).concat(extra||[])};}
 const BASE=[
- mkMeeting('P001-1-1','P001',1,'사전 매칭','FOD-K-001',[{no:'P3',name:'Red Ginseng Jelly Stick',src:'사전 요청 제품',conv:[1,1,1,1],u:U.stick}]),
+ mkMeeting('P001-1-1','P001',1,'사전 매칭','FOD-K-001'),
  mkMeeting('P001-1-2','P001',2,'사전 매칭','MED-K-001'),
  mkMeeting('P001-1-3','P001',3,'사전 매칭','BEA-K-001'),
  mkMeeting('P001-1-4','P001',4,'사전 매칭','TEX-K-002'),
@@ -228,20 +228,23 @@ const SERVER={
 /* ---------- 상태 ---------- */
 const KEY='kbd-practice-free-v3';
 function blankM(m){const lines={};m.products.forEach(p=>lines[p.no]={discussed:m.products.length===1,timing:'TIMING_Undecided',usd:'',note:''});
- return {status:'STATUS_Held',lines,requests:[],coop:[],coopOther:'',memo:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
+ return {status:'STATUS_Held',lines,added:[],requests:[],coop:[],coopOther:'',memo:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
 function blank(){const o={tablet:'P001',extra:[],m:{}};BASE.forEach(m=>o.m[m.id]=blankM(m));return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.m){BASE.forEach(m=>{if(!j.m[m.id])j.m[m.id]=blankM(m);});return j;}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 let S=load();let view={name:S.tablet?'list':'setup',id:null};let draft=null;let confirmBox=null;let issues=[];let offline=false;
 let zoom=null;let simDue=false;let setupForm={buyer:'',code:'',err:''};let desk={pco:null,ok:false,code:'',buyer:null,pick:null,q:'',err:''};
-const ALL=()=>BASE.concat(S.extra.map(e=>mkMeeting(e.id,e.buyerNo,e.slot,e.mode,e.coNo)));
+/* 기업이 등록한 제품(보통 2개)만 처음에 보여 주고, 통역원이 상담 중에 추가한 제품(S.m[id].added)을 뒤에 붙인다. 상담 1건에 제품은 모두 3개까지. */
+const MAX_PRODUCTS=3;
+function withAdded(m){if(!m.base)m.base=m.products;const s=S.m[m.id];m.products=m.base.concat(((s&&s.added)||[]).map(a=>({no:a.no,name:a.name,src:'현장 추가 제품',ind:m.ind,added:true})));return m;}
+const ALL=()=>BASE.concat(S.extra.map(e=>mkMeeting(e.id,e.buyerNo,e.slot,e.mode,e.coNo))).map(withAdded);
 const mine=()=>ALL().filter(m=>m.buyerNo===S.tablet).sort((a,b)=>a.slot-b.slot||a.id.length-b.id.length||a.id.localeCompare(b.id));
-const hasContent=s=>s.requests.length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.usd||l.note);
+const hasContent=s=>s.requests.length>0||(s.added||[]).length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.usd||l.note);
 function slotInfo(buyerNo,slot){const ms=ALL().filter(m=>m.buyerNo===buyerNo&&m.slot===slot).sort((a,b)=>a.id.length-b.id.length||a.id.localeCompare(b.id));
  if(!ms.length)return {kind:'empty',ms};const a=ms[ms.length-1],s=S.m[a.id];
  return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
 const coBusy=(coNo,slot)=>ALL().some(m=>m.slot===slot&&m.coNo===coNo&&!(S.m[m.id].submittedAt&&S.m[m.id].status!=='STATUS_Held'));
-function markDesk(m){const s=S.m[m.id];m.products.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
+function markDesk(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
  Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -343,7 +346,7 @@ function vMeet(){
  h+=`<section class="sec"><h2>진행 상태<span class="en">Meeting status</span></h2>${chips(C.STATUS,s.status,'status','s4')}
   ${held?'':`<div class="note n-info">상담이 진행되지 않아 입력을 마칩니다. 아래 제출만 누르면 됩니다.<br><span class="en">The meeting was not held. Entry is complete.</span></div>`}</section>`;
  if(held){
-  h+=`<section class="sec"><h2>제품<span class="en">Products</span></h2><p class="sub">상담에서 다루는 제품을 선택하고, 상담에서 언급되는 금액과 요청을 입력합니다. 순서는 상관없고, 입력한 내용은 바로 저장됩니다.</p>`+m.products.map(p=>vProduct(m,s,p)).join('')+`</section>`;
+  h+=`<section class="sec"><h2>제품<span class="en">Products</span></h2><p class="sub">상담에서 다루는 제품을 선택하고, 상담에서 언급되는 금액과 요청을 입력합니다. 순서는 상관없고, 입력한 내용은 바로 저장됩니다.</p>`+m.products.map(p=>vProduct(m,s,p)).join('')+(m.products.length<MAX_PRODUCTS?`<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="addprod">+ 다른 제품 추가 <span class="en">Add another product</span></button></div><p class="sub" style="margin:8px 0 0">위에 없는 제품을 상담했을 때만 추가합니다. 제품 이름만 적으면 됩니다.</p>`:'')+`</section>`;
   const creqs=s.requests.map((r,i)=>[r,i]).filter(x=>x[0].product==='COMMON'||!x[0].product);
   h+=`<section class="sec"><h2>공통 요청<span class="en">Requests not tied to a product</span></h2><p class="sub">특정 제품과 무관한 요청입니다: 공장·기업 방문, 후속 미팅·통화, 기타. 없으면 비워 둡니다.</p>`+
    (creqs.length?`<div class="rlist">${creqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:'')+
@@ -360,8 +363,8 @@ function vMeet(){
 function vProduct(m,s,p){
  const l=s.lines[p.no];const q=num(l.usd);
  const reqs=s.requests.map((r,i)=>[r,i]).filter(x=>x[0].product===p.no);
- let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead"><button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button><div class="pname">${esc(p.name)}<small>${p.no} · ${p.src}</small></div>
-  <button class="toggle" data-act="disc" data-id="${p.no}" aria-pressed="${l.discussed}">${l.discussed?'선택됨':'제품 선택'}</button></div>`;
+ let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead"><button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button><div class="pname">${p.added?`<input type="text" id="pn-${p.no}" data-bind="added:${p.no}:name" value="${esc(p.name)}" placeholder="제품 이름 / Product name" autocomplete="off" style="width:100%">`:esc(p.name)}<small>${p.no} · ${p.src}</small></div>
+  ${p.added?`<button class="btn ghost small" data-act="delprod" data-id="${p.no}">삭제</button>`:`<button class="toggle" data-act="disc" data-id="${p.no}" aria-pressed="${l.discussed}">${l.discussed?'선택됨':'제품 선택'}</button>`}</div>`;
  if(l.discussed){
   h+=`<div class="field"><label for="u-${p.no}">상담 금액 (연간, USD) <span class="en">Deal amount discussed (per year, USD)</span></label>
    <p class="sub" style="margin:-2px 0 10px">이 제품의 <b>연간 예상 거래 금액</b>을 미국 달러로 적습니다. 1회 주문만 언급되면 그 금액을 적고 아래 칸에 "1회 주문"이라고 씁니다. 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected annual deal amount for this product, in US dollars. If only a one-time order was mentioned, enter that amount and write "one-time order" below. Leave blank if no amount was mentioned.</span></p>
@@ -452,7 +455,7 @@ function sheetTabs(m,s){const pad=n=>String(n).padStart(2,'0');
  const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?s.coopOther:''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):'')]];
  const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 시기',0,1]];
  const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.usd)?num(l.usd):'';
-  return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
+  return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.added?'PRODSRC_OnSite':p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
  const c3=[['RequestID','요청 번호'],['LineID','제품 줄 번호',0,1],['Scope','범위'],['ReqType','요청 유형',0,1],['Direction','누가 요청',0,1],['DetailCodes','세부 선택',0,1],['DetailName','인증명·기타 내용'],['OtherNote','기타 요청 내용'],['SampleNote','샘플 내용',1],['Response','대응',0,1],['ResponseNote','기타 대응 내용'],['SendBy','발송 기한'],['SendByDate','발송 날짜'],['FollowUpDate','후속 미팅 날짜'],['FollowUpMethod','후속 미팅 방법'],['VisitMonth','방문 예정 월']];
  const r3=held?s.requests.map((r,i)=>{const com=r.product==='COMMON',acc=r.resp==='RSP_Accepted',snd=acc&&SENDBY_REQ.includes(r.type),p=m.products.find(x=>x.no===r.product);
   return [cell(m.id+'-Q'+(i+1)),cell(com?'':m.id+'-'+r.product,com?'':(p||{}).name),cell(com?'SCOPE_Common':'SCOPE_Product',com?'공통':'제품'),cell(r.type,lab(C.REQ,r.type)),cell(r.dir,lab(C.REQDIR,r.dir)),cell(r.details.join(', '),r.details.map(c=>short(lab(ALLDET,c))).join(', ')),cell(r.detailName),cell(r.otherNote),cell(r.sampleNote),cell(r.resp,short(lab(C.RSP,r.resp))),cell(r.respNote),cell(snd?r.send:'',snd?lab(C.SEND,r.send):''),cell(snd?sendDate(r):''),cell(acc?r.fuDate:''),cell(acc?r.fuMethod:'',acc?lab(C.FUMETHOD,r.fuMethod):''),cell(acc?r.visitMonth:'')];}):[];
@@ -481,6 +484,7 @@ function validate(m,s){
  const e=[];if(s.status!=='STATUS_Held')return e;
  const disc=m.products.filter(p=>s.lines[p.no].discussed);
  if(!disc.length)e.push('제품을 1개 이상 선택하세요.');
+ m.products.filter(p=>p.added&&!p.name.trim()).forEach(p=>e.push('추가한 제품의 이름을 적어 주세요.'));
  disc.forEach(p=>{const l=s.lines[p.no];if(!l.usd)return;const q=num(l.usd);
   if(q===null||q<=0){e.push(`${p.name}: 상담 금액은 0보다 큰 숫자로 입력하세요.`);return;}
 });
@@ -546,6 +550,9 @@ document.addEventListener('click',ev=>{
   case 'status':s.status=v;break;
   case 'disc':s.lines[id].discussed=!s.lines[id].discussed;if(!s.lines[id].discussed){Object.assign(s.lines[id],{usd:'',note:'',timing:'TIMING_Undecided'});s.requests=s.requests.filter(r=>r.product!==id);}break;
   case 'timing':s.lines[id].timing=v;break;
+  case 'addprod':{if(m.products.length>=MAX_PRODUCTS)return;const n=Math.max(...m.products.map(x=>+x.no.slice(1)))+1,no='P'+n;(s.added=s.added||[]).push({no,name:''});
+   s.lines[no]={discussed:true,timing:'TIMING_Undecided',usd:'',note:''};save();keepScroll(render);const el=$('pn-'+no);if(el)el.focus();return;}
+  case 'delprod':s.added=(s.added||[]).filter(a=>a.no!==id);delete s.lines[id];s.requests=s.requests.filter(r=>r.product!==id);break;
   case 'coop':tog(s.coop,v);if(!s.coop.includes('COOP_Other'))s.coopOther='';break;
   case 'addreq':draft=newDraft(id||'COMMON');render();return;
   case 'editreq':draft=Object.assign(JSON.parse(JSON.stringify(s.requests[+id])),{idx:+id,err:[]});render();return;
@@ -572,7 +579,7 @@ document.addEventListener('click',ev=>{
   case 'submit':issues=validate(m,s);if(issues.length){render();const el=$('issues');if(el)el.scrollIntoView({block:'start'});return;}
    confirmBox={large:!offline&&SERVER.compute(m,s).large};render();return;
   case 'cedit':confirmBox=null;render();return;
-  case 'cok':if(s.status!=='STATUS_Held'){m.products.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));s.requests=[];s.coop=[];s.coopOther='';s.memo='';}
+  case 'cok':if(s.status!=='STATUS_Held'){(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];m.base.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));s.requests=[];s.coop=[];s.coopOther='';s.memo='';}
    s.submittedAt=new Date().toISOString();s.sent=false;s.result=null;confirmBox=null;issues=[];save();view={name:'list',id:null};render();window.scrollTo(0,0);
    toast(offline?'제출했습니다. 연결되면 전송됩니다':'제출했습니다');flush();return;
  }
@@ -582,6 +589,7 @@ document.addEventListener('input',ev=>{
  const k=ev.target.dataset.bind;if(!k)return;const v=ev.target.value,p=k.split(':');
  if(p[0]==='setup'){setupForm[p[1]]=v;return;}
  if(p[0]==='desk'){desk[p[1]]=v;if(p[1]==='q'){keepScroll(render);const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}}return;}
+ if(p[0]==='added'){const a=(st().added||[]).find(x=>x.no===p[1]);if(a){a.name=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();}return;}
  if(p[0]==='line'){
   const sig=()=>{const s=st(),m=mt();return m.products.map(x=>{const l=s.lines[x.no];const q=num(l.usd);return (l.usd?1:0)+':'+(q===null?0:1)+':'+(q||0);}).join('|');};
   const before=sig();st().lines[p[1]][p[2]]=v;save();
