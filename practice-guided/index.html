@@ -182,7 +182,7 @@ const SENDBY_REQ=['REQ_Sample','REQ_Quotation','REQ_ProductSpecs','REQ_CertDocs'
 const DETAIL={REQ_Quotation:['QUOTE','single'],REQ_ProductSpecs:['SPEC','multi'],REQ_CertDocs:['DOC','single'],REQ_TradeTerms:['TERMS','multi'],REQ_OEM:['OEM','multi']};
 
 /* ---------- 이 태블릿의 상담 목록 (가상 데이터) ---------- */
-const SLOT={1:'10:00–10:40',2:'10:50–11:30',3:'11:40–12:20',4:'13:30–14:10',5:'14:20–15:00',6:'15:10–15:50',7:'16:00–16:40',8:'16:50–17:30'};
+const SLOT={1:'09:00–09:40',2:'09:50–10:30',3:'10:40–11:20',4:'13:00–13:40',5:'13:50–14:30',6:'14:40–15:20',7:'15:30–16:10',8:'16:20–17:00'};/* 12/6 확정 시간표(09:00 시작, 점심 11:30~13:00) */
 const BUYERS={P001:{name:'PRACTICE Buyer Co.',country:'Practice',pco:'연습',table:'연습'},
  B001:{name:'SAMPLE Buyer Trading Co. (VN)',country:'Vietnam',pco:'PREMIEREANT',table:'T-01'},
  B002:{name:'SAMPLE Buyer Beauty Inc. (US)',country:'United States',pco:'WISE-ON',table:'T-02'},
@@ -215,7 +215,7 @@ const BASE=[
 const SCEN={
  'P001-1-1':{title:'연습 1 · 기본 입력',story:[
    '바이어는 Kimchi Seasoning Sauce에만 관심을 보였습니다. Instant Rice Cake는 상담하지 않았습니다.',
-   '바이어: "첫해에 15만 달러어치 정도는 팔 수 있을 것 같습니다. 다만 단가가 지금보다 낮아져야 합니다."',
+   '바이어: "1년에 15만 달러어치 정도는 팔 수 있을 것 같습니다. 다만 단가가 지금보다 낮아져야 합니다."',
    '바이어가 샘플을 요청했고, 기업은 기존 제품 10개를 무상으로 2주 안에 보내겠다고 했습니다.',
    '바이어가 정식 견적서도 요청했습니다. 기업은 2주 안에 보내겠다고 대답했습니다.',
    '바이어는 완제품을 수입해 자기 매장에서 판매하려고 합니다.'],
@@ -236,7 +236,7 @@ const SCEN={
    '기업이 먼저 시범 주문을 제안했고, 바이어는 검토하겠다고 했습니다.',
    '바이어가 UAE 독점 판매를 요청했습니다. 최소 구매 조건에 대한 언급은 없었고, 기업은 검토하겠다고 했습니다.',
    '거래 형태에 대한 언급은 없었습니다.'],
-  expect:{status:'STATUS_Held',lines:{P2:{usd:18000,note:'예: 시험 삼아 300벌 1회 수입'}},
+  expect:{status:'STATUS_Held',lines:{P2:{usd:18000,once:1}},
    reqs:[{product:'P2',type:'REQ_TrialOrder',dir:'REQDIR_C2B',resp:'RSP_UnderReview'},{product:'P2',type:'REQ_Other',dir:'REQDIR_B2C',resp:'RSP_UnderReview'}],coop:[]}},
  'P001-1-4':{title:'연습 4 · 기업이 오지 않은 경우',story:[
    '상담 시간이 되었는데 기업 담당자가 오지 않았습니다.',
@@ -265,7 +265,7 @@ const SCEN={
    '바이어가 Modular Sofa Set의 치수와 조립·포장 규격 자료를 요청했고, 기업이 그 자리에서 바로 건넸습니다.',
    '바이어가 Ergonomic Office Chair의 참고 가격 범위를 요청했고, 기업은 1주 안에 보내기로 했습니다.',
    '바이어는 현지 총판을 맡고 싶다고 했습니다.'],
-  expect:{status:'STATUS_Held',lines:{P1:{usd:4000,note:'예: 시장 반응 확인용 1회 수입'},P2:{usd:110000,note:'예: 연간 40피트 3대 기준. 쇼룸 3곳 진열이 조건'}},
+  expect:{status:'STATUS_Held',lines:{P1:{usd:4000,once:1},P2:{usd:110000,note:'예: 연간 40피트 3대 기준. 쇼룸 3곳 진열이 조건'}},
    reqs:[{product:'P2',type:'REQ_ProductSpecs',details:['SPEC_FSL_Dimensions','SPEC_FSL_Assembly'],resp:'RSP_Done'},{product:'P1',type:'REQ_Quotation',details:['QUOTE_Indicative'],resp:'RSP_Accepted',send:'SEND_1W'}],coop:['COOP_Distributor']}}
 };
 function grade(m,s){
@@ -278,7 +278,7 @@ function grade(m,s){
   add(`${p.name}: 제품 선택`,l.discussed,'선택');
   if(e.usd==null){add(`${p.name}: 상담 금액 비움`,!l.usd,'금액에 대한 언급이 없었으므로 비움');return;}
   add(`${p.name}: 상담 금액(USD)`,num(l.usd)===e.usd,'USD '+fmt(e.usd));
-  add(`${p.name}: 이 금액의 근거·조건을 적음`,!!(l.note||'').trim(),e.note);});
+  if(e.once)add(`${p.name}: 근거·조건에 "1회 주문"이라고 적음`,/1\s*회|한\s*번|one/i.test(l.note||''),'1회 주문');});
  const used=new Set();
  (sc.reqs||[]).forEach(e=>{
   const pn=e.product==='COMMON'?'공통':m.products.find(p=>p.no===e.product).name,name=`${lab(C.REQ,e.type)} (${pn})`;
@@ -450,13 +450,13 @@ function vProduct(m,s,p){
  let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead"><button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button><div class="pname">${esc(p.name)}<small>${p.no} · ${p.src}</small></div>
   <button class="toggle" data-act="disc" data-id="${p.no}" aria-pressed="${l.discussed}">${l.discussed?'선택됨':'제품 선택'}</button></div>`;
  if(l.discussed){
-  h+=`<div class="field"><label for="u-${p.no}">상담 금액 (USD) <span class="en">Deal amount discussed (USD)</span></label>
-   <p class="sub" style="margin:-2px 0 10px">이 제품에 대해 상담에서 언급된 예상 거래 금액을 미국 달러로 적습니다. 숫자만 입력하고, 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected deal amount mentioned for this product, in US dollars. Numbers only. Leave blank if no amount was mentioned.</span></p>
+  h+=`<div class="field"><label for="u-${p.no}">상담 금액 (연간, USD) <span class="en">Deal amount discussed (per year, USD)</span></label>
+   <p class="sub" style="margin:-2px 0 10px">이 제품의 <b>연간 예상 거래 금액</b>을 미국 달러로 적습니다. 1회 주문만 언급되면 그 금액을 적고 아래 칸에 "1회 주문"이라고 씁니다. 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected annual deal amount for this product, in US dollars. If only a one-time order was mentioned, enter that amount and write "one-time order" below. Leave blank if no amount was mentioned.</span></p>
    <div class="usdrow"><span class="usdmark">$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"></div>
    ${q?`<p class="usdecho">USD ${fmt(q)}</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
-  if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건<span class="req">필수</span> <span class="en">Basis and conditions of this amount</span></label>
-   <p class="sub" style="margin:-2px 0 10px">위 금액이 어떤 물량이나 조건에서 나온 말인지 한두 문장으로 적습니다. 상담 중에 적기 어려우면 상담을 마칠 때 적어도 됩니다. 예: 주문 물량과 기간, 가격 조건, 인증 필요, 결정권자</p>
-   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 연간 20피트 컨테이너 2대 기준. 단가 인하가 조건">${esc(l.note||'')}</textarea></div>`;
+  if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건 <span class="en">Basis and conditions of this amount (optional)</span></label>
+   <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 1회 주문 금액이면 "1회 주문"이라고 적습니다. 예: 주문 물량, 가격 조건, 인증 필요</p>
+   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 1회 주문 / 단가 인하가 조건">${esc(l.note||'')}</textarea></div>`;
   h+=`<div class="field"><span class="flabel">예상 시기 <span class="en">Expected timing</span></span>${chips(C.TIMING,l.timing,'timing','s4',`data-id="${p.no}"`)}</div>
    <div class="field"><span class="flabel">이 제품의 요청 <span class="en">Requests for this product</span></span>
    ${reqs.length?`<div class="rlist">${reqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:`<p class="sub" style="margin:0">샘플, 견적, 제품 정보, 인증·서류 등 이 제품에 대한 요청이 나오면 바로 추가합니다.</p>`}
@@ -510,7 +510,7 @@ function vConfirm(){
  const m=mt(),s=st(),held=s.status==='STATUS_Held';let body='';
  if(!held)body=`<p>상담이 진행되지 않아 입력을 마칩니다. 입력해 둔 금액과 요청이 있으면 지워집니다. 제출할까요?</p>`;
  else{const r=SERVER.compute(m,s);
-  body=`<p class="sub" style="margin-bottom:8px">상담 금액 <span class="en">Deal amount discussed</span></p>`+(r.rows.length?`<ul>${r.rows.map(x=>`<li><b style="font-family:var(--font-latin)">${esc(x.name)}</b>: USD ${fmt(x.usd)}</li>`).join('')}</ul>${r.rows.length>1?`<p><b>합계 USD ${fmt(r.total)}</b></p>`:''}`:`<p>입력한 금액이 없습니다.</p>`)+
+  body=`<p class="sub" style="margin-bottom:8px">상담 금액(연간) <span class="en">Deal amount discussed (per year)</span></p>`+(r.rows.length?`<ul>${r.rows.map(x=>`<li><b style="font-family:var(--font-latin)">${esc(x.name)}</b>: USD ${fmt(x.usd)}</li>`).join('')}</ul>${r.rows.length>1?`<p><b>합계 USD ${fmt(r.total)}</b></p>`:''}`:`<p>입력한 금액이 없습니다.</p>`)+
    `<p>${s.requests.length?`요청 ${s.requests.length}건`:'요청 0건입니다. 요청 없이 제출합니다.'}</p>`;
   if(confirmBox.large)body+=`<div class="note n-warn">평소보다 큰 금액입니다. 자릿수를 확인하세요.<br><span class="en" style="color:inherit">This amount is much larger than usual. Please check the number of digits.</span></div>`;}
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="제출 확인" style="max-width:560px"><h2>입력한 내용을 확인해 주세요<span class="en">Please check your entry</span></h2>${body}
@@ -570,7 +570,7 @@ function validate(m,s){
  if(!disc.length)e.push('제품을 1개 이상 선택하세요.');
  disc.forEach(p=>{const l=s.lines[p.no];if(!l.usd)return;const q=num(l.usd);
   if(q===null||q<=0){e.push(`${p.name}: 상담 금액은 0보다 큰 숫자로 입력하세요.`);return;}
-  if(!(l.note||'').trim())e.push(`${p.name}: 이 금액의 근거·조건을 적어 주세요.`);});
+});
  if(s.coop.includes('COOP_Other')&&!s.coopOther.trim())e.push('희망 거래 형태 기타 내용을 한 줄로 적어 주세요.');
  return e;
 }
