@@ -122,6 +122,7 @@ input.num{font-family:var(--font-latin);font-size:24px;font-variant-numeric:tabu
 .sheet h2{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .smp{border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:16px}
+.usdrow{display:flex;align-items:center;gap:10px}.usdmark{font-size:24px;font-weight:700;opacity:.7}.usdrow .num{flex:1}.usdecho{margin:8px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .sh-t{font-size:18px;margin:22px 0 4px}.sh-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe5);border-radius:10px;margin-top:8px}
 table.sh{width:auto;min-width:100%;font-size:14px}table.sh th,table.sh td{padding:8px 10px;border-right:1px solid var(--line,#d5dbe5);border-bottom:1px solid var(--line,#d5dbe5);text-align:left;vertical-align:top;white-space:nowrap}
 table.sh th{background:var(--paper);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}table.sh small{display:block;font-family:var(--font-body);font-weight:400;font-size:12px;opacity:.72;margin-top:2px}
@@ -180,14 +181,13 @@ const SWITCHABLE=['REQ_TrialOrder','REQ_FactoryVisit','REQ_FollowUp','REQ_Other'
 const SENDBY_REQ=['REQ_Sample','REQ_Quotation','REQ_ProductSpecs','REQ_CertDocs'];
 const DETAIL={REQ_Quotation:['QUOTE','single'],REQ_ProductSpecs:['SPEC','multi'],REQ_CertDocs:['DOC','single'],REQ_TradeTerms:['TERMS','multi'],REQ_OEM:['OEM','multi']};
 
-/* ---------- 이 태블릿의 상담 목록 (가상 데이터. 단가는 들어 있지 않고 환산 가능 여부만 있음) ---------- */
+/* ---------- 이 태블릿의 상담 목록 (가상 데이터) ---------- */
 const SLOT={1:'10:00–10:40',2:'10:50–11:30',3:'11:40–12:20',4:'13:30–14:10',5:'14:20–15:00',6:'15:10–15:50',7:'16:00–16:40',8:'16:50–17:30'};
 const BUYERS={P001:{name:'PRACTICE Buyer Co.',country:'Practice',pco:'연습',table:'연습'},
  B001:{name:'SAMPLE Buyer Trading Co. (VN)',country:'Vietnam',pco:'PREMIEREANT',table:'T-01'},
  B002:{name:'SAMPLE Buyer Beauty Inc. (US)',country:'United States',pco:'WISE-ON',table:'T-02'},
  B003:{name:'SAMPLE Buyer General LLC (AE)',country:'United Arab Emirates',pco:'PREMIEREANT',table:'T-03'}};
-/* 제품: [번호, 이름, 환산 가능 여부[세는 단위,포장 단위,20ft,40ft], 산업군(없으면 기업 산업군), 세는 단위 이름, 포장 단위 이름(null이면 포장 단위 없음)]
-   세는 단위·포장 단위 이름은 기업이 거래 조건으로 제출한 값을 구글 시트에서 내려받는다. 저장 값은 UNIT_ 코드 그대로. */
+/* 제품: [번호, 이름, (사용 안 함), 산업군(없으면 기업 산업군), …]. 12/9부터 물량·단위 입력을 쓰지 않으므로 3번째와 5·6번째 값은 화면에 쓰이지 않는다. */
 const U={pc:['개','Pieces'],bottle:['병','Bottles'],bag:['봉','Bags'],pack:['팩','Packs'],sheet:['장','Sheets'],set:['세트','Sets'],unit:['대','Units'],wear:['벌','Garments'],yard:['야드','Yards'],kg:['kg','Kilograms'],stick:['포','Sticks'],box:['박스','Cartons'],roll:['롤','Rolls']};
 const COMPANIES={
  'FOD-K-001':{name:'SAMPLE Food Co. A',ind:'FOD',products:[['P1','Kimchi Seasoning Sauce',[1,1,1,1],,U.bottle],['P2','Instant Rice Cake',[1,1,1,1],,U.bag]]},
@@ -215,58 +215,57 @@ const BASE=[
 const SCEN={
  'P001-1-1':{title:'연습 1 · 기본 입력',story:[
    '바이어는 Kimchi Seasoning Sauce에만 관심을 보였습니다. Instant Rice Cake는 상담하지 않았습니다.',
-   '바이어: "매달 500박스 정도는 팔 수 있을 것 같습니다. 다만 단가가 지금보다 낮아져야 합니다."',
+   '바이어: "첫해에 15만 달러어치 정도는 팔 수 있을 것 같습니다. 다만 단가가 지금보다 낮아져야 합니다."',
    '바이어가 샘플을 요청했고, 기업은 기존 제품 10개를 무상으로 2주 안에 보내겠다고 했습니다.',
    '바이어가 정식 견적서도 요청했습니다. 기업은 2주 안에 보내겠다고 대답했습니다.',
    '바이어는 완제품을 수입해 자기 매장에서 판매하려고 합니다.'],
-  expect:{status:'STATUS_Held',lines:{P1:{qty:500,unit:'UNIT_Cartons',period:'PERIOD_Month',note:'예: 단가 인하가 조건'}},
+  expect:{status:'STATUS_Held',lines:{P1:{usd:150000,note:'예: 첫해 판매 예상. 단가 인하가 조건'}},
    reqs:[{product:'P1',type:'REQ_Sample',resp:'RSP_Accepted',send:'SEND_2W'},{product:'P1',type:'REQ_Quotation',details:['QUOTE_Formal'],resp:'RSP_Accepted',send:'SEND_2W'}],coop:['COOP_Import']}},
- 'P001-1-2':{title:'연습 2 · 컨테이너 단위와 서류 요청',story:[
+ 'P001-1-2':{title:'연습 2 · 두 제품과 서류 요청',story:[
    '두 제품을 모두 상담했습니다.',
-   'Digital Thermometer: 바이어가 "현지 의료기기 등록이 끝나면 1년에 20피트 컨테이너 2대는 들여올 수 있다"고 말했습니다.',
-   'Blood Pressure Monitor: 물량에 대해서는 언급이 없었습니다.',
+   'Digital Thermometer: 바이어가 "현지 의료기기 등록이 끝나면 1년에 90만 달러 규모로 들여올 수 있다"고 말했습니다.',
+   'Blood Pressure Monitor: 금액에 대해서는 언급이 없었습니다.',
    '바이어가 Digital Thermometer의 기술 사양서와 사용설명서를 요청했고, 기업이 그 자리에서 바로 건넸습니다.',
    '바이어가 Blood Pressure Monitor의 CE 인증서 사본을 요청했고, 기업은 1주 안에 보내기로 했습니다.',
    '바이어는 현지 총판을 맡고 싶다고 했습니다.'],
-  expect:{status:'STATUS_Held',lines:{P1:{qty:2,unit:'UNIT_20ft',period:'PERIOD_Year',note:'예: 현지 의료기기 등록 완료가 조건'},P2:{qty:null}},
+  expect:{status:'STATUS_Held',lines:{P1:{usd:900000,note:'예: 연간 기준. 현지 의료기기 등록 완료가 조건'},P2:{usd:null}},
    reqs:[{product:'P1',type:'REQ_ProductSpecs',details:['SPEC_MED_Technical','SPEC_MED_IFU'],resp:'RSP_Done'},{product:'P2',type:'REQ_CertDocs',details:['DOC_Quality'],resp:'RSP_Accepted',send:'SEND_1W'}],coop:['COOP_Distributor']}},
- 'P001-1-3':{title:'연습 3 · 자동 계산이 안 되는 제품',story:[
+ 'P001-1-3':{title:'연습 3 · 시범 주문과 기타 요청',story:[
    'Down Jacket만 상담했습니다. Knit Scarf는 상담하지 않았습니다.',
-   '바이어: "시험 삼아 300벌을 한 번만 들여와 보겠습니다."',
-   '이 제품은 물량과 단위를 넣으면 USD 총액 칸이 나타납니다. 기업이 "대략 18,000달러 규모"라고 말했습니다.',
+   '바이어: "시험 삼아 300벌을 한 번만 들여와 보겠습니다." 기업이 "그 물량이면 18,000달러 정도"라고 말했습니다.',
    '기업이 먼저 시범 주문을 제안했고, 바이어는 검토하겠다고 했습니다.',
    '바이어가 UAE 독점 판매를 요청했습니다. 최소 구매 조건에 대한 언급은 없었고, 기업은 검토하겠다고 했습니다.',
    '거래 형태에 대한 언급은 없었습니다.'],
-  expect:{status:'STATUS_Held',lines:{P2:{qty:300,unit:'UNIT_Pieces',period:'PERIOD_OneTime',usd:18000,note:'예: 시험 삼아 1회 수입'}},
+  expect:{status:'STATUS_Held',lines:{P2:{usd:18000,note:'예: 시험 삼아 300벌 1회 수입'}},
    reqs:[{product:'P2',type:'REQ_TrialOrder',dir:'REQDIR_C2B',resp:'RSP_UnderReview'},{product:'P2',type:'REQ_Other',dir:'REQDIR_B2C',resp:'RSP_UnderReview'}],coop:[]}},
  'P001-1-4':{title:'연습 4 · 기업이 오지 않은 경우',story:[
    '상담 시간이 되었는데 기업 담당자가 오지 않았습니다.',
    '매칭데스크에 알렸고, 매칭데스크가 기업 불참으로 판단했습니다. 대체 기업은 없습니다.'],
   expect:{status:'STATUS_CompanyNoShow'}},
  'P001-1-5':{title:'연습 5 · 공통 요청',story:[
-   'Hydrating Face Mask만 상담했습니다. 물량에 대해서는 언급이 없었습니다.',
+   'Hydrating Face Mask만 상담했습니다. 금액에 대해서는 언급이 없었습니다.',
    '바이어가 자기 브랜드를 붙여 생산(OEM, ODM)할 수 있는지 물었고, 기업은 가능하다고 그 자리에서 답했습니다.',
    '바이어가 내년 3월에 공장을 방문하고 싶다고 했고, 기업이 수락했습니다.',
    '두 회사는 2027년 1월 12일에 화상 미팅을 한 번 더 하기로 했습니다.',
    '바이어는 OEM 방식의 거래를 원합니다.'],
-  expect:{status:'STATUS_Held',lines:{P1:{qty:null}},
+  expect:{status:'STATUS_Held',lines:{P1:{usd:null}},
    reqs:[{product:'P1',type:'REQ_OEM',details:['OEM_PrivateLabel'],resp:'RSP_Done'},{product:'COMMON',type:'REQ_FactoryVisit',resp:'RSP_Accepted',visitMonth:'2027-03'},{product:'COMMON',type:'REQ_FollowUp',resp:'RSP_Accepted',fuMethod:'FUMETHOD_Video',fuDate:'2027-01-12'}],coop:['COOP_OEMODM']}},
- 'P001-1-6':{title:'연습 6 · 원단: 야드와 롤',story:[
-   '두 제품을 모두 상담했습니다. 원단과 원사는 개수가 아니라 길이와 무게로 셉니다. 단위 버튼의 이름이 제품마다 다른 것을 확인하세요.',
-   'Polyester Knit Fabric: 바이어가 "봉제 공장 가동이 안정되면 분기마다 200롤을 쓰겠다"고 말했습니다.',
-   'Cotton Blend Yarn: 바이어가 "시험 생산이 잘되면 매달 500kg을 쓰겠다"고 말했습니다.',
+ 'P001-1-6':{title:'연습 6 · 원단: 제품마다 금액을 따로',story:[
+   '두 제품을 모두 상담했습니다. 금액은 제품마다 따로 입력합니다.',
+   'Polyester Knit Fabric: 바이어가 "봉제 공장 가동이 안정되면 1년에 15만 달러어치는 쓰겠다"고 말했습니다.',
+   'Cotton Blend Yarn: 바이어가 "시험 생산이 잘되면 1년에 3만 6천 달러 정도 쓰겠다"고 말했습니다.',
    '바이어가 Polyester Knit Fabric의 원단 사양서와 스와치북을 요청했고, 기업은 1주 안에 보내기로 했습니다.',
    '바이어는 원단을 수입해 자기 공장에서 사용하려고 합니다.'],
-  expect:{status:'STATUS_Held',lines:{P1:{qty:200,unit:'UNIT_Cartons',period:'PERIOD_Quarter',note:'예: 봉제 공장 가동 안정이 조건'},P2:{qty:500,unit:'UNIT_Pieces',period:'PERIOD_Month',note:'예: 시험 생산 결과가 좋으면'}},
+  expect:{status:'STATUS_Held',lines:{P1:{usd:150000,note:'예: 연간 기준. 봉제 공장 가동 안정이 조건'},P2:{usd:36000,note:'예: 연간 기준. 시험 생산 결과가 좋으면'}},
    reqs:[{product:'P1',type:'REQ_ProductSpecs',details:['SPEC_TEX_Fabric','SPEC_TEX_Colors'],resp:'RSP_Accepted',send:'SEND_1W'}],coop:['COOP_Import']}},
- 'P001-1-7':{title:'연습 7 · 가구: 세트와 컨테이너',story:[
-   '두 제품을 모두 상담했습니다. 가구는 박스 단위가 없어 낱개(개, 세트)나 컨테이너로 입력합니다.',
-   'Modular Sofa Set: 바이어가 "쇼룸 3곳에 진열하면 1년에 40피트 컨테이너 3대를 들여올 수 있다"고 말했습니다.',
-   'Ergonomic Office Chair: 바이어가 "먼저 50개를 한 번만 들여와 반응을 보겠다"고 말했습니다.',
+ 'P001-1-7':{title:'연습 7 · 가구: 금액과 가격 요청',story:[
+   '두 제품을 모두 상담했습니다.',
+   'Modular Sofa Set: 바이어가 "쇼룸 3곳에 진열하면 1년에 40피트 컨테이너 3대, 금액으로는 11만 달러쯤 들여올 수 있다"고 말했습니다.',
+   'Ergonomic Office Chair: 바이어가 "먼저 4,000달러어치만 한 번 들여와 반응을 보겠다"고 말했습니다.',
    '바이어가 Modular Sofa Set의 치수와 조립·포장 규격 자료를 요청했고, 기업이 그 자리에서 바로 건넸습니다.',
    '바이어가 Ergonomic Office Chair의 참고 가격 범위를 요청했고, 기업은 1주 안에 보내기로 했습니다.',
    '바이어는 현지 총판을 맡고 싶다고 했습니다.'],
-  expect:{status:'STATUS_Held',lines:{P1:{qty:50,unit:'UNIT_Pieces',period:'PERIOD_OneTime',note:'예: 시장 반응 확인용 1회 수입'},P2:{qty:3,unit:'UNIT_40ft',period:'PERIOD_Year',note:'예: 쇼룸 3곳 진열이 조건'}},
+  expect:{status:'STATUS_Held',lines:{P1:{usd:4000,note:'예: 시장 반응 확인용 1회 수입'},P2:{usd:110000,note:'예: 연간 40피트 3대 기준. 쇼룸 3곳 진열이 조건'}},
    reqs:[{product:'P2',type:'REQ_ProductSpecs',details:['SPEC_FSL_Dimensions','SPEC_FSL_Assembly'],resp:'RSP_Done'},{product:'P1',type:'REQ_Quotation',details:['QUOTE_Indicative'],resp:'RSP_Accepted',send:'SEND_1W'}],coop:['COOP_Distributor']}}
 };
 function grade(m,s){
@@ -277,12 +276,9 @@ function grade(m,s){
  m.products.forEach(p=>{const l=s.lines[p.no],e=(sc.lines||{})[p.no];
   if(e===undefined){add(`${p.name}: 선택하지 않음`,!l.discussed,'상담하지 않은 제품이므로 선택하지 않음');return;}
   add(`${p.name}: 제품 선택`,l.discussed,'선택');
-  if(e.qty==null){add(`${p.name}: 물량 비움`,!l.qty,'물량에 대한 언급이 없었으므로 비움');return;}
-  add(`${p.name}: 수량`,num(l.qty)===e.qty,fmt(e.qty));
-  add(`${p.name}: 단위`,l.unit===e.unit,lab(unitList(p),e.unit));
-  add(`${p.name}: 기간`,l.period===e.period,lab(C.PERIOD,e.period));
-  if(e.usd)add(`${p.name}: USD 총액`,num(l.usd)===e.usd,fmt(e.usd));
-  add(`${p.name}: 이 물량의 조건·배경을 적음`,!!(l.note||'').trim(),e.note);});
+  if(e.usd==null){add(`${p.name}: 상담 금액 비움`,!l.usd,'금액에 대한 언급이 없었으므로 비움');return;}
+  add(`${p.name}: 상담 금액(USD)`,num(l.usd)===e.usd,'USD '+fmt(e.usd));
+  add(`${p.name}: 이 금액의 근거·조건을 적음`,!!(l.note||'').trim(),e.note);});
  const used=new Set();
  (sc.reqs||[]).forEach(e=>{
   const pn=e.product==='COMMON'?'공통':m.products.find(p=>p.no===e.product).name,name=`${lab(C.REQ,e.type)} (${pn})`;
@@ -307,28 +303,18 @@ function gradeHTML(m,s){const g=grade(m,s),ok=g.filter(x=>x.ok).length;
 const DEMO_CODE='2026';
 const MEETING_DATE='2026-12-22';
 
-/* ---------- 서버 역할(시제품용) (실제로는 구글 시트 쪽에서 계산. 단가는 태블릿으로 내려가지 않음) ---------- */
+/* ---------- 금액 정리 (12/9 변경: 물량 × 단가 환산을 없애고 통역원이 상담 금액을 USD로 직접 입력한다) ---------- */
 const SERVER={
- limit:1000000,
- price:{'FOD-K-001-P1':[2.6,24,36000,72000],'FOD-K-001-P2':[1.5,12,30000,60000],'FOD-K-001-P3':[0.9,100,120000,240000],'LIF-K-001-P1':[3.9,40,30000,60000],'LIF-K-001-P2':[6.5,20,0,0],'MED-K-001-P1':[4.5,100,100000,200000],'MED-K-001-P2':[18,10,12000,24000],'TEX-K-001-P1':[5.2,50,40000,80000],'TEX-K-001-P2':[0,10,0,0],'TEX-K-002-P1':[3.2,60,60000,120000],'TEX-K-002-P2':[6,25,0,0],'FUR-K-001-P1':[85,1,300,640],'FUR-K-001-P2':[420,1,40,90],'BEA-K-001-P1':[0.8,200,400000,800000],'BEA-K-001-P2':[3.2,48,60000,120000],'BAB-K-001-P1':[1.2,24,48000,96000],'BAB-K-001-P2':[2.4,50,60000,120000],'STA-K-001-P1':[3.0,40,80000,160000],'STA-K-001-P2':[0.7,100,200000,400000]},
+ limit:1000000,/* 제품 하나의 금액이 이 값을 넘으면 제출 전에 자릿수를 확인하라고 알린다 */
  compute(mt,st){
-  const rows=[];let annual=0,once=0;
-  if(st.status==='STATUS_Held') mt.products.forEach(p=>{
-   const l=st.lines[p.no];const q=num(l.qty);if(!l.discussed||!q||!l.unit)return;
-   const t=this.price[mt.coNo+'-'+p.no]||[0,0,0,0];const ui=C.UNIT.findIndex(u=>u[0]===l.unit);
-   const pieces=[q,q*t[1],q*t[2],q*t[3]][ui];
-   const val=p.conv[ui]?pieces*t[0]:(num(l.usd)||0);
-   const f={PERIOD_Month:12,PERIOD_Quarter:4,PERIOD_Year:1}[l.period];
-   const a=f?val*f:0,o=f?0:val;annual+=a;once+=o;
-   rows.push({name:p.name,vol:volText(l,p),annual:a,once:o,direct:!p.conv[ui]});
-  });
-  return {rows,annual,once,large:annual>this.limit||once>this.limit};
+  const rows=[];let total=0;
+  if(st.status==='STATUS_Held') mt.products.forEach(p=>{const l=st.lines[p.no];const u=num(l.usd);if(!l.discussed||!u)return;total+=u;rows.push({no:p.no,name:p.name,usd:u});});
+  return {rows,total,large:rows.some(r=>r.usd>this.limit)};
  }
 };
-
 /* ---------- 상태 ---------- */
-const KEY='kbd-practice-v2';
-function blankM(m){const lines={};m.products.forEach(p=>lines[p.no]={discussed:m.products.length===1,qty:'',unit:'',period:'PERIOD_Year',timing:'TIMING_Undecided',usd:'',note:''});
+const KEY='kbd-practice-v3';
+function blankM(m){const lines={};m.products.forEach(p=>lines[p.no]={discussed:m.products.length===1,timing:'TIMING_Undecided',usd:'',note:''});
  return {status:'STATUS_Held',lines,requests:[],coop:[],coopOther:'',memo:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
 function blank(){const o={tablet:'P001',extra:[],m:{}};BASE.forEach(m=>o.m[m.id]=blankM(m));return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.m){BASE.forEach(m=>{if(!j.m[m.id])j.m[m.id]=blankM(m);});return j;}}catch(e){}return blank();}
@@ -337,12 +323,12 @@ let S=load();let view={name:S.tablet?'list':'setup',id:null};let draft=null;let 
 let zoom=null;let simDue=false;let setupForm={buyer:'',code:'',err:''};let desk={pco:null,ok:false,code:'',buyer:null,pick:null,q:'',err:''};
 const ALL=()=>BASE.concat(S.extra.map(e=>mkMeeting(e.id,e.buyerNo,e.slot,e.mode,e.coNo)));
 const mine=()=>ALL().filter(m=>m.buyerNo===S.tablet).sort((a,b)=>a.slot-b.slot||a.id.length-b.id.length||a.id.localeCompare(b.id));
-const hasContent=s=>s.requests.length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.qty||l.note);
+const hasContent=s=>s.requests.length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.usd||l.note);
 function slotInfo(buyerNo,slot){const ms=ALL().filter(m=>m.buyerNo===buyerNo&&m.slot===slot).sort((a,b)=>a.id.length-b.id.length||a.id.localeCompare(b.id));
  if(!ms.length)return {kind:'empty',ms};const a=ms[ms.length-1],s=S.m[a.id];
  return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
 const coBusy=(coNo,slot)=>ALL().some(m=>m.slot===slot&&m.coNo===coNo&&!(S.m[m.id].submittedAt&&S.m[m.id].status!=='STATUS_Held'));
-function markDesk(m){const s=S.m[m.id];m.products.forEach(p=>Object.assign(s.lines[p.no],{qty:'',unit:'',usd:'',note:''}));
+function markDesk(m){const s=S.m[m.id];m.products.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
  Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -352,7 +338,7 @@ const lab=(list,code)=>{const r=list.find(x=>x[0]===code);return r?r[1]:'';};
 const two=(ko,en)=>`${esc(ko)}<span class="en">${esc(en)}</span>`;
 const mt=()=>ALL().find(m=>m.id===view.id);
 const st=()=>S.m[view.id];
-function volText(l,p){return `${fmt(num(l.qty))} ${lab(unitList(p),l.unit)} · ${lab(C.PERIOD,l.period)}`;}
+function volText(l,p){return `USD ${fmt(num(l.usd))}`;}
 function chips(list,sel,act,cls,extra){return `<div class="seg ${cls||''}">`+list.map(o=>{const on=Array.isArray(sel)?sel.includes(o[0]):sel===o[0];
   return `<button type="button" class="chip" data-act="${act}" data-val="${o[0]}" ${extra||''} aria-pressed="${on}">${esc(o[1])}<span class="en">${esc(o[2])}</span></button>`;}).join('')+`</div>`;}
 function thumb(p){let x=0;for(const ch of p.name)x=(x*31+ch.charCodeAt(0))%360;
@@ -444,14 +430,14 @@ function vMeet(){
  h+=`<section class="sec"><h2>진행 상태<span class="en">Meeting status</span></h2>${chips(C.STATUS,s.status,'status','s4')}
   ${held?'':`<div class="note n-info">상담이 진행되지 않아 입력을 마칩니다. 아래 제출만 누르면 됩니다.<br><span class="en">The meeting was not held. Entry is complete.</span></div>`}</section>`;
  if(held){
-  h+=`<section class="sec"><h2>제품<span class="en">Products</span></h2><p class="sub">상담에서 다루는 제품을 선택하고, 상담에서 언급되는 물량과 요청을 입력합니다. 순서는 상관없고, 입력한 내용은 바로 저장됩니다.</p>`+m.products.map(p=>vProduct(m,s,p)).join('')+`</section>`;
+  h+=`<section class="sec"><h2>제품<span class="en">Products</span></h2><p class="sub">상담에서 다루는 제품을 선택하고, 상담에서 언급되는 금액과 요청을 입력합니다. 순서는 상관없고, 입력한 내용은 바로 저장됩니다.</p>`+m.products.map(p=>vProduct(m,s,p)).join('')+`</section>`;
   const creqs=s.requests.map((r,i)=>[r,i]).filter(x=>x[0].product==='COMMON'||!x[0].product);
   h+=`<section class="sec"><h2>공통 요청<span class="en">Requests not tied to a product</span></h2><p class="sub">특정 제품과 무관한 요청입니다: 공장·기업 방문, 후속 미팅·통화, 기타. 없으면 비워 둡니다.</p>`+
    (creqs.length?`<div class="rlist">${creqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:'')+
    `<div class="field"><button class="btn ghost" data-act="addreq" data-id="COMMON">+ 공통 요청 추가 <span class="en">Add request</span></button></div></section>`;
   h+=`<section class="sec"><h2>희망 거래 형태<span class="en">Preferred type of business</span></h2><p class="sub">바이어가 이 기업과 원하는 거래 형태를 모두 고릅니다. 언급이 없으면 비워 둡니다.</p>${chips(C.COOP,s.coop,'coop')}
    ${s.coop.includes('COOP_Other')?`<div class="field"><label for="f-coop">희망 거래 형태 기타 내용<span class="req">필수</span></label><input type="text" id="f-coop" data-bind="coopOther" value="${esc(s.coopOther)}" placeholder="한 줄로 적어 주세요 / Describe in one line"></div>`:''}</section>`;
-  h+=`<section class="sec"><h2>그 밖의 메모<span class="en">Other notes (optional)</span></h2><p class="sub">선택 항목과 물량 메모에 담지 못한 내용이 있을 때만 적습니다. 없으면 비워 둡니다.</p>
+  h+=`<section class="sec"><h2>그 밖의 메모<span class="en">Other notes (optional)</span></h2><p class="sub">선택 항목과 금액 메모에 담지 못한 내용이 있을 때만 적습니다. 없으면 비워 둡니다.</p>
    <textarea id="f-memo" data-bind="memo" placeholder="예: 바이어가 내년 3월 방한 예정">${esc(s.memo)}</textarea></section>`;
  }
  h+=`<div id="pending">${pendingInner()}</div>`;
@@ -459,24 +445,18 @@ function vMeet(){
  return h;
 }
 function vProduct(m,s,p){
- const l=s.lines[p.no];const ui=C.UNIT.findIndex(u=>u[0]===l.unit);const q=num(l.qty);
- const needUsd=l.discussed&&q&&l.unit&&!p.conv[ui];
+ const l=s.lines[p.no];const q=num(l.usd);
  const reqs=s.requests.map((r,i)=>[r,i]).filter(x=>x[0].product===p.no);
  let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead"><button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button><div class="pname">${esc(p.name)}<small>${p.no} · ${p.src}</small></div>
   <button class="toggle" data-act="disc" data-id="${p.no}" aria-pressed="${l.discussed}">${l.discussed?'선택됨':'제품 선택'}</button></div>`;
  if(l.discussed){
-  h+=`<div class="field"><label for="q-${p.no}">예상 취급 물량 <span class="en">Projected volume</span></label>
-   <p class="sub" style="margin:-2px 0 10px">바이어가 이 제품을 거래하게 되면 취급할 것으로 예상하는 제품 수량입니다. 금액이 아니라 수량을 적고, 아래에서 단위와 기간을 고릅니다. 언급이 없으면 비워 둡니다.<br><span class="en">The quantity the buyer expects to handle if a deal goes ahead. Enter a quantity, not an amount. Leave blank if not mentioned.</span></p>
-   <input class="num" type="text" inputmode="decimal" id="q-${p.no}" data-bind="line:${p.no}:qty" value="${esc(l.qty)}" placeholder="숫자 입력" autocomplete="off">
-   ${l.qty&&q===null?`<div class="note n-crit">숫자만 입력합니다. 소수는 둘째 자리까지 됩니다.</div>`:''}</div>
-   <div class="field"><span class="flabel">단위 <span class="en">Unit</span></span>${chips(unitList(p),l.unit,'unit','s4',`data-id="${p.no}"`)}</div>
-   <div class="field"><span class="flabel">기간 <span class="en">Period</span></span>${chips(C.PERIOD,l.period,'period','s4',`data-id="${p.no}"`)}</div>`;
-  if(needUsd)h+=`<div class="field"><label for="u-${p.no}">USD 총액(위 물량·기간 기준)<span class="req">필수</span> <span class="en">Total amount in USD (for the volume and period above)</span></label>
-   <input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="USD" autocomplete="off">
-   <div class="note n-info">이 단위는 자동 계산이 되지 않습니다. 바이어나 기업이 말한 대략의 금액을 USD로 적어 주세요.</div></div>`;
-  if(q)h+=`<div class="field"><label for="n-${p.no}">이 물량의 조건·배경<span class="req">필수</span> <span class="en">Conditions behind this volume</span></label>
-   <p class="sub" style="margin:-2px 0 10px">위 물량이 어떤 조건에서 나온 말인지 한두 문장으로 적습니다. 상담 중에 적기 어려우면 상담을 마칠 때 적어도 됩니다. 예: 가격 조건, 인증 필요, 현재 수입 규모, 결정권자</p>
-   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 단가 2달러 이하일 때. 현재 유사 제품 월 2컨테이너 수입 중">${esc(l.note||'')}</textarea></div>`;
+  h+=`<div class="field"><label for="u-${p.no}">상담 금액 (USD) <span class="en">Deal amount discussed (USD)</span></label>
+   <p class="sub" style="margin:-2px 0 10px">이 제품에 대해 상담에서 언급된 예상 거래 금액을 미국 달러로 적습니다. 숫자만 입력하고, 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected deal amount mentioned for this product, in US dollars. Numbers only. Leave blank if no amount was mentioned.</span></p>
+   <div class="usdrow"><span class="usdmark">$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"></div>
+   ${q?`<p class="usdecho">USD ${fmt(q)}</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
+  if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건<span class="req">필수</span> <span class="en">Basis and conditions of this amount</span></label>
+   <p class="sub" style="margin:-2px 0 10px">위 금액이 어떤 물량이나 조건에서 나온 말인지 한두 문장으로 적습니다. 상담 중에 적기 어려우면 상담을 마칠 때 적어도 됩니다. 예: 주문 물량과 기간, 가격 조건, 인증 필요, 결정권자</p>
+   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 연간 20피트 컨테이너 2대 기준. 단가 인하가 조건">${esc(l.note||'')}</textarea></div>`;
   h+=`<div class="field"><span class="flabel">예상 시기 <span class="en">Expected timing</span></span>${chips(C.TIMING,l.timing,'timing','s4',`data-id="${p.no}"`)}</div>
    <div class="field"><span class="flabel">이 제품의 요청 <span class="en">Requests for this product</span></span>
    ${reqs.length?`<div class="rlist">${reqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:`<p class="sub" style="margin:0">샘플, 견적, 제품 정보, 인증·서류 등 이 제품에 대한 요청이 나오면 바로 추가합니다.</p>`}
@@ -528,22 +508,20 @@ function vDraft(){
 }
 function vConfirm(){
  const m=mt(),s=st(),held=s.status==='STATUS_Held';let body='';
- if(!held)body=`<p>상담이 진행되지 않아 입력을 마칩니다. 입력해 둔 물량과 요청이 있으면 지워집니다. 제출할까요?</p>`;
- else{const vols=m.products.filter(p=>s.lines[p.no].discussed&&num(s.lines[p.no].qty));
-  body=`<p class="sub" style="margin-bottom:8px">예상 취급 물량 <span class="en">Projected volume</span></p>`+(vols.length?`<ul>${vols.map(p=>`<li><b style="font-family:var(--font-latin)">${esc(p.name)}</b>: ${esc(volText(s.lines[p.no],p))}</li>`).join('')}</ul>`:`<p>입력한 물량이 없습니다.</p>`)+
+ if(!held)body=`<p>상담이 진행되지 않아 입력을 마칩니다. 입력해 둔 금액과 요청이 있으면 지워집니다. 제출할까요?</p>`;
+ else{const r=SERVER.compute(m,s);
+  body=`<p class="sub" style="margin-bottom:8px">상담 금액 <span class="en">Deal amount discussed</span></p>`+(r.rows.length?`<ul>${r.rows.map(x=>`<li><b style="font-family:var(--font-latin)">${esc(x.name)}</b>: USD ${fmt(x.usd)}</li>`).join('')}</ul>${r.rows.length>1?`<p><b>합계 USD ${fmt(r.total)}</b></p>`:''}`:`<p>입력한 금액이 없습니다.</p>`)+
    `<p>${s.requests.length?`요청 ${s.requests.length}건`:'요청 0건입니다. 요청 없이 제출합니다.'}</p>`;
-  if(confirmBox.large)body+=`<div class="note n-warn">평소보다 큰 값입니다. 단위를 확인하세요.<br><span class="en" style="color:inherit">This is much larger than usual. Please check the unit.</span></div>`;}
+  if(confirmBox.large)body+=`<div class="note n-warn">평소보다 큰 금액입니다. 자릿수를 확인하세요.<br><span class="en" style="color:inherit">This amount is much larger than usual. Please check the number of digits.</span></div>`;}
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="제출 확인" style="max-width:560px"><h2>입력한 내용을 확인해 주세요<span class="en">Please check your entry</span></h2>${body}
   <div class="field row"><button class="btn" data-act="cok">맞음, 제출 <span class="en" style="color:inherit;opacity:.85">Correct</span></button><button class="btn ghost" data-act="cedit">고치기 <span class="en">Edit</span></button></div></div></div>`;
 }
 function vResult(){
- const m=mt(),s=st(),r=s.result||{rows:[],annual:0,once:0};
+ const m=mt(),s=st(),r=SERVER.compute(m,s);
  return `<h1>${esc(SCEN[m.id].title)} 결과</h1><p class="sub" style="font-family:var(--font-latin)">${esc(m.co)}</p>${gradeHTML(m,s)}
- <section class="sec"><h2>내 상담 결과<span class="en">My consultation result</span></h2><p class="sub">실제 상담에서는 제출한 뒤 이 표를 볼 수 있습니다. 단위나 기간을 잘못 고르면 금액이 크게 달라지니 확인하는 습관을 들여 주세요.</p>${s.status!=='STATUS_Held'?`<p>상담이 진행되지 않은 건입니다. (${esc(lab(C.STATUS,s.status))})</p>`:r.rows.length?`<div style="overflow-x:auto"><table><thead><tr><th>제품</th><th>예상 취급 물량</th><th class="n">환산 금액(연, USD)</th><th class="n">1회성(USD)</th></tr></thead>
-  <tbody>${r.rows.map(x=>`<tr><td style="font-family:var(--font-latin)">${esc(x.name)}${x.direct?'<br><span class="en">USD 직접 입력</span>':''}</td><td>${esc(x.vol)}</td><td class="n">${fmt(x.annual)}</td><td class="n">${fmt(x.once)}</td></tr>`).join('')}</tbody>
-  <tfoot><tr><td colspan="2">합계</td><td class="n">${fmt(r.annual)}</td><td class="n">${fmt(r.once)}</td></tr></tfoot></table></div>`:`<p>입력한 물량이 없어 환산 금액이 없습니다.</p>`}
-  ${r.large?`<div class="note n-warn">평소보다 큰 물량입니다. 단위와 기간을 다시 확인해 주세요.</div>`:''}
-  <div class="note n-info">입력한 내용과 기업 단가로 계산한 추정값입니다. 바이어와 기업에는 보이지 않습니다.<br><span class="en">Estimated values. Not shown to the buyer or the company.</span></div></section>
+ <section class="sec" style="display:none">${s.status!=='STATUS_Held'?`<p>상담이 진행되지 않은 건입니다. (${esc(lab(C.STATUS,s.status))})</p>`:r.rows.length?`<div style="overflow-x:auto"><table><thead><tr><th>제품</th><th class="n">상담 금액(USD)</th></tr></thead>
+  <tbody>${r.rows.map(x=>`<tr><td style="font-family:var(--font-latin)">${esc(x.name)}</td><td class="n">${fmt(x.usd)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>합계</td><td class="n">${fmt(r.total)}</td></tr></tfoot></table></div>`:`<p>입력한 금액이 없습니다.</p>`}</section>
  ${SHOW_SHEET?vSheet(m,s):''}
  <div class="field row"><button class="btn" data-act="open" data-id="${m.id}">다시 입력해 보기</button><button class="btn ghost" data-act="back">연습 목록으로</button></div>`;
 }
@@ -554,20 +532,19 @@ const SHOW_SHEET=false;
 const SAVE_URL='';/* 저장 시험용 화면에서만 채운다 */
 function sheetTabs(m,s){const pad=n=>String(n).padStart(2,'0');
  const held=s.status==='STATUS_Held',ALLDET=[].concat(C.QUOTE,Object.values(C.SPEC).flat(),C.DOC,C.TERMS,C.OEM);
- const calc=held?SERVER.compute(m,s):{rows:[]};
  const mode={'사전 매칭':'MATCHMODE_Pre','현장 매칭':'MATCHMODE_Walkin','노쇼 대체':'MATCHMODE_Replacement'}[m.mode]||'MATCHMODE_Pre';
  const cell=(v,k)=>({v:v==null?'':v,k:k||''}),short=t=>t.replace(/ ?\(.*\)$/,'');
  /* 열: [시트 열 이름, 한국어 설명, 신규 열 여부, 뜻 열을 함께 저장할지] */
  const c1=[['ConsultationID','상담 번호'],['MatchMode','매칭 방식',0,1],['BuyerNo','바이어 번호'],['CompanyNo','기업 번호',0,1],['MeetingStatus','진행 상태',0,1],['CoopDirection','희망 거래 형태',0,1],['CoopOtherText','거래 형태 기타'],['Memo','그 밖의 메모'],['SubmittedAt','제출 시각']];
  const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?s.coopOther:''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):'')]];
- const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['VolumeQty','수량'],['VolumeUnit','단위',0,1],['VolumePeriod','기간',0,1],['DirectUSDTotal','USD 직접 입력'],['VolumeNote','물량의 조건·배경',1],['TimingCode','예상 시기',0,1],['AdjustedUSD','환산 금액(시트가 계산)',0,1]];
- const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.qty)?num(l.qty):'',cr=calc.rows.find(x=>x.name===p.name);
-  return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.unit:'',q?lab(unitList(p),l.unit):''),cell(q?l.period:'',q?lab(C.PERIOD,l.period):''),cell(q&&l.usd?num(l.usd):''),cell(q?l.note:''),cell(q?l.timing:'',q?lab(C.TIMING,l.timing):''),cell(cr?(cr.annual||cr.once):'',cr?(cr.annual?'연 환산':'1회성'):'')];}):[];
+ const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 시기',0,1]];
+ const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.usd)?num(l.usd):'';
+  return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
  const c3=[['RequestID','요청 번호'],['LineID','제품 줄 번호',0,1],['Scope','범위'],['ReqType','요청 유형',0,1],['Direction','누가 요청',0,1],['DetailCodes','세부 선택',0,1],['DetailName','인증명·기타 내용'],['OtherNote','기타 요청 내용'],['SampleNote','샘플 내용',1],['Response','대응',0,1],['ResponseNote','기타 대응 내용'],['SendBy','발송 기한'],['SendByDate','발송 날짜'],['FollowUpDate','후속 미팅 날짜'],['FollowUpMethod','후속 미팅 방법'],['VisitMonth','방문 예정 월']];
  const r3=held?s.requests.map((r,i)=>{const com=r.product==='COMMON',acc=r.resp==='RSP_Accepted',snd=acc&&SENDBY_REQ.includes(r.type),p=m.products.find(x=>x.no===r.product);
   return [cell(m.id+'-Q'+(i+1)),cell(com?'':m.id+'-'+r.product,com?'':(p||{}).name),cell(com?'SCOPE_Common':'SCOPE_Product',com?'공통':'제품'),cell(r.type,lab(C.REQ,r.type)),cell(r.dir,lab(C.REQDIR,r.dir)),cell(r.details.join(', '),r.details.map(c=>short(lab(ALLDET,c))).join(', ')),cell(r.detailName),cell(r.otherNote),cell(r.sampleNote),cell(r.resp,short(lab(C.RSP,r.resp))),cell(r.respNote),cell(snd?r.send:'',snd?lab(C.SEND,r.send):''),cell(snd?sendDate(r):''),cell(acc?r.fuDate:''),cell(acc?r.fuMethod:'',acc?lab(C.FUMETHOD,r.fuMethod):''),cell(acc?r.visitMonth:'')];}):[];
  return [{name:'Consultations',title:'① 상담 1건 = 1줄',why:'상담 한 건마다 한 줄입니다. 진행 상태와 희망 거래 형태, 그 밖의 메모가 여기에 들어갑니다.',cols:c1,rows:r1},
-  {name:'ProductLines',title:'② 제품 1개 = 1줄',why:'이 상담의 제품마다 한 줄입니다. 선택하지 않은 제품도 "상담 안 함"으로 한 줄이 남습니다. 환산 금액은 통역원이 입력하지 않고 시트가 기업 단가로 계산합니다.',cols:c2,rows:r2},
+  {name:'ProductLines',title:'② 제품 1개 = 1줄',why:'이 상담의 제품마다 한 줄입니다. 선택하지 않은 제품도 "상담 안 함"으로 한 줄이 남습니다. 상담 금액은 통역원이 USD로 직접 입력한 값입니다.',cols:c2,rows:r2},
   {name:'Requests',title:'③ 요청 1건 = 1줄',why:'요청마다 한 줄입니다. 상담 뒤 후속 조치 확인에 이 탭을 씁니다.',cols:c3,rows:r3}];
 }
 /* 시트로 보내는 모양: 각 탭의 A열은 상담 번호. 뜻 열(…_뜻)은 사람이 읽기 쉽게 함께 적는다(저장 시험용). */
@@ -591,12 +568,9 @@ function validate(m,s){
  const e=[];if(s.status!=='STATUS_Held')return e;
  const disc=m.products.filter(p=>s.lines[p.no].discussed);
  if(!disc.length)e.push('제품을 1개 이상 선택하세요.');
- let anyVol=false;
- disc.forEach(p=>{const l=s.lines[p.no];if(!l.qty)return;const q=num(l.qty);
-  if(q===null||q<=0){e.push(`${p.name}: 물량은 0보다 큰 숫자로 입력하세요.`);return;}
-  anyVol=true;if(!l.unit){e.push(`${p.name}: 단위를 고르세요.`);return;}
-  const ui=C.UNIT.findIndex(u=>u[0]===l.unit);if(!p.conv[ui]){const u=num(l.usd);if(u===null||u<=0)e.push(`${p.name}: USD 총액을 입력하세요.`);}
-  if(!(l.note||'').trim())e.push(`${p.name}: 이 물량의 조건·배경을 적어 주세요.`);});
+ disc.forEach(p=>{const l=s.lines[p.no];if(!l.usd)return;const q=num(l.usd);
+  if(q===null||q<=0){e.push(`${p.name}: 상담 금액은 0보다 큰 숫자로 입력하세요.`);return;}
+  if(!(l.note||'').trim())e.push(`${p.name}: 이 금액의 근거·조건을 적어 주세요.`);});
  if(s.coop.includes('COOP_Other')&&!s.coopOther.trim())e.push('희망 거래 형태 기타 내용을 한 줄로 적어 주세요.');
  return e;
 }
@@ -657,9 +631,7 @@ document.addEventListener('click',ev=>{
   case 'offline':offline=!offline;render();if(!offline)flush();toast(offline?'연결이 끊긴 상태로 바꿨습니다':'연결되었습니다');return;
   case 'reset':S=blank();save();view={name:'list',id:null};render();toast('모두 지웠습니다');return;
   case 'status':s.status=v;break;
-  case 'disc':s.lines[id].discussed=!s.lines[id].discussed;if(!s.lines[id].discussed){Object.assign(s.lines[id],{qty:'',unit:'',usd:'',note:'',period:'PERIOD_Year',timing:'TIMING_Undecided'});s.requests=s.requests.filter(r=>r.product!==id);}break;
-  case 'unit':s.lines[id].unit=s.lines[id].unit===v?'':v;s.lines[id].usd='';break;
-  case 'period':s.lines[id].period=v;break;
+  case 'disc':s.lines[id].discussed=!s.lines[id].discussed;if(!s.lines[id].discussed){Object.assign(s.lines[id],{usd:'',note:'',timing:'TIMING_Undecided'});s.requests=s.requests.filter(r=>r.product!==id);}break;
   case 'timing':s.lines[id].timing=v;break;
   case 'coop':tog(s.coop,v);if(!s.coop.includes('COOP_Other'))s.coopOther='';break;
   case 'addreq':draft=newDraft(id||'COMMON');render();return;
@@ -687,7 +659,7 @@ document.addEventListener('click',ev=>{
   case 'submit':issues=validate(m,s);if(issues.length){render();const el=$('issues');if(el)el.scrollIntoView({block:'start'});return;}
    confirmBox={large:!offline&&SERVER.compute(m,s).large};render();return;
   case 'cedit':confirmBox=null;render();return;
-  case 'cok':if(s.status!=='STATUS_Held'){m.products.forEach(p=>Object.assign(s.lines[p.no],{qty:'',unit:'',usd:'',note:''}));s.requests=[];s.coop=[];s.coopOther='';s.memo='';}
+  case 'cok':if(s.status!=='STATUS_Held'){m.products.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));s.requests=[];s.coop=[];s.coopOther='';s.memo='';}
    s.submittedAt=new Date().toISOString();s.sent=true;s.result=SERVER.compute(m,s);confirmBox=null;issues=[];save();view={name:'result',id:m.id};render();window.scrollTo(0,0);return;
  }
  save();keepScroll(render);
@@ -697,7 +669,7 @@ document.addEventListener('input',ev=>{
  if(p[0]==='setup'){setupForm[p[1]]=v;return;}
  if(p[0]==='desk'){desk[p[1]]=v;if(p[1]==='q'){keepScroll(render);const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}}return;}
  if(p[0]==='line'){
-  const sig=()=>{const s=st(),m=mt();return m.products.map(x=>{const l=s.lines[x.no];const q=num(l.qty);return (l.qty?1:0)+':'+(q===null?0:1);}).join('|');};
+  const sig=()=>{const s=st(),m=mt();return m.products.map(x=>{const l=s.lines[x.no];const q=num(l.usd);return (l.usd?1:0)+':'+(q===null?0:1)+':'+(q||0);}).join('|');};
   const before=sig();st().lines[p[1]][p[2]]=v;save();
   if(before!==sig()){const id=ev.target.id;keepScroll(render);const el=$(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
   else{const pe=$('pending');if(pe)pe.innerHTML=pendingInner();}
