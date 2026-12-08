@@ -104,6 +104,8 @@ def wa_number(flag, num):
     d = re.sub(r'\D', '', clean(num))
     if d.startswith('0'):
         d = '82' + d[1:]
+    elif d.startswith('820'):  # "+82 010-…" written with the trunk zero
+        d = '82' + d[3:]
     return d if 10 <= len(d) <= 15 else ''
 
 
