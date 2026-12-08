@@ -122,7 +122,7 @@ input.num{font-family:var(--font-latin);font-size:24px;font-variant-numeric:tabu
 .sheet h2{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .smp{border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:16px}
-.usdrow{display:flex;align-items:center;gap:10px}.usdmark{font-size:24px;font-weight:700;opacity:.7}.usdrow .num{flex:1}.usdecho{margin:8px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.usdrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.usdrow .num{min-width:170px}.usdmark{font-size:22px;font-weight:700;white-space:nowrap}.usdunit{white-space:nowrap;font-weight:600}.usdrow .num{flex:1}.usdecho{margin:8px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .sh-t{font-size:18px;margin:22px 0 4px}.sh-wrap{overflow-x:auto;border:1px solid var(--line,#d5dbe5);border-radius:10px;margin-top:8px}
 table.sh{width:auto;min-width:100%;font-size:14px}table.sh th,table.sh td{padding:8px 10px;border-right:1px solid var(--line,#d5dbe5);border-bottom:1px solid var(--line,#d5dbe5);text-align:left;vertical-align:top;white-space:nowrap}
 table.sh th{background:var(--paper);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}table.sh small{display:block;font-family:var(--font-body);font-weight:400;font-size:12px;opacity:.72;margin-top:2px}
@@ -368,8 +368,8 @@ function vProduct(m,s,p){
  if(l.discussed){
   h+=`<div class="field"><label for="u-${p.no}">상담 금액 (연간, USD) <span class="en">Deal amount discussed (per year, USD)</span></label>
    <p class="sub" style="margin:-2px 0 10px">이 제품의 <b>연간 예상 거래 금액</b>을 미국 달러로 적습니다. 1회 주문만 언급되면 그 금액을 적고 아래 칸에 "1회 주문"이라고 씁니다. 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected annual deal amount for this product, in US dollars. If only a one-time order was mentioned, enter that amount and write "one-time order" below. Leave blank if no amount was mentioned.</span></p>
-   <div class="usdrow"><span class="usdmark">$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"></div>
-   ${q?`<p class="usdecho">USD ${fmt(q)}</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
+   <div class="usdrow"><span class="usdmark">US$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"><span class="usdunit">미국 달러 <span class="en">US dollars</span></span></div>
+   ${q?`<p class="usdecho">US$ ${fmt(q)} (미국 달러)</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
   if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건 <span class="en">Basis and conditions of this amount (optional)</span></label>
    <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 1회 주문 금액이면 "1회 주문"이라고 적습니다. 예: 주문 물량, 가격 조건, 인증 필요</p>
    <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 1회 주문 / 단가 인하가 조건">${esc(l.note||'')}</textarea></div>`;
