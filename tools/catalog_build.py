@@ -114,6 +114,26 @@ def email(v):
     return v if re.fullmatch(r'[^@\s]+@[^@\s]+\.[A-Za-z]{2,}', v) else ''
 
 
+# 12/8 decisions: WhatsApp "사용" with no usable number -> the contact's mobile, then the portal registrant's
+# mobile when the registrant is the same person; no contact e-mail -> the portal registrant's e-mail
+# (TEX-K-074: only the CEO's address exists, secretariat chose to show it); missing English titles.
+TITLE_FIX = {'LIF-K-056': 'Vice President'}
+WA_PORTAL_SAME = {'BEA-K-227'}
+
+
+def contact_email(p):
+    return email(p['담당자 이메일']) or email(p['포털 등록 담당자 이메일'])
+
+
+def contact_wa(p):
+    flag = p['WhatsApp 사용 여부']
+    n = wa_number(flag, p['WhatsApp 번호']) or wa_number(flag, p['담당자 휴대전화'])
+    same = clean(p['담당자 성명 (국문)']) and clean(p['담당자 성명 (국문)']) in clean(p['포털 등록 담당자 성명'])
+    if not n and (same or p['관리번호'] in WA_PORTAL_SAME):  # BEA-K-227: 김혜지 / 김헤지 (typo, same person)
+        n = wa_number(flag, p['포털 등록 담당자 휴대전화'])
+    return n
+
+
 # Rows from the company intake page (sheet tabs 「제품 정보」 and 「회사 정보」, saved as JSON row arrays incl. header).
 # Only public columns are used; FOB prices, attendees, samples on site and requests never reach the catalog.
 SUPPLY, COMPANY = {}, {}
@@ -205,8 +225,8 @@ for p in P:
         'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
         'logo': ({'tr': img['LOGO']['alpha'], 'light': img['LOGO'].get('light', False)} if 'LOGO' in img else None),
         'contact': {k2: v2 for k2, v2 in {
-            'name': no_hangul(clean(p['담당자 성명 (영문)'])), 'title': no_hangul(clean(p['담당자 직함 (영문)'])),
-            'email': email(p['담당자 이메일']), 'wa': wa_number(p['WhatsApp 사용 여부'], p['WhatsApp 번호'])}.items() if v2},
+            'name': no_hangul(clean(p['담당자 성명 (영문)'])), 'title': no_hangul(clean(p['담당자 직함 (영문)'])) or TITLE_FIX.get(k, ''),
+            'email': contact_email(p), 'wa': contact_wa(p)}.items() if v2},
         'trade': trade(k),
         'products': prods,
     }
