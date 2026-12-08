@@ -363,7 +363,7 @@ function vMeet(){
 function vProduct(m,s,p){
  const l=s.lines[p.no];const q=num(l.usd);
  const reqs=s.requests.map((r,i)=>[r,i]).filter(x=>x[0].product===p.no);
- let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead"><button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button><div class="pname">${p.added?`<input type="text" id="pn-${p.no}" data-bind="added:${p.no}:name" value="${esc(p.name)}" placeholder="제품 이름 / Product name" autocomplete="off" style="width:100%">`:esc(p.name)}<small>${p.no} · ${p.src}</small></div>
+ let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead">${p.added?'':`<button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button>`}<div class="pname">${p.added?`<input type="text" id="pn-${p.no}" data-bind="added:${p.no}:name" value="${esc(p.name)}" placeholder="제품 이름 / Product name" autocomplete="off" style="width:100%">`:esc(p.name)}<small>${p.no} · ${p.src}</small></div>
   ${p.added?`<button class="btn ghost small" data-act="delprod" data-id="${p.no}">삭제</button>`:`<button class="toggle" data-act="disc" data-id="${p.no}" aria-pressed="${l.discussed}">${l.discussed?'선택됨':'제품 선택'}</button>`}</div>`;
  if(l.discussed){
   h+=`<div class="field"><label for="u-${p.no}">상담 금액 (연간, USD) <span class="en">Deal amount discussed (per year, USD)</span></label>
