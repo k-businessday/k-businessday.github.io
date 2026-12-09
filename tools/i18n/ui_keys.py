@@ -123,6 +123,7 @@ UI = [
  'Incoterms',
  'Payment terms',
  'Production',
+ "Supported by",
 ]
 GLOSS = [
  # chapters

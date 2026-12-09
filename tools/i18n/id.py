@@ -123,6 +123,7 @@ UI = [
  'Incoterms',
  'Syarat pembayaran',
  'Produksi',
+ "Didukung oleh",
 ]
 GLOSS = [
  "Kecantikan","Alat kesehatan","Makanan","Tekstil & fesyen","Gaya hidup","Furnitur & interior","Alat tulis","Ibu & bayi",

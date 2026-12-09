@@ -123,6 +123,7 @@ UI = [
  'Điều kiện Incoterms',
  'Điều kiện thanh toán',
  'Hình thức sản xuất',
+ "Đơn vị hỗ trợ",
 ]
 GLOSS = [
  "Làm đẹp","Thiết bị y tế","Thực phẩm","Dệt may & thời trang","Đời sống","Nội thất","Văn phòng phẩm","Mẹ & bé",

@@ -123,6 +123,7 @@ UI = [
  'Teslim şekilleri (Incoterms)',
  'Ödeme koşulları',
  'Üretim',
+ "Destekleyen",
 ]
 GLOSS = [
  "Güzellik","Tıbbi cihazlar","Gıda","Tekstil ve moda","Yaşam","Mobilya ve iç mekân","Kırtasiye","Bebek ve anne",
