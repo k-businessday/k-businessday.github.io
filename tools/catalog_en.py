@@ -146,7 +146,7 @@ NAME_FIX = {
     'FOD-K-015': 'Global in the Morning Inc.', 'BEA-K-228': 'YDCOSMETICS CO., LTD.', 'BEA-K-237': 'INERTIA Inc.',
     'BEA-K-107': 'Hearim Cosmetic Inc.', 'BEA-K-044': "I'll Global Inc.", 'BEA-K-159': 'ahro Corporation Co., Ltd.',
     'LIF-K-015': 'GRIP POWER TECH CO.', 'TEX-K-066': 'LEE & CO., LTD.',
-    'BEA-K-077': 'THE COSRISE CO., LTD.', 'TEX-K-031': 'SJ WIN COM., LTD.', 'TEX-K-009': 'WOODA CORP LTD',  # left as written: unclear, ask the company
+    'BEA-K-077': 'THE COSRISE CO., LTD.', 'TEX-K-031': 'SJ WIN CO., LTD.', 'TEX-K-009': 'WOODA Co., Ltd.',  # 12/9 secretariat decision
 }
 
 _LEGAL = [  # (pattern at the end of the name, form for mixed-case names, form for all-caps names)
