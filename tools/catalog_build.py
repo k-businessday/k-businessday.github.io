@@ -180,6 +180,11 @@ HOME_FIX = {
     'TEX-K-011': 'https://j-landkorea.com', 'TEX-K-015': 'https://frog.co.kr',
 }
 TITLE_FIX = {'LIF-K-056': 'Vice President'}
+# 12/9 contact confirmed by the company (secretariat call log / supplement form); replaces the form's contact
+CONTACT_FIX = {
+    'BEA-K-220': {'name': 'Hye-ri LEE', 'title': 'CEO', 'email': 'tijikr@afterology.co.kr', 'wa': '821042697107'},
+    'TEX-K-003': {'name': 'Hye-rim CHOI', 'title': 'CEO'},
+}
 WA_PORTAL_SAME = {'BEA-K-227'}
 
 
@@ -288,7 +293,7 @@ for p in P:
         'logo': ({'tr': img['LOGO']['alpha'], 'light': img['LOGO'].get('light', False)} if 'LOGO' in img else None),
         'contact': {k2: v2 for k2, v2 in {
             'name': no_hangul(clean(p['담당자 성명 (영문)'])), 'title': no_hangul(clean(p['담당자 직함 (영문)'])) or TITLE_FIX.get(k, ''),
-            'email': contact_email(p), 'wa': contact_wa(p)}.items() if v2},
+            'email': contact_email(p), 'wa': contact_wa(p), **CONTACT_FIX.get(k, {})}.items() if v2},
         'trade': trade(k),
         'products': prods,
     }
