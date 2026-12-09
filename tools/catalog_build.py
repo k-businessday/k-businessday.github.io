@@ -184,6 +184,7 @@ TITLE_FIX = {'LIF-K-056': 'Vice President'}
 CONTACT_FIX = {
     'BEA-K-220': {'name': 'Hye-ri LEE', 'title': 'CEO', 'email': 'tijikr@afterology.co.kr', 'wa': '821042697107'},
     'TEX-K-003': {'name': 'Hye-rim CHOI', 'title': 'CEO'},
+    'BEA-K-249': {'name': 'Henny', 'title': 'Overseas Sales Team', 'wa': '821076589129'},
 }
 WA_PORTAL_SAME = {'BEA-K-227'}
 
