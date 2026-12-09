@@ -11,7 +11,7 @@ h2{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wr
 .sub{margin-top:10px;color:var(--slate);max-width:64ch}
 
 
-.top{background:#F6F1E4 url(/assets/kv/hanji-chj6.webp) 0 0/1440px auto;border-bottom:1px solid var(--hair)}
+.top{background:#F6F1E4 url(/preview-99f039dfa2/assets/kv/hanji-chj6.webp) 0 0/1440px auto;border-bottom:1px solid var(--hair)}
 .top .w{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
 .top .b{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;text-decoration:none}.top .b img{width:28px;height:40px;object-fit:contain}
 .top nav{display:flex;gap:4px;margin:0 -12px}.top nav a{padding:10px 12px;font-size:15px;font-weight:600;text-decoration:none;color:var(--slate)}.top nav a:hover{color:var(--ink)}
