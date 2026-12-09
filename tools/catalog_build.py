@@ -62,6 +62,49 @@ def clean(t):
     return '' if PLACEHOLDER.match(t) else t
 
 
+HANGUL = re.compile('[가-힣]')
+SHOP_NAMES = [('instagram.', 'Instagram'), ('tiktok.', 'TikTok'), ('youtube.', 'YouTube'), ('youtu.be', 'YouTube'),
+    ('facebook.', 'Facebook'), ('amazon.', 'Amazon'), ('amzn.', 'Amazon'), ('a.co/', 'Amazon'), ('xiaohongshu.', 'Xiaohongshu'), ('xhslink.', 'Xiaohongshu'), ('oy.run', 'Olive Young'), ('shopee.', 'Shopee'), ('qoo10.', 'Qoo10'),
+    ('lazada.', 'Lazada'), ('tokopedia.', 'Tokopedia'), ('alibaba.', 'Alibaba'), ('aliexpress.', 'AliExpress'),
+    ('tmall.', 'Tmall'), ('rakuten.', 'Rakuten'), ('smartstore.naver', 'Naver Store'), ('brand.naver', 'Naver Store'),
+    ('coupang.', 'Coupang'), ('oliveyoung.', 'Olive Young'), ('musinsa.', 'Musinsa'), ('ebay.', 'eBay'), ('etsy.', 'Etsy'),
+    ('linkedin.', 'LinkedIn'), ('x.com', 'X'), ('twitter.', 'X'), ('pinterest.', 'Pinterest'), ('blog.naver', 'Naver Blog'),
+    ('yesstyle.', 'YesStyle'), ('stylekorean.', 'Stylekorean'), ('walmart.', 'Walmart'), ('wadiz.', 'Wadiz'),
+    ('kakao.', 'Kakao'), ('11st.', '11st'), ('gmarket.', 'Gmarket'), ('29cm.', '29CM'), ('wconcept.', 'W Concept')]
+URL_TOKEN = re.compile(r'(?:https?://|www\.)[^\s,;()<>]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|co|kr|jp|cn|vn|me|io|shop|store|biz|asia|in|th|id|my|sg|tw|hk|us|uk|de|fr|ru|tr|ae|sa|au|ca|br|mx|ph)(?:\.[a-z]{2})?(?:/[^\s,;()<>]*)?', re.I)
+
+
+def shop_links(u, home=''):
+    """All links in the SNS / online-shop answer (companies often list several), labelled by site."""
+    out, seen = [], set()
+    h = re.sub(r'^https?://(www\.)?', '', (home or '').lower()).rstrip('/')
+    for tok in URL_TOKEN.findall(clean(u)):
+        tok = tok.rstrip('.,/:;\'"`')
+        if '@' in tok.split('/')[0] or HANGUL.search(tok):
+            continue
+        full = tok if re.match(r'https?://', tok, re.I) else 'https://' + tok
+        key = re.sub(r'^https?://(www\.)?', '', full.lower()).rstrip('/')
+        if key in seen or (h and key == h):
+            continue
+        seen.add(key)
+        host = key.split('/')[0]
+        name = next((n for d, n in SHOP_NAMES if d in key), None)
+        out.append({'u': full, 'n': name or host})
+        if len(out) == 6:
+            break
+    cnt = {}
+    for x in out:
+        cnt[x['n']] = cnt.get(x['n'], 0) + 1
+    seen_n = {}
+    for x in out:  # same site twice: tell them apart by country domain, else by number
+        if cnt[x['n']] > 1:
+            host = re.sub(r'^https?://', '', x['u']).split('/')[0].lower()
+            cc = host.rsplit('.', 1)[-1]
+            seen_n[x['n']] = seen_n.get(x['n'], 0) + 1
+            x['n'] += ' ' + (cc.upper() if len(cc) == 2 else str(seen_n[x['n']]))
+    return out
+
+
 def url(u):
     u = clean(u)
     if not u or ' ' in u or '.' not in u:
@@ -220,7 +263,7 @@ for p in P:
         'brand': no_hangul(clean(p['브랜드명 (영문)'])) or no_hangul(clean(p['브랜드명'])),
         'about': no_hangul(clean(p['회사 소개 (영문)'])),
         'region': region(clean(p['소재지 (시·도 시·군·구)']) or clean(p['회사 주소 (전체)'])),
-        'homepage': url(p['홈페이지']), 'shop': url(p['SNS·온라인몰 링크']),
+        'homepage': url(p['홈페이지']), 'shop': shop_links(p['SNS·온라인몰 링크'], url(p['홈페이지'])),
         'type': btype(p['비즈니스 형태']), 'certs': certs(clean(p['보유 인증'])),
         'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
         'logo': ({'tr': img['LOGO']['alpha'], 'light': img['LOGO'].get('light', False)} if 'LOGO' in img else None),

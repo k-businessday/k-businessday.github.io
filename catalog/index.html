@@ -195,6 +195,7 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 .logi{list-style:none;margin:12px 0 4px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;background:var(--soft);border-radius:10px}
 .logi li{display:flex;gap:9px;align-items:flex-start;min-width:0}.logi svg{flex:none;color:var(--accent);margin-top:2px}
 .logi span{display:flex;flex-direction:column;min-width:0}.logi small{font-size:12px;color:var(--slate)}.logi b{font-size:14px;font-variant-numeric:tabular-nums}
+.shoplinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.shoplinks span{flex-basis:100%;font-size:12px;color:var(--mute,#6b6f76);margin-bottom:2px}.shoplinks a{font-size:13px;line-height:1;padding:7px 11px;border:1px solid var(--line,#d6d8dc);border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap}.shoplinks a:hover{border-color:currentColor}
 </style>
 </head>
 <body>
@@ -360,7 +361,7 @@ function renderCompany(c){vol=c.vol;applyVol(vol);renderTabs(vol);
  const facts=[[t('Company no.'),c.id],[t('Business'),esc(gl(c.type).join(' · '))],[t('Exports to'),ex],[t('Certifications'),esc(c.certs)],[t('Location'),c.region?t('{r}, Korea',{r:esc(g(c.region))}):''],
   [t('Incoterms'),c.trade&&c.trade.incoterms?esc(c.trade.incoterms.join(' · ')):''],[t('Payment terms'),c.trade&&c.trade.payment?esc(c.trade.payment.join(' · ')):''],
   [t('Production'),c.trade&&c.trade.production?esc(c.trade.production.map(g).join(' · ')):'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
- const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">${t('Company website')}</a>`:'',c.shop?`<a class="btn" href="${esc(c.shop)}" target="_blank" rel="noopener">${t('Online shop or social')}</a>`:''].join('');
+ const links=[c.homepage?`<a class="btn fill" href="${esc(c.homepage)}" target="_blank" rel="noopener">${t('Company website')}</a>`:'',(()=>{const L=Array.isArray(c.shop)?c.shop:c.shop?[{u:c.shop,n:t('Online shop or social')}]:[];return L.length?`<div class="shoplinks"><span>${t('Online shop or social')}</span>${L.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)}</a>`).join('')}</div>`:''})()].join('');
  $('#main').innerHTML=`<div class="crumb"><button id="back">${backIcon}${q.trim()?t('Search results'):t('Volume {n}',{n:VOL[vol].no})+' · '+esc(vol)}</button><span>/</span><span>${esc(g(c.ch))}</span></div>
  <div class="page"><aside class="side"><div class="id"><div class="head ${c.logo&&c.logo.light?'dark':''}"><div class="logo">${c.logo?`<img src="${img(c.id,'LOGO','l')}" alt="${esc(c.name)} logo">`:`<span class="none">${t('Logo to follow')}</span>`}</div><div><h1>${esc(c.name)}</h1>${c.brand?`<div class="ko">${t('Brand')} ${esc(c.brand)}</div>`:''}</div></div>
   <dl class="facts">${facts}</dl>${links?`<div class="act">${links}</div>`:''}${contactBox(c)}</div></aside>
