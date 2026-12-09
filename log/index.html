@@ -216,6 +216,7 @@ const BASE=[
  mkMeeting('B002-1-4','B002',4,'사전 매칭','STA-K-001')];
 const DEMO_CODE='2026';
 const MEETING_DATE='2026-12-22';
+const VENUE_KO='코엑스 컨퍼런스룸 E',VENUE_EN='COEX Conference Room E';
 
 /* ---------- 금액 정리 (12/9 변경: 물량 × 단가 환산을 없애고 통역원이 상담 금액을 USD로 직접 입력한다) ---------- */
 const SERVER={
@@ -301,7 +302,7 @@ function vSetup(){
 }
 function vList(){
  const ms=mine();const done=ms.filter(m=>S.m[m.id].submittedAt).length;
- return `<h1>내 상담 <span class="en">My meetings</span></h1><p class="sub">12월 22일(화) · 1일차 · 담당 PCO ${BUYERS[S.tablet].pco}</p>
+ return `<h1>내 상담 <span class="en">My meetings</span></h1><p class="sub">12월 22일(화) · 1일차 · ${VENUE_KO} <span class="en">${VENUE_EN}</span> · 담당 PCO ${BUYERS[S.tablet].pco}</p>
  <div class="summary"><div class="tile"><b>${ms.length}</b><span>오늘 상담</span></div><div class="tile"><b>${done}</b><span>제출 완료</span></div><div class="tile"><b>${ms.length-done}</b><span>미제출</span></div></div>
  <div class="mlist">`+ms.map(m=>{const s=S.m[m.id];const cls=s.submittedAt?(s.sent?'done':'wait'):'';
   const pill=s.byDesk?`<span class="pill p-crit">기업 불참 · 매칭데스크 처리</span>`:s.submittedAt?(s.sent?`<span class="pill p-good">제출 완료</span>`:`<span class="pill p-warn">전송 대기</span>`):hasContent(s)?`<span class="pill p-warn">입력 중 · 미제출</span>`:`<span class="pill p-mute">미제출</span>`;
@@ -323,7 +324,7 @@ function vDesk(){
    <div class="field"><button class="btn big" data-act="deskin">들어가기</button></div>
    <div class="note n-info">시제품용 접근 코드 ${DEMO_CODE}. 실제로는 PCO별로 다른 코드를 씁니다.</div></section>`;
  const bs=Object.keys(BUYERS).filter(k=>BUYERS[k].pco===desk.pco).map(k=>[k,k+' · '+BUYERS[k].table,BUYERS[k].name]);
- let h=`<h1>현장 매칭 등록 <span class="en">On-site matching</span></h1><p class="sub">12월 22일(화) · 1일차</p>
+ let h=`<h1>현장 매칭 등록 <span class="en">On-site matching</span></h1><p class="sub">12월 22일(화) · 1일차 · ${VENUE_KO} <span class="en">${VENUE_EN}</span></p>
   <section class="sec"><h2>바이어<span class="en">Buyer</span></h2>${chips(bs,desk.buyer,'dbuyer')}</section>`;
  if(desk.buyer){
   h+=`<section class="sec"><h2>슬롯<span class="en">Slots</span></h2><div class="rlist">`+[1,2,3,4,5,6,7,8].map(n=>{const i=slotInfo(desk.buyer,n);let st,btn='';

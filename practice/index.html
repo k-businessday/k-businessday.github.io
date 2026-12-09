@@ -215,6 +215,7 @@ const BASE=[
  mkMeeting('P001-1-8','P001',8,'사전 매칭','BAB-K-001')];
 const DEMO_CODE='2026';
 const MEETING_DATE='2026-12-22';
+const VENUE_KO='코엑스 컨퍼런스룸 E',VENUE_EN='COEX Conference Room E';
 
 /* ---------- 금액 정리 (12/9 변경: 물량 × 단가 환산을 없애고 통역원이 상담 금액을 USD로 직접 입력한다) ---------- */
 const SERVER={
@@ -319,7 +320,7 @@ function vDesk(){
    <div class="field"><button class="btn big" data-act="deskin">들어가기</button></div>
    <div class="note n-info">시제품용 접근 코드 ${DEMO_CODE}. 실제로는 PCO별로 다른 코드를 씁니다.</div></section>`;
  const bs=Object.keys(BUYERS).filter(k=>BUYERS[k].pco===desk.pco).map(k=>[k,k+' · '+BUYERS[k].table,BUYERS[k].name]);
- let h=`<h1>현장 매칭 등록 <span class="en">On-site matching</span></h1><p class="sub">12월 22일(화) · 1일차</p>
+ let h=`<h1>현장 매칭 등록 <span class="en">On-site matching</span></h1><p class="sub">12월 22일(화) · 1일차 · ${VENUE_KO} <span class="en">${VENUE_EN}</span></p>
   <section class="sec"><h2>바이어<span class="en">Buyer</span></h2>${chips(bs,desk.buyer,'dbuyer')}</section>`;
  if(desk.buyer){
   h+=`<section class="sec"><h2>슬롯<span class="en">Slots</span></h2><div class="rlist">`+[1,2,3,4,5,6,7,8].map(n=>{const i=slotInfo(desk.buyer,n);let st,btn='';
