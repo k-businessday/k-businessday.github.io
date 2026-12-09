@@ -228,7 +228,7 @@ const SERVER={
 /* ---------- 상태 ---------- */
 const KEY='kbd-practice-save-v3';
 function blankM(m){const lines={};m.products.forEach(p=>lines[p.no]={discussed:m.products.length===1,timing:'TIMING_Undecided',usd:'',note:''});
- return {status:'STATUS_Held',lines,added:[],requests:[],coop:[],coopOther:'',memo:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
+ return {status:'STATUS_Held',lines,added:[],requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
 function blank(){const o={tablet:'P001',extra:[],m:{}};BASE.forEach(m=>o.m[m.id]=blankM(m));return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.m){BASE.forEach(m=>{if(!j.m[m.id])j.m[m.id]=blankM(m);});return j;}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -245,7 +245,7 @@ function slotInfo(buyerNo,slot){const ms=ALL().filter(m=>m.buyerNo===buyerNo&&m.
  return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
 const coBusy=(coNo,slot)=>ALL().some(m=>m.slot===slot&&m.coNo===coNo&&!(S.m[m.id].submittedAt&&S.m[m.id].status!=='STATUS_Held'));
 function markDesk(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
- Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
+ Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const t=String(v||'').replace(/,/g,'').trim();return /^\d+(\.\d{1,2})?$/.test(t)?parseFloat(t):null;};
@@ -351,8 +351,8 @@ function vMeet(){
   h+=`<section class="sec"><h2>공통 요청<span class="en">Requests not tied to a product</span></h2><p class="sub">특정 제품과 무관한 요청입니다: 공장·기업 방문, 후속 미팅·통화, 기타. 없으면 비워 둡니다.</p>`+
    (creqs.length?`<div class="rlist">${creqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:'')+
    `<div class="field"><button class="btn ghost" data-act="addreq" data-id="COMMON">+ 공통 요청 추가 <span class="en">Add request</span></button></div></section>`;
-  h+=`<section class="sec"><h2>희망 거래 형태<span class="en">Preferred type of business</span></h2><p class="sub">바이어가 이 기업과 원하는 거래 형태를 모두 고릅니다. 언급이 없으면 비워 둡니다.</p>${chips(C.COOP,s.coop,'coop')}
-   ${s.coop.includes('COOP_Other')?`<div class="field"><label for="f-coop">희망 거래 형태 기타 내용<span class="req">필수</span></label><input type="text" id="f-coop" data-bind="coopOther" value="${esc(s.coopOther)}" placeholder="한 줄로 적어 주세요 / Describe in one line"></div>`:''}</section>`;
+  h+=`<section class="sec"><h2>희망 거래 형태<span class="en">Preferred type of business</span></h2><p class="sub">바이어가 이 기업과 원하는 거래 형태를 모두 고릅니다. 고른 항목마다 간단한 내용을 적을 수 있습니다. 언급이 없으면 비워 둡니다.</p>${chips(C.COOP,s.coop,'coop')}
+   ${C.COOP.filter(o=>s.coop.includes(o[0])).map(o=>{const need=o[0]==='COOP_Other';return `<div class="field"><label for="cn-${o[0]}">${esc(o[1])}${need?'<span class="req">필수</span>':''} <span class="en">${need?'Describe in one line':'Note (optional)'}</span></label><input type="text" id="cn-${o[0]}" data-bind="coopn:${o[0]}" value="${esc(coopNote(s,o[0]))}" placeholder="${esc(COOP_HINT[o[0]]||'간단히 적어 주세요')}"></div>`;}).join('')}</section>`;
   h+=`<section class="sec"><h2>그 밖의 메모<span class="en">Other notes (optional)</span></h2><p class="sub">선택 항목과 금액 메모에 담지 못한 내용이 있을 때만 적습니다. 없으면 비워 둡니다.</p>
    <textarea id="f-memo" data-bind="memo" placeholder="예: 바이어가 내년 3월 방한 예정">${esc(s.memo)}</textarea></section>`;
  }
@@ -384,6 +384,10 @@ function reqTarget(m,r){if(r.product==='ALL')return '전체 제품';if(r.product
 /* 12/9: 요청 입력을 유형 → 내용 한 줄로 줄였다. 세부 선택, 누가 요청했나, 대응 버튼, 발송 기한, 후속 미팅 방법·날짜, 방문 예정 월은 없앴다. */
 const NOTE_HINT={REQ_Sample:'예: 5박스 무상, 2주 안에 보내기로 함',REQ_Quotation:'예: 정식 견적서, 1주 안에 보내기로 함',REQ_ProductSpecs:'예: 사양서와 사용설명서, 그 자리에서 전달',REQ_CertDocs:'예: CE 인증서 사본, 1주 안에 보내기로 함',REQ_TradeTerms:'예: 최소 주문 수량과 결제 조건 문의, 기업 검토 중',REQ_OEM:'예: 바이어 브랜드로 생산 가능하다고 답함',REQ_TrialOrder:'예: 기업이 300벌 시범 주문 제안, 바이어 검토 중',REQ_FactoryVisit:'예: 바이어가 내년 3월 방문 희망, 기업 수락',REQ_FollowUp:'예: 1월 12일 화상 미팅 하기로 함',REQ_Other:'예: 베트남 독점 요청, 최소 구매 조건 미정, 기업 검토 중'};
 function reqNote(r){return (r.note||[r.sampleNote&&'샘플: '+r.sampleNote,r.detailName,r.otherNote,r.respNote].filter(Boolean).join(', ')||'').trim();}
+/* 희망 거래 형태: 고른 항목마다 한 줄 메모(s.coopNotes). 기타만 필수. */
+const COOP_HINT={COOP_Import:'예: 자사 매장 30곳에서 판매 예정',COOP_Distributor:'예: 베트남 전역 총판 희망',COOP_Agency:'예: 수수료 방식의 중개 희망',COOP_OEMODM:'예: 바이어 브랜드로 생산 희망',COOP_JointDev:'예: 현지용 신제품 공동 개발 제안',COOP_Other:'한 줄로 적어 주세요 / Describe in one line'};
+function coopNote(s,c){return ((s.coopNotes||{})[c]||(c==='COOP_Other'?s.coopOther:'')||'');}
+function coopText(s){return s.coop.map(c=>{const n=coopNote(s,c).trim();return n?lab(C.COOP,c)+': '+n:'';}).filter(Boolean).join(' / ');}
 function vReqCard(m,r,i){
  const note=reqNote(r);
  return `<div class="rcard"><div><b>${esc(lab(C.REQ,r.type))}</b> · <span class="en" style="font-size:15px">${esc(reqTarget(m,r))}</span>
@@ -435,8 +439,8 @@ function sheetTabs(m,s){const pad=n=>String(n).padStart(2,'0');
  const mode={'사전 매칭':'MATCHMODE_Pre','현장 매칭':'MATCHMODE_Walkin','노쇼 대체':'MATCHMODE_Replacement'}[m.mode]||'MATCHMODE_Pre';
  const cell=(v,k)=>({v:v==null?'':v,k:k||''}),short=t=>t.replace(/ ?\(.*\)$/,'');
  /* 열: [시트 열 이름, 한국어 설명, 신규 열 여부, 뜻 열을 함께 저장할지] */
- const c1=[['ConsultationID','상담 번호'],['MatchMode','매칭 방식',0,1],['BuyerNo','바이어 번호'],['CompanyNo','기업 번호',0,1],['MeetingStatus','진행 상태',0,1],['CoopDirection','희망 거래 형태',0,1],['CoopOtherText','거래 형태 기타'],['Memo','그 밖의 메모'],['SubmittedAt','제출 시각']];
- const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?s.coopOther:''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):'')]];
+ const c1=[['ConsultationID','상담 번호'],['MatchMode','매칭 방식',0,1],['BuyerNo','바이어 번호'],['CompanyNo','기업 번호',0,1],['MeetingStatus','진행 상태',0,1],['CoopDirection','희망 거래 형태',0,1],['CoopOtherText','거래 형태별 내용'],['Memo','그 밖의 메모'],['SubmittedAt','제출 시각']];
+ const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?coopText(s):''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):'')]];
  const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 시기',0,1]];
  const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.usd)?num(l.usd):'';
   return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.added?'PRODSRC_OnSite':p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
@@ -472,7 +476,7 @@ function validate(m,s){
  disc.forEach(p=>{const l=s.lines[p.no];if(!l.usd)return;const q=num(l.usd);
   if(q===null||q<=0){e.push(`${p.name}: 상담 금액은 0보다 큰 숫자로 입력하세요.`);return;}
 });
- if(s.coop.includes('COOP_Other')&&!s.coopOther.trim())e.push('희망 거래 형태 기타 내용을 한 줄로 적어 주세요.');
+ if(s.coop.includes('COOP_Other')&&!coopNote(s,'COOP_Other').trim())e.push('희망 거래 형태 기타 내용을 한 줄로 적어 주세요.');
  return e;
 }
 function validateDraft(r){
@@ -531,7 +535,7 @@ document.addEventListener('click',ev=>{
   case 'addprod':{if(m.products.length>=MAX_PRODUCTS)return;const n=Math.max(...m.products.map(x=>+x.no.slice(1)))+1,no='P'+n;(s.added=s.added||[]).push({no,name:''});
    s.lines[no]={discussed:true,timing:'TIMING_Undecided',usd:'',note:''};save();keepScroll(render);const el=$('pn-'+no);if(el)el.focus();return;}
   case 'delprod':s.added=(s.added||[]).filter(a=>a.no!==id);delete s.lines[id];s.requests=s.requests.filter(r=>r.product!==id);break;
-  case 'coop':tog(s.coop,v);if(!s.coop.includes('COOP_Other'))s.coopOther='';break;
+  case 'coop':tog(s.coop,v);s.coopNotes=s.coopNotes||{};if(!s.coop.includes(v)){delete s.coopNotes[v];if(v==='COOP_Other')s.coopOther='';}save();keepScroll(render);{const el=$('cn-'+v);if(el)el.focus();}return;
   case 'addreq':draft=newDraft(id||'COMMON');render();return;
   case 'editreq':draft=Object.assign(JSON.parse(JSON.stringify(s.requests[+id])),{idx:+id,err:[]});draft.note=reqNote(draft);render();return;
   case 'dcancel':draft=null;render();return;
@@ -555,7 +559,7 @@ document.addEventListener('click',ev=>{
   case 'submit':issues=validate(m,s);if(issues.length){render();const el=$('issues');if(el)el.scrollIntoView({block:'start'});return;}
    confirmBox={large:!offline&&SERVER.compute(m,s).large};render();return;
   case 'cedit':confirmBox=null;render();return;
-  case 'cok':if(s.status!=='STATUS_Held'){(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];m.base.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));s.requests=[];s.coop=[];s.coopOther='';s.memo='';}
+  case 'cok':if(s.status!=='STATUS_Held'){(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];m.base.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));s.requests=[];s.coop=[];s.coopNotes={};s.coopOther='';s.memo='';}
    s.submittedAt=new Date().toISOString();s.sent=false;s.result=null;confirmBox=null;issues=[];save();view={name:'list',id:null};render();window.scrollTo(0,0);
    toast(offline?'제출했습니다. 연결되면 전송됩니다':'제출했습니다');flush();return;
  }
@@ -565,6 +569,7 @@ document.addEventListener('input',ev=>{
  const k=ev.target.dataset.bind;if(!k)return;const v=ev.target.value,p=k.split(':');
  if(p[0]==='setup'){setupForm[p[1]]=v;return;}
  if(p[0]==='desk'){desk[p[1]]=v;if(p[1]==='q'){keepScroll(render);const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}}return;}
+ if(p[0]==='coopn'){const s=st();(s.coopNotes=s.coopNotes||{})[p[1]]=v;if(p[1]==='COOP_Other')s.coopOther=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();return;}
  if(p[0]==='added'){const a=(st().added||[]).find(x=>x.no===p[1]);if(a){a.name=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();}return;}
  if(p[0]==='line'){
   const sig=()=>{const s=st(),m=mt();return m.products.map(x=>{const l=s.lines[x.no];const q=num(l.usd);return (l.usd?1:0)+':'+(q===null?0:1)+':'+(q||0);}).join('|');};
