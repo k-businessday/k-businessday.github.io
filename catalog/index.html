@@ -196,6 +196,11 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 .logi li{display:flex;gap:9px;align-items:flex-start;min-width:0}.logi svg{flex:none;color:var(--accent);margin-top:2px}
 .logi span{display:flex;flex-direction:column;min-width:0}.logi small{font-size:12px;color:var(--slate)}.logi b{font-size:14px;font-variant-numeric:tabular-nums}
 .shoplinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.shoplinks span{flex-basis:100%;font-size:12px;color:var(--mute,#6b6f76);margin-bottom:2px}.shoplinks a{font-size:13px;line-height:1;padding:7px 11px;border:1px solid var(--line,#d6d8dc);border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap}.shoplinks a:hover{border-color:currentColor}
+.hero.hasbg{background:var(--accent) var(--bgd) center/cover no-repeat}.hero.hasbg .pat,.book.hasbg .pat{display:none}
+.hero.hasbg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 88%,transparent) 30%,color-mix(in srgb,var(--accent) 45%,transparent) 62%,transparent 90%)}
+.book.hasbg{background:var(--c) var(--bgc) center/cover no-repeat}
+.book.hasbg::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--c) 0%,color-mix(in srgb,var(--c) 85%,transparent) 38%,transparent 75%)}
+@media (max-width:560px){.hero.hasbg{background-image:var(--bgm)}.hero.hasbg::before{background:linear-gradient(0deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 82%,transparent) 50%,transparent 90%)}}
 </style>
 </head>
 <body>
@@ -225,7 +230,7 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 const HERO='b', BAND='vol';
 let MSG_ENDPOINT=''; /* from config.json: Apps Script web app URL (message relay + click log); empty = message button hidden */
 const VOL={
- 'BEAUTY & HEALTH':{no:1,accent:'#ED068B',tint:'#FEEBF6',pat:'circles',
+ 'BEAUTY & HEALTH':{no:1,accent:'#ED068B',tint:'#FEEBF6',pat:'circles',bg:'v1',
   blurb:'Skincare, cosmetics, personal care and medical devices.',
   text:['Korean skincare and color cosmetics, hair, body and oral care, beauty devices and tools, cosmetic ingredients, and medical devices for clinics and home use.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
  'FOOD':{no:2,accent:'#EE2123',tint:'#FEEDED',pat:'waves',
@@ -283,14 +288,14 @@ const vno=v=>'v'+VOL[v].no, byNo=n=>VKEY.find(k=>VOL[k].no==n);
 const count=(arr,f)=>{const m=new Map();arr.forEach(x=>[].concat(f(x)).forEach(k=>k&&m.set(k,(m.get(k)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));};
 function applyVol(v){const x=VOL[v];const r=document.documentElement.style;r.setProperty('--accent',x.accent);r.setProperty('--tint',x.tint);}
 function renderTabs(active){$('#tabs').innerHTML=VKEY.map(k=>`<button role="tab" aria-selected="${k===active}" data-v="${VOL[k].no}" style="--c:${VOL[k].accent}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
-function heroBand(v,big){const x=VOL[v];return `<section class="hero"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">${t('Volume {n}',{n:x.no})}</div><h1>${esc(v)}</h1><p>${t(x.blurb)}</p></section>`;}
+function heroBand(v,big){const x=VOL[v];return `<section class="hero${x.bg?' hasbg':''}"${x.bg?` style="--bgd:url(kv/${x.bg}-banner.webp);--bgm:url(kv/${x.bg}-banner-m.webp)"`:''}><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">${t('Volume {n}',{n:x.no})}</div><h1>${esc(v)}</h1><p>${t(x.blurb)}</p></section>`;}
 
 /* Cover: the four books */
 function renderCover(){renderTabs('');document.documentElement.style.removeProperty('--accent');
  const kv=HERO==='b'?`<section class="kvB"><img src="kv/k-top.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX Conference Room E<br><span lang="ko">코엑스 컨퍼런스룸 E</span></p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`:`<section class="kvA"><img src="kv/k-full.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX Conference Room E<br><span lang="ko">코엑스 컨퍼런스룸 E</span></p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`;
  $('#main').innerHTML=kv+`<section class="cover kv"><h1>${t('Browse by industry')}</h1><p>${t('Choose a volume to see what it covers, then browse its companies and products.')}</p>
  <div class="books">${VKEY.map(k=>{const x=VOL[k];const n=C.filter(c=>c.vol===k).length;const chs=count(C.filter(c=>c.vol===k),c=>c.ch).map(a=>g(a[0])).join(' · ');
-  return `<a class="book" href="#${vno(k)}" style="--c:${x.accent}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>${t('Volume {n}',{n:x.no})}</small><b>${esc(k)}</b><span>${t('{n} companies',{n})} · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
+  return `<a class="book${x.bg?' hasbg':''}" href="#${vno(k)}" style="--c:${x.accent}${x.bg?`;--bgc:url(kv/${x.bg}-card.webp)`:''}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>${t('Volume {n}',{n:x.no})}</small><b>${esc(k)}</b><span>${t('{n} companies',{n})} · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
 
 /* Volume intro page */
 function renderIntro(v,toList){vol=v;applyVol(v);renderTabs(v);const x=VOL[v];const L=C.filter(c=>c.vol===v);
