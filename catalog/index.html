@@ -153,7 +153,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .kvT .s{margin:18px 0 0;color:var(--slate);max-width:52ch}
 .kvB{position:relative;min-height:420px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--hair);margin:24px 0 28px;display:flex;align-items:flex-end;justify-content:flex-end}
 .kvB img{position:absolute;left:-4%;top:-14%;height:128%;width:auto;max-width:none}
-.kvB .kvT{position:relative;padding:36px clamp(24px,4vw,48px);max-width:560px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 22%)}
+.kvB .kvT{position:relative;padding:36px clamp(24px,4vw,48px);max-width:560px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6) 18%,rgba(255,255,255,.92) 32%,#fff 42%)}
 .cover.kv>h1{font-size:clamp(22px,2.6vw,28px)}
 .hero.kband{background:linear-gradient(105deg,var(--kv1),var(--kv2) 60%,var(--kv3))}
 .hero.kband .tag{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
@@ -162,7 +162,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .org .wrap{padding-top:28px;padding-bottom:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 32px;font-size:13px;color:var(--slate)}
 .org h2{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink)}
 .org ul{margin:0;padding:0;list-style:none}.org li{margin:2px 0}
-@media (max-width:760px){.kvA{grid-template-columns:1fr;padding:24px}.kvA img{max-height:260px;width:auto;margin:0 auto}
+@media (max-width:900px){.kvA{grid-template-columns:1fr;padding:24px}.kvA img{max-height:260px;width:auto;margin:0 auto}
  .kvB{min-height:520px;align-items:flex-end}.kvB img{left:50%;transform:translateX(-50%);top:-6%;height:70%}.kvB .kvT{background:linear-gradient(180deg,rgba(255,255,255,0),#fff 18%);max-width:none;width:100%}}
 
 .lang{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 10px;border:1px solid var(--hair);border-radius:999px;background:var(--panel);color:var(--ink)}
@@ -208,13 +208,13 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 @media (max-width:900px){.org .lg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.org .lg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.org .lg .lgi{height:46px}.org .lg img{zoom:.85}.org .lg .lgn{font-size:11px}}
 .kvB .kv0{transition:opacity 1s ease}.kvB .kv0:not(.on){opacity:0}
-.kvS{position:absolute;top:0;bottom:0;left:0;right:min(40%,440px);opacity:0;transition:opacity 1s ease;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.kvS{position:absolute;top:0;bottom:0;left:0;right:max(30%,420px);opacity:0;transition:opacity 1s ease;-webkit-mask-image:linear-gradient(95deg,#000 42%,rgba(0,0,0,.6) 62%,rgba(0,0,0,.2) 80%,transparent 96%);mask-image:linear-gradient(95deg,#000 42%,rgba(0,0,0,.6) 62%,rgba(0,0,0,.2) 80%,transparent 96%)}
 .kvS.on{opacity:1}.kvB .kvS img{position:static;left:auto;top:auto;transform:none;width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
 .kvDots{position:absolute;left:clamp(20px,3vw,32px);bottom:20px;display:flex;gap:8px;z-index:2}
 .kvDots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid #fff;background:rgba(58,58,60,.35);box-shadow:0 0 0 1px rgba(0,0,0,.15);cursor:pointer}
 .kvDots button[aria-current="true"]{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .kvDots button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:760px){.kvS{right:0;bottom:auto;height:62%;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}.kvDots{left:auto;right:14px;bottom:auto;top:14px}}
+@media (max-width:900px){.kvS{right:0;bottom:auto;height:62%;-webkit-mask-image:linear-gradient(175deg,#000 42%,rgba(0,0,0,.5) 72%,transparent 98%);mask-image:linear-gradient(175deg,#000 42%,rgba(0,0,0,.5) 72%,transparent 98%)}.kvDots{left:auto;right:14px;bottom:auto;top:14px}}
 </style>
 </head>
 <body>
