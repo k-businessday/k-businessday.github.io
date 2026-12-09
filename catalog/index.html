@@ -216,10 +216,20 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 .kvDots button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:900px){.kvS{right:0;bottom:auto;height:62%;-webkit-mask-image:linear-gradient(175deg,#000 42%,rgba(0,0,0,.5) 72%,transparent 98%);mask-image:linear-gradient(175deg,#000 42%,rgba(0,0,0,.5) 72%,transparent 98%)}.kvDots{left:auto;right:14px;bottom:auto;top:16px}.kvCap{max-width:calc(100% - 104px);line-height:1.35;border-radius:10px}}
 .kvCap{position:absolute;left:clamp(16px,2.4vw,26px);top:clamp(14px,2vw,20px);font-size:11px;font-weight:500;letter-spacing:.02em;color:#fff;padding:4px 9px;border-radius:999px;background:rgba(18,18,22,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.vols .tabs{gap:8px;padding:11px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+.vols button{height:34px;padding:0 14px;margin:0;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);border-radius:999px;background:var(--t);color:var(--c);font-size:13px;font-weight:700;gap:7px;transition:background .15s,color .15s}
+.vols button i{display:none}.vols button em{color:inherit;opacity:.7;font-weight:600}
+.vols button:hover{background:color-mix(in srgb,var(--c) 16%,#fff)}
+.vols button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:#fff}.vols button[aria-selected="true"] em{color:#fff;opacity:.85}
+.vols button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (min-width:1100px){.vols .tabs{-webkit-mask-image:none;mask-image:none;padding-right:2px}}
+@media (max-width:640px){.vols .wrap{flex-wrap:wrap;justify-content:flex-end;row-gap:0;padding-top:10px}.vols .tabs{order:3;flex:0 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0 12px;-webkit-mask-image:none;mask-image:none;overflow:visible}.vols button{justify-content:center;font-size:12px;padding:0 8px;height:34px}}
+@media (min-width:641px) and (max-width:1099px){.home span{display:none}.home{width:34px;padding:0;justify-content:center}.vols button{padding:0 11px;font-size:12.5px}}
+@media (max-width:640px){.mast .wrap{gap:10px}.when{text-align:left;padding-left:42px;line-height:1.45}.when .sep{display:none}.when .d1,.when .d2{display:block}.when .d1{color:var(--ink);font-weight:600}.when .ko{margin-top:0}}
 </style>
 </head>
 <body>
-<header class="mast"><div class="wrap"><a class="brand" href="#"><img src="kv/k-mark-64.png" alt=""><span>K-BUSINESS DAY 2026<small data-t="Online catalog of participating Korean companies">Online catalog of participating Korean companies</small></span></a><div class="when"><span data-t="22–23 December 2026 · COEX Conference Room E, Seoul">22–23 December 2026 · COEX Conference Room E, Seoul</span><span class="ko" lang="ko">코엑스 컨퍼런스룸 E</span></div></div></header>
+<header class="mast"><div class="wrap"><a class="brand" href="#"><img src="kv/k-mark-64.png" alt=""><span>K-BUSINESS DAY 2026<small data-t="Online catalog of participating Korean companies">Online catalog of participating Korean companies</small></span></a><div class="when"><span class="d1" data-t="22–23 December 2026">22–23 December 2026</span><span class="sep"> · </span><span class="d2" data-t="COEX Conference Room E, Seoul">COEX Conference Room E, Seoul</span><span class="ko" lang="ko">코엑스 컨퍼런스룸 E</span></div></div></header>
 <nav class="vols"><div class="wrap"><div class="tabs" id="tabs" role="tablist"></div><a class="home" href="https://www.k-businessday.com/" target="_top" title="Back to k-businessday.com" aria-label="Back to k-businessday.com" id="homeLink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>k-businessday.com</span></a><label class="lang"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><select id="langSel" aria-label="Language"></select></label></div></nav>
 <div class="mtnote" id="mtnote" hidden></div>
 <main class="wrap" id="main"><p class="empty">Loading the catalog…</p></main>
@@ -300,7 +310,7 @@ const img=(id,k,size)=>`img/${size}/${id}_${k}.webp`;
 const vno=v=>'v'+VOL[v].no, byNo=n=>VKEY.find(k=>VOL[k].no==n);
 const count=(arr,f)=>{const m=new Map();arr.forEach(x=>[].concat(f(x)).forEach(k=>k&&m.set(k,(m.get(k)||0)+1)));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));};
 function applyVol(v){const x=VOL[v];const r=document.documentElement.style;r.setProperty('--accent',x.accent);r.setProperty('--tint',x.tint);}
-function renderTabs(active){$('#tabs').innerHTML=VKEY.map(k=>`<button role="tab" aria-selected="${k===active}" data-v="${VOL[k].no}" style="--c:${VOL[k].accent}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
+function renderTabs(active){$('#tabs').innerHTML=VKEY.map(k=>`<button role="tab" aria-selected="${k===active}" data-v="${VOL[k].no}" style="--c:${VOL[k].accent};--t:${VOL[k].tint}"><i></i>${k} <em>${C.filter(c=>c.vol===k).length}</em></button>`).join('');}
 function heroBand(v,big){const x=VOL[v];return `<section class="hero${x.bg?' hasbg':''}"${x.bg?` style="--bgd:url(kv/${x.bg}-banner.webp);--bgm:url(kv/${x.bg}-banner-m.webp)"`:''}><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><div class="vol-no">${t('Volume {n}',{n:x.no})}</div><h1>${esc(v)}</h1><p>${t(x.blurb)}</p></section>`;}
 
 /* Cover: the four books */

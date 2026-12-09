@@ -124,6 +124,8 @@ UI = [
  'Payment terms',
  'Production',
  "Supported by",
+ "22–23 December 2026",
+ "COEX Conference Room E, Seoul",
 ]
 GLOSS = [
  # chapters

@@ -124,6 +124,8 @@ UI = [
  'Syarat pembayaran',
  'Produksi',
  "Didukung oleh",
+ "22–23 Desember 2026",
+ "COEX Conference Room E, Seoul",
 ]
 GLOSS = [
  "Kecantikan","Alat kesehatan","Makanan","Tekstil & fesyen","Gaya hidup","Furnitur & interior","Alat tulis","Ibu & bayi",

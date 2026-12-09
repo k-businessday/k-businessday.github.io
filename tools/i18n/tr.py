@@ -124,6 +124,8 @@ UI = [
  'Ödeme koşulları',
  'Üretim',
  "Destekleyen",
+ "22–23 Aralık 2026",
+ "COEX Konferans Salonu E, Seul",
 ]
 GLOSS = [
  "Güzellik","Tıbbi cihazlar","Gıda","Tekstil ve moda","Yaşam","Mobilya ve iç mekân","Kırtasiye","Bebek ve anne",
