@@ -11,7 +11,7 @@ Columns are read by header name. Public scope (D1): no contact person, PCO, 사�
 import json, sys, os, re, sys
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_en import code_label, btype, exports, certs, no_hangul, region, NAME_FIX
+from catalog_en import code_label, btype, exports, certs, no_hangul, region, NAME_FIX, legal_form
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 plist = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -278,7 +278,7 @@ for p in P:
         })
     detail = {
         'id': k, 'vol': VOL[ind], 'ch': CH[ind],
-        'name': NAME_FIX.get(k) or no_hangul(clean(p['회사명(영문)'])),
+        'name': NAME_FIX.get(k) or legal_form(no_hangul(clean(p['회사명(영문)']))),
         'brand': no_hangul(clean(p['브랜드명 (영문)'])) or no_hangul(clean(p['브랜드명'])),
         'about': no_hangul(clean(p['회사 소개 (영문)'])),
         'region': region(clean(p['소재지 (시·도 시·군·구)']) or clean(p['회사 주소 (전체)'])),

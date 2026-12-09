@@ -138,7 +138,43 @@ def no_hangul(t):
 REGION = {'서울': 'Seoul', '경기': 'Gyeonggi-do', '인천': 'Incheon', '대구': 'Daegu', '충남': 'Chungcheongnam-do', '경북': 'Gyeongsangbuk-do',
  '부산': 'Busan', '대전': 'Daejeon', '경남': 'Gyeongsangnam-do', '전남광주': 'Gwangju & Jeollanam-do', '강원': 'Gangwon-do',
  '충북': 'Chungcheongbuk-do', '전북': 'Jeonbuk-do', '제주': 'Jeju-do', '울산': 'Ulsan', '세종': 'Sejong', '전남': 'Jeollanam-do', '광주': 'Gwangju'}
-NAME_FIX = {}  # 12/8: LIF-K-056 now gives its own English name (Woosung biofoam)
+# 12/9: English names whose legal form was written irregularly and that the rule below can't fix alone.
+NAME_FIX = {
+    'BEA-K-007': 'HANAMOA CO., LTD.', 'BEA-K-120': 'iCELmedi Co., Ltd.', 'BEA-K-139': 'Thelifestory Co., Ltd.',
+    'BEA-K-143': 'Healthybio Co., Ltd.', 'LIF-K-076': 'Ebenezel Co., Ltd.', 'MED-K-017': 'JINNYS CO., LTD.',
+    'TEX-K-008': 'BELLO CO., LTD.', 'BEA-K-148': 'KIM HWASA CO., LTD.', 'BEA-K-133': 'DRAGON REPUBLIC INC.',
+    'FOD-K-015': 'Global in the Morning Inc.', 'BEA-K-228': 'YDCOSMETICS CO., LTD.', 'BEA-K-237': 'INERTIA Inc.',
+    'BEA-K-107': 'Hearim Cosmetic Inc.', 'BEA-K-044': "I'll Global Inc.", 'BEA-K-159': 'ahro Corporation Co., Ltd.',
+    'LIF-K-015': 'GRIP POWER TECH CO.', 'TEX-K-066': 'LEE & CO., LTD.',
+    'BEA-K-077': 'THE COSRISE CO., LTD.', 'TEX-K-031': 'SJ WIN COM., LTD.', 'TEX-K-009': 'WOODA CORP LTD',  # left as written: unclear, ask the company
+}
+
+_LEGAL = [  # (pattern at the end of the name, form for mixed-case names, form for all-caps names)
+    (r'[\s,]*\bco\s*[.,]?\s*[.,]?\s*,?\s*ltd\b\s*\.?\s*,?', ' Co., Ltd.', ' CO., LTD.'),
+    (r'\s*,?\s*\binc\b\s*\.?', ' Inc.', ' INC.'),
+    (r'\s+\bcorp\b\s*\.?', ' Corp.', ' CORP.'),
+    (r'\s+\bltd\b\s*\.?', ' Ltd.', ' LTD.'),
+    (r'\s+\bco\b\s*[.,]?', ' Co.', ' CO.'),
+]
+
+
+def legal_form(n):
+    """One spelling for the legal form at the end of an English company name: 'Co., Ltd.' / 'Inc.' /
+    'Corp.' / 'Ltd.' / 'Co.'. Capitals are kept when the company wrote the legal form in capitals
+    (CO., LTD.), and the name itself is left as the company wrote it."""
+    n = re.sub(r'\s+', ' ', n or '').strip().rstrip(',').strip()
+    for pat, mixed, caps in _LEGAL:
+        m = re.search(pat + r'\s*$', n, re.I)
+        if m and m.start() > 0:
+            body = n[:m.start()].rstrip(' .,')
+            if not body:
+                continue
+            tail = re.sub('[^A-Za-z]', '', m.group(0))
+            form = caps if tail.isupper() else mixed
+            if 'inc' in tail.lower() and ',' in m.group(0):
+                form = ',' + form  # "Shift4, Inc." keeps its comma
+            return body + form
+    return n
 
 
 def region(t):
