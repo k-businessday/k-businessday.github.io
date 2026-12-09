@@ -1,7 +1,7 @@
 UI = [
  "K-BUSINESS DAY 2026 · Online Catalog",
  "Online catalog of participating Korean companies",
- "22–23 December 2026 · COEX, Seoul",
+ "22–23 December 2026 · COEX Conference Room E, Seoul",
  "Back to k-businessday.com",
  "Machine translation for reference. The English text is the original.",
  "View in English",

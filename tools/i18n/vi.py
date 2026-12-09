@@ -1,7 +1,7 @@
 UI = [
  "K-BUSINESS DAY 2026 · Danh mục trực tuyến",
  "Danh mục trực tuyến các doanh nghiệp Hàn Quốc tham gia",
- "22–23 tháng 12 năm 2026 · COEX, Seoul",
+ "22–23 tháng 12 năm 2026 · COEX, phòng hội nghị E, Seoul",
  "Quay lại k-businessday.com",
  "Bản dịch máy chỉ để tham khảo. Văn bản tiếng Anh là bản gốc.",
  "Xem bằng tiếng Anh",
