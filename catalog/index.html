@@ -207,6 +207,14 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 .org .lg img{display:block;max-width:100%;height:auto}
 @media (max-width:900px){.org .lg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.org .lg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.org .lg .lgi{height:46px}.org .lg img{zoom:.85}.org .lg .lgn{font-size:11px}}
+.kvB .kv0{transition:opacity 1s ease}.kvB .kv0:not(.on){opacity:0}
+.kvS{position:absolute;top:0;bottom:0;left:0;right:min(40%,440px);opacity:0;transition:opacity 1s ease;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.kvS.on{opacity:1}.kvB .kvS img{position:static;left:auto;top:auto;transform:none;width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
+.kvDots{position:absolute;left:clamp(20px,3vw,32px);bottom:20px;display:flex;gap:8px;z-index:2}
+.kvDots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid #fff;background:rgba(58,58,60,.35);box-shadow:0 0 0 1px rgba(0,0,0,.15);cursor:pointer}
+.kvDots button[aria-current="true"]{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.kvDots button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:760px){.kvS{right:0;bottom:auto;height:62%;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}.kvDots{left:auto;right:14px;bottom:auto;top:14px}}
 </style>
 </head>
 <body>
@@ -296,11 +304,26 @@ function heroBand(v,big){const x=VOL[v];return `<section class="hero${x.bg?' has
 
 /* Cover: the four books */
 function renderCover(){renderTabs('');document.documentElement.style.removeProperty('--accent');
- const kv=HERO==='b'?`<section class="kvB"><img src="kv/k-top.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX Conference Room E<br><span lang="ko">코엑스 컨퍼런스룸 E</span></p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`:`<section class="kvA"><img src="kv/k-full.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX Conference Room E<br><span lang="ko">코엑스 컨퍼런스룸 E</span></p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`;
+ const kv=HERO==='b'?`<section class="kvB"><img class="kv0 on" src="kv/k-top.webp" alt=""><div class="kvS" aria-hidden="true"><img data-src="kv/slide-wolji.webp" alt=""></div><div class="kvS" aria-hidden="true"><img data-src="kv/slide-coex.webp" alt=""></div><div class="kvDots" role="group" aria-label="Key visual slides"><button type="button" aria-label="Slide 1" aria-current="true"></button><button type="button" aria-label="Slide 2"></button><button type="button" aria-label="Slide 3"></button></div><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX Conference Room E<br><span lang="ko">코엑스 컨퍼런스룸 E</span></p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`:`<section class="kvA"><img src="kv/k-full.webp" alt=""><div class="kvT"><h1>K-BUSINESS DAY<br>2026</h1><p class="d">2026. 12. 22~23.<br>COEX Conference Room E<br><span lang="ko">코엑스 컨퍼런스룸 E</span></p><p class="s">${t('Online catalog of {n} Korean companies meeting overseas buyers, in four volumes by industry.',{n:C.length})}</p></div></section>`;
  $('#main').innerHTML=kv+`<section class="cover kv"><h1>${t('Browse by industry')}</h1><p>${t('Choose a volume to see what it covers, then browse its companies and products.')}</p>
  <div class="books">${VKEY.map(k=>{const x=VOL[k];const n=C.filter(c=>c.vol===k).length;const chs=count(C.filter(c=>c.vol===k),c=>c.ch).map(a=>g(a[0])).join(' · ');
-  return `<a class="book${x.bg?' hasbg':''}" href="#${vno(k)}" style="--c:${x.accent}${x.bg?`;--bgc:url(kv/${x.bg}-card.webp)`:''}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>${t('Volume {n}',{n:x.no})}</small><b>${esc(k)}</b><span>${t('{n} companies',{n})} · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;}
+  return `<a class="book${x.bg?' hasbg':''}" href="#${vno(k)}" style="--c:${x.accent}${x.bg?`;--bgc:url(kv/${x.bg}-card.webp)`:''}"><div class="pat" style="background-image:${svgUrl(PAT[x.pat])}"></div><small>${t('Volume {n}',{n:x.no})}</small><b>${esc(k)}</b><span>${t('{n} companies',{n})} · ${esc(chs)}</span></a>`;}).join('')}</div></section>`;kvInit();}
 
+
+/* Key visual slides: K graphic first (7 s), then Wolji and COEX (5 s each); fade; pause on hover; swipe; no autoplay with reduced motion */
+let kvTimer=null;
+function kvInit(){clearTimeout(kvTimer);const box=document.querySelector('.kvB');if(!box)return;
+ const slides=[box.querySelector('.kv0'),...box.querySelectorAll('.kvS')],dots=[...box.querySelectorAll('.kvDots button')],dur=[7000,5000,5000];
+ let i=0,paused=false;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>box.querySelectorAll('.kvS img[data-src]').forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src');}),1200);
+ const show=n=>{i=(n+slides.length)%slides.length;slides.forEach((el,k)=>el.classList.toggle('on',k===i));dots.forEach((d,k)=>d.setAttribute('aria-current',k===i?'true':'false'));
+  box.querySelectorAll('.kvS img[data-src]').forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src');});};
+ const tick=()=>{clearTimeout(kvTimer);if(still||!document.body.contains(box))return;kvTimer=setTimeout(()=>{if(!document.body.contains(box))return;if(!paused)show(i+1);tick();},dur[i]);};
+ dots.forEach((d,k)=>d.onclick=()=>{show(k);tick();});
+ box.onmouseenter=()=>{paused=true};box.onmouseleave=()=>{paused=false};
+ let x0=null;box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ box.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){show(i+(dx<0?1:-1));tick();}},{passive:true});
+ tick();}
 /* Volume intro page */
 function renderIntro(v,toList){vol=v;applyVol(v);renderTabs(v);const x=VOL[v];const L=C.filter(c=>c.vol===v);
  const prods=L.reduce((a,c)=>a+c.p.length,0), vids=L.reduce((a,c)=>a+c.v,0), mk=count(L,c=>c.x);
