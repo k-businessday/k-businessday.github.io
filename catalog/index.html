@@ -201,6 +201,10 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 .book.hasbg{background:var(--c) var(--bgc) center/cover no-repeat}
 .book.hasbg::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--c) 0%,color-mix(in srgb,var(--c) 85%,transparent) 38%,transparent 75%)}
 @media (max-width:560px){.hero.hasbg{background-image:var(--bgm)}.hero.hasbg::before{background:linear-gradient(0deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 82%,transparent) 50%,transparent 90%)}}
+.org .logos{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:22px 40px;margin:0;padding:0;list-style:none}
+.org .logos li{margin:0;display:flex;align-items:center}.org .logos img{height:var(--h);width:auto;max-width:100%;display:block}
+.org .logos.lead{padding-top:20px;border-top:1px solid var(--hair);gap:22px 56px}
+@media (max-width:640px){.org .logos{gap:18px 26px}.org .logos img{height:calc(var(--h)*.82)}}
 </style>
 </head>
 <body>
@@ -220,10 +224,8 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 <p class="mres" id="mres"></p>
 <div class="mact"><button type="button" class="btn" id="mCancel" data-t="Cancel">Cancel</button><button type="submit" class="btn fill" id="mSend" data-t="Send">Send</button></div></form></dialog>
 <footer class="org"><div class="wrap">
-<div><h2 data-t="Hosted by">Hosted by</h2><ul><li>Ministry of SMEs and Startups</li></ul></div>
-<div><h2 data-t="Organized by">Organized by</h2><ul><li>KBIZ</li><li>Global FM Corp.</li></ul></div>
-<div><h2 data-t="Co-organized by">Co-organized by</h2><ul><li>EXPORUM Inc.</li><li>Korea Medical Devices Association</li><li>Korea Fashion Textile Association</li><li>Korea Textile Center</li></ul></div>
-<div><h2>&nbsp;</h2><ul><li>Korea Stationery Industry Cooperatives</li><li>Korea Federation of Furniture Industry Cooperatives</li><li>Korea Outdoor &amp; Sports Industry Association</li><li>Korea Rice Foodstuffs Association</li></ul></div>
+<ul class="logos"><li><img src="kv/org/globalfm.webp" alt="Global FM Corp." style="--h:33.7px" loading="lazy"></li><li><img src="kv/org/exporum.webp" alt="EXPORUM Inc." style="--h:20.6px" loading="lazy"></li><li><img src="kv/org/kmda.webp" alt="Korea Medical Devices Association" style="--h:30.4px" loading="lazy"></li><li><img src="kv/org/kfta.webp" alt="Korea Fashion Textile Association" style="--h:29.4px" loading="lazy"></li><li><img src="kv/org/ktc.webp" alt="Korea Textile Center" style="--h:40.5px" loading="lazy"></li><li><img src="kv/org/stationery.webp" alt="Korea Stationery Industry Cooperatives" style="--h:44.6px" loading="lazy"></li><li><img src="kv/org/furniture.webp" alt="Korea Federation of Furniture Industry Cooperatives" style="--h:21.6px" loading="lazy"></li><li><img src="kv/org/outdoor.webp" alt="Korea Outdoor &amp; Sports Industry Association" style="--h:35.7px" loading="lazy"></li><li><img src="kv/org/rice.webp" alt="Korea Rice Foodstuffs Association" style="--h:34.7px" loading="lazy"></li></ul>
+<ul class="logos lead"><li><img src="kv/org/mss.webp" alt="Ministry of SMEs and Startups" style="--h:45.1px" loading="lazy"></li><li><img src="kv/org/kbiz.webp" alt="Korea Federation of SMEs (KBIZ)" style="--h:39.0px" loading="lazy"></li></ul>
 <p class="copy">© 2026 ExpoConsulting. All rights reserved.</p>
 </div></footer>
 <script>
