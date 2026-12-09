@@ -160,6 +160,25 @@ def email(v):
 # 12/8 decisions: WhatsApp "사용" with no usable number -> the contact's mobile, then the portal registrant's
 # mobile when the registrant is the same person; no contact e-mail -> the portal registrant's e-mail
 # (TEX-K-074: only the CEO's address exists, secretariat chose to show it); missing English titles.
+# Homepage left blank in the application (12/9). (1) the company's own site, taken from the same
+# company's SNS / online-shop or product URL answer; (2) the company e-mail domain, used only when the
+# site was checked to open on 12/9.
+HOME_FIX = {
+    'BEA-K-153': 'https://drgraft.imweb.me', 'BEA-K-158': 'https://en.oukorea.com', 'BEA-K-196': 'https://www.eitherand.co.kr',
+    'BEA-K-209': 'https://mayisland.co', 'BEA-K-216': 'https://eighth-room.com/en', 'BEA-K-238': 'https://78doc.co.kr',
+    'BEA-K-274': 'https://www.babaco.kr', 'BEA-K-284': 'https://www.zeroset.co.kr', 'FOD-K-011': 'https://www.damtuh.com',
+    'FOD-K-047': 'https://seryboxofficial.com', 'FOD-K-056': 'https://hanggibanchan.my.canva.site/hankki-banchan',
+    'FOD-K-088': 'https://www.kchup.co.kr', 'FOD-K-107': 'http://www.jangheungfood.co.kr', 'FOD-K-128': 'https://innerflo.co.kr',
+    'FOD-K-138': 'https://dooy.co.kr', 'FUR-K-005': 'http://www.harachair.co.kr', 'FUR-K-015': 'https://www.autogagu.com',
+    'FUR-K-040': 'http://www.buromax.net', 'LIF-K-036': 'https://mercurymart.com', 'LIF-K-085': 'https://www.saso.shop',
+    'MED-K-022': 'http://www.acmedikorea.com', 'STA-K-010': 'https://sangsang7.co.kr', 'TEX-K-025': 'https://goodtrust.co.kr',
+    'TEX-K-059': 'https://en.project1907.com', 'TEX-K-067': 'https://www.ventexkorea.com',
+    # (2) e-mail domain, opened on 12/9
+    'BEA-K-053': 'https://bueno-bio.com', 'BEA-K-095': 'https://www.tonextchapter.com', 'BEA-K-115': 'https://make-soul.co.kr',
+    'BEA-K-171': 'https://blended.co.kr', 'BEA-K-182': 'https://welcomesgroup.com', 'BEA-K-297': 'https://lucalab.com',
+    'FOD-K-029': 'https://foodrella.com', 'FOD-K-062': 'https://tteurakfnb.com', 'FOD-K-121': 'https://goodpokki.kr',
+    'TEX-K-011': 'https://j-landkorea.com', 'TEX-K-015': 'https://frog.co.kr',
+}
 TITLE_FIX = {'LIF-K-056': 'Vice President'}
 WA_PORTAL_SAME = {'BEA-K-227'}
 
@@ -263,7 +282,7 @@ for p in P:
         'brand': no_hangul(clean(p['브랜드명 (영문)'])) or no_hangul(clean(p['브랜드명'])),
         'about': no_hangul(clean(p['회사 소개 (영문)'])),
         'region': region(clean(p['소재지 (시·도 시·군·구)']) or clean(p['회사 주소 (전체)'])),
-        'homepage': url(p['홈페이지']), 'shop': shop_links(p['SNS·온라인몰 링크'], url(p['홈페이지'])),
+        'homepage': url(p['홈페이지']) or HOME_FIX.get(p['관리번호'], ''), 'shop': shop_links(p['SNS·온라인몰 링크'], url(p['홈페이지']) or HOME_FIX.get(p['관리번호'], '')),
         'type': btype(p['비즈니스 형태']), 'certs': certs(clean(p['보유 인증'])),
         'exports': exports(clean(p['주요 수출국']))[0], 'exports_more': exports(clean(p['주요 수출국']))[1],
         'logo': ({'tr': img['LOGO']['alpha'], 'light': img['LOGO'].get('light', False)} if 'LOGO' in img else None),
