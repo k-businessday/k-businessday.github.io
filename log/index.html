@@ -372,8 +372,8 @@ function vProduct(m,s,p){
  if(l.discussed){
   h+=`<div class="field"><label for="u-${p.no}">상담 금액 (연간, USD) <span class="en">Deal amount discussed (per year, USD)</span></label>
    <p class="sub" style="margin:-2px 0 10px">이 제품의 <b>연간 예상 거래 금액</b>을 미국 달러로 적습니다. 1회 주문만 언급되면 그 금액을 적고 아래 칸에 "1회 주문"이라고 씁니다. 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected annual deal amount for this product, in US dollars. If only a one-time order was mentioned, enter that amount and write "one-time order" below. Leave blank if no amount was mentioned.</span></p>
-   <div class="usdrow"><span class="usdmark">US$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"><span class="usdunit">미국 달러 <span class="en">US dollars</span></span></div>
-   ${q?`<p class="usdecho">US$ ${fmt(q)} (미국 달러)</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
+   <div class="usdrow"><span class="usdmark">US$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"></div>
+   ${q?`<p class="usdecho">US$ ${fmt(q)}</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
   if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건 <span class="en">Basis and conditions of this amount (optional)</span></label>
    <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 1회 주문 금액이면 "1회 주문"이라고 적습니다. 예: 주문 물량, 가격 조건, 인증 필요</p>
    <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 1회 주문 / 단가 인하가 조건">${esc(l.note||'')}</textarea></div>`;
@@ -385,13 +385,13 @@ function vProduct(m,s,p){
  return h+`</div>`;
 }
 function reqTarget(m,r){if(r.product==='ALL')return '전체 제품';if(r.product==='COMMON'||!r.product)return '공통';const p=m.products.find(x=>x.no===r.product);return p?p.name:'';}
-/* 12/9: 요청 입력을 유형 → 대응 버튼 → 한 줄로 줄였다. 세부 선택, 발송 기한, 후속 미팅 방법·날짜, 방문 예정 월 버튼은 없앴다. */
-const NOTE_HINT={REQ_Sample:'예: 5박스 무상, 2주 안에 발송',REQ_Quotation:'예: 정식 견적서, 1주 안에 발송',REQ_ProductSpecs:'예: 사양서와 사용설명서, 1주 안에 발송',REQ_CertDocs:'예: CE 인증서 사본, 1주 안에 발송',REQ_TradeTerms:'예: 최소 주문 수량과 결제 조건 문의',REQ_OEM:'예: 바이어 브랜드로 생산 가능',REQ_TrialOrder:'예: 300벌, 조건 협의 중',REQ_FactoryVisit:'예: 내년 3월 방문 예정',REQ_FollowUp:'예: 1월 12일 화상 미팅',REQ_Other:'예: 베트남 독점 요청, 최소 구매 조건 미정'};
+/* 12/9: 요청 입력을 유형 → 내용 한 줄로 줄였다. 세부 선택, 누가 요청했나, 대응 버튼, 발송 기한, 후속 미팅 방법·날짜, 방문 예정 월은 없앴다. */
+const NOTE_HINT={REQ_Sample:'예: 5박스 무상, 2주 안에 보내기로 함',REQ_Quotation:'예: 정식 견적서, 1주 안에 보내기로 함',REQ_ProductSpecs:'예: 사양서와 사용설명서, 그 자리에서 전달',REQ_CertDocs:'예: CE 인증서 사본, 1주 안에 보내기로 함',REQ_TradeTerms:'예: 최소 주문 수량과 결제 조건 문의, 기업 검토 중',REQ_OEM:'예: 바이어 브랜드로 생산 가능하다고 답함',REQ_TrialOrder:'예: 기업이 300벌 시범 주문 제안, 바이어 검토 중',REQ_FactoryVisit:'예: 바이어가 내년 3월 방문 희망, 기업 수락',REQ_FollowUp:'예: 1월 12일 화상 미팅 하기로 함',REQ_Other:'예: 베트남 독점 요청, 최소 구매 조건 미정, 기업 검토 중'};
 function reqNote(r){return (r.note||[r.sampleNote&&'샘플: '+r.sampleNote,r.detailName,r.otherNote,r.respNote].filter(Boolean).join(', ')||'').trim();}
 function vReqCard(m,r,i){
  const note=reqNote(r);
  return `<div class="rcard"><div><b>${esc(lab(C.REQ,r.type))}</b> · <span class="en" style="font-size:15px">${esc(reqTarget(m,r))}</span>
-  <p>${esc(lab(C.REQDIR,r.dir))} · 대응: ${esc(lab(C.RSP,r.resp).replace(/ ?\(.*\)$/,''))}</p>${note?`<p>${esc(note)}</p>`:''}</div>
+  ${note?`<p>${esc(note)}</p>`:''}</div>
   <button class="btn ghost small" data-act="editreq" data-id="${i}">수정</button></div>`;
 }
 function vDraft(){
@@ -401,11 +401,9 @@ function vDraft(){
  if(r.err.length)h+=`<div class="note n-crit"><ul>${r.err.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;
  h+=`<div class="field"><span class="flabel">요청 유형 <span class="en">Request type</span></span>${chips(C.REQ.filter(o=>o[0]==='REQ_Other'||(r.product==='COMMON'?COMMON_REQ:PRODUCT_REQ).includes(o[0])),r.type,'dtype')}</div>`;
  if(r.type){
-  if(SWITCHABLE.includes(r.type))h+=`<div class="field"><span class="flabel">누가 요청했나요? <span class="en">Requested by</span></span>${chips(C.REQDIR,r.dir,'ddir','s2')}</div>`;
-  h+=`<div class="field"><span class="flabel">기업 및 바이어 대응 <span class="en">Company or buyer response</span></span>${chips(NO_DONE.includes(r.type)?C.RSP.filter(o=>o[0]!=='RSP_Done'):C.RSP,r.resp,'dresp')}</div>`;
-  const need=isOther||r.resp==='RSP_Other';
+  const need=isOther;
   h+=`<div class="field"><label for="d-note">내용 한 줄${need?'<span class="req">필수</span>':''} <span class="en">One-line note${need?'':' (optional)'}</span></label>
-   <p class="sub" style="margin:-2px 0 10px">${isOther?'어떤 요청인지 한 줄로 적습니다.'+(r.product==='COMMON'?'':' 독점 판매 요청이면 대상 지역과 최소 구매 조건을 논의했는지 함께 적습니다.'):'무엇을 언제까지 하기로 했는지, 적을 내용이 있을 때만 짧게 적습니다.'}</p>
+   <p class="sub" style="margin:-2px 0 10px">${isOther?'어떤 요청인지 한 줄로 적습니다.'+(r.product==='COMMON'?'':' 독점 판매 요청이면 대상 지역과 최소 구매 조건을 논의했는지 함께 적습니다.'):'요청 내용과 상대방의 답을 한 줄로 짧게 적습니다. 적을 내용이 없으면 비워 둡니다.'}</p>
    <input type="text" id="d-note" data-bind="d:note" value="${esc(r.note||'')}" placeholder="${esc(NOTE_HINT[r.type]||'한 줄로 적어 주세요')}"></div>`;
  }
  h+=`<div class="field row"><button class="btn" data-act="dsave">저장 <span class="en" style="color:inherit;opacity:.85">Save</span></button><button class="btn ghost" data-act="dcancel">취소</button><div class="grow"></div>${r.idx!=null?`<button class="btn danger" data-act="ddel">삭제</button>`:''}</div></div></div>`;
@@ -445,9 +443,9 @@ function sheetTabs(m,s){const pad=n=>String(n).padStart(2,'0');
  const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 시기',0,1]];
  const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.usd)?num(l.usd):'';
   return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.added?'PRODSRC_OnSite':p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
- const c3=[['RequestID','요청 번호'],['LineID','제품 줄 번호',0,1],['Scope','범위'],['ReqType','요청 유형',0,1],['Direction','누가 요청',0,1],['Response','대응',0,1],['ResponseNote','내용 한 줄']];
+ const c3=[['RequestID','요청 번호'],['LineID','제품 줄 번호',0,1],['Scope','범위'],['ReqType','요청 유형',0,1],['ResponseNote','내용 한 줄']];
  const r3=held?s.requests.map((r,i)=>{const com=r.product==='COMMON',p=m.products.find(x=>x.no===r.product);
-  return [cell(m.id+'-Q'+(i+1)),cell(com?'':m.id+'-'+r.product,com?'':(p||{}).name),cell(com?'SCOPE_Common':'SCOPE_Product',com?'공통':'제품'),cell(r.type,lab(C.REQ,r.type)),cell(r.dir,lab(C.REQDIR,r.dir)),cell(r.resp,short(lab(C.RSP,r.resp))),cell(reqNote(r))];}):[];
+  return [cell(m.id+'-Q'+(i+1)),cell(com?'':m.id+'-'+r.product,com?'':(p||{}).name),cell(com?'SCOPE_Common':'SCOPE_Product',com?'공통':'제품'),cell(r.type,lab(C.REQ,r.type)),cell(reqNote(r))];}):[];
  return [{name:'Consultations',title:'① 상담 1건 = 1줄',why:'상담 한 건마다 한 줄입니다. 진행 상태와 희망 거래 형태, 그 밖의 메모가 여기에 들어갑니다.',cols:c1,rows:r1},
   {name:'ProductLines',title:'② 제품 1개 = 1줄',why:'이 상담의 제품마다 한 줄입니다. 선택하지 않은 제품도 "상담 안 함"으로 한 줄이 남습니다. 상담 금액은 통역원이 USD로 직접 입력한 값입니다.',cols:c2,rows:r2},
   {name:'Requests',title:'③ 요청 1건 = 1줄',why:'요청마다 한 줄입니다. 상담 뒤 후속 조치 확인에 이 탭을 씁니다.',cols:c3,rows:r3}];
@@ -484,11 +482,10 @@ function validateDraft(r){
  const e=[];if(!r.type){e.push('요청 유형을 고르세요.');return e;}
  if((PRODUCT_REQ.includes(r.type)||r.type==='REQ_Other')&&!r.product)e.push('어느 제품의 요청인지 고르세요.');
  if(r.type==='REQ_Other'&&!(r.note||'').trim())e.push('어떤 요청인지 한 줄로 적어 주세요.');
- else if(r.resp==='RSP_Other'&&!(r.note||'').trim())e.push('기타 대응 내용을 한 줄로 적어 주세요.');
  return e;
 }
 function newSample(){return {type:'',qty:'',unit:'SMPU_TBD',terms:'SMPT_TBD'};}
-function newDraft(product){return {idx:null,type:'',product:product||'',dir:'REQDIR_B2C',details:[],resp:'RSP_Unconfirmed',note:'',err:[]};}
+function newDraft(product){return {idx:null,type:'',product:product||'',note:'',err:[]};}
 function clearSchedule(r){r.send='';r.sendDate='';r.fuDate='';r.fuMethod='';r.visitMonth='';}
 
 /* ---------- 전송(시제품용) ---------- */
@@ -539,10 +536,10 @@ document.addEventListener('click',ev=>{
   case 'delprod':s.added=(s.added||[]).filter(a=>a.no!==id);delete s.lines[id];s.requests=s.requests.filter(r=>r.product!==id);break;
   case 'coop':tog(s.coop,v);if(!s.coop.includes('COOP_Other'))s.coopOther='';break;
   case 'addreq':draft=newDraft(id||'COMMON');render();return;
-  case 'editreq':draft=Object.assign(JSON.parse(JSON.stringify(s.requests[+id])),{idx:+id,err:[]});draft.note=reqNote(draft);draft.details=draft.details||[];render();return;
+  case 'editreq':draft=Object.assign(JSON.parse(JSON.stringify(s.requests[+id])),{idx:+id,err:[]});draft.note=reqNote(draft);render();return;
   case 'dcancel':draft=null;render();return;
   case 'ddel':s.requests.splice(draft.idx,1);draft=null;save();render();toast('요청을 삭제했습니다');return;
-  case 'dtype':{const keep={idx:draft.idx,type:v,resp:NO_DONE.includes(v)&&draft.resp==='RSP_Done'?'RSP_Unconfirmed':draft.resp,note:draft.note,dir:SWITCHABLE.includes(v)?draft.dir:'REQDIR_B2C'};Object.assign(draft,newDraft(draft.product),keep);render();return;}
+  case 'dtype':{const keep={idx:draft.idx,type:v,note:draft.note};Object.assign(draft,newDraft(draft.product),keep);render();return;}
   case 'dprod':draft.product=v;render();return;
   case 'ddir':draft.dir=v;render();return;
   case 'ddetail':if(DETAIL[draft.type][1]==='single')draft.details=draft.details[0]===v?[]:[v];else tog(draft.details,v);if(!draft.details.some(c=>/_Other$/.test(c))&&draft.type!=='REQ_CertDocs')draft.detailName='';render();return;
@@ -555,7 +552,7 @@ document.addEventListener('click',ev=>{
   case 'sadd':draft.samples.push(newSample());render();return;
   case 'sdel':draft.samples.splice(+id,1);render();return;
   case 'dsave':{draft.err=validateDraft(draft);if(draft.err.length){render();$('overlay').firstChild.scrollTop=0;return;}
-   const r=JSON.parse(JSON.stringify(draft));const idx=r.idx;delete r.idx;delete r.err;r.note=(r.note||'').trim();if(!SWITCHABLE.includes(r.type))r.dir='REQDIR_B2C';
+   const r=JSON.parse(JSON.stringify(draft));const idx=r.idx;delete r.idx;delete r.err;r.note=(r.note||'').trim();
    if(idx==null)s.requests.push(r);else s.requests[idx]=r;draft=null;const auto=false;
    save();keepScroll(render);toast(auto?'요청을 저장했습니다. 희망 거래 형태에 OEM·ODM·PB를 함께 선택했습니다':'요청을 저장했습니다');return;}
   case 'submit':issues=validate(m,s);if(issues.length){render();const el=$('issues');if(el)el.scrollIntoView({block:'start'});return;}
