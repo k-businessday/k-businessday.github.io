@@ -4,7 +4,7 @@
  *
  * What it does
  *  1. "Send a message" on a company page → e-mails the company's meeting contact
- *     (reply-to = buyer, cc = 담당 PCO + 사무국) and writes a row to 「문의 기록」.
+ *     (reply-to = buyer, no cc) and writes a row to 「문의 기록」.
  *     The buyer never sees the company's address; the address is only in this sheet.
  *  2. Email / WhatsApp button clicks → one row each in 「버튼 클릭」 (no content).
  *  3. Company intake page (supply.html) → 「제품 정보」 (per product), 「회사 정보」 (per company),
@@ -76,7 +76,7 @@ function message(d) {
   let en = '', ko = '';
   try { if (b.lang !== 'en') en = LanguageApp.translate(b.text, '', 'en'); } catch (err) {}
   try { ko = LanguageApp.translate(b.text, '', 'ko'); } catch (err) {}
-  const cc = [s['사무국 참조 메일'], c['담당 PCO'] === '와이즈온' ? s['와이즈온 참조 메일'] : s['프리미어앙트 참조 메일']].filter(okMail).join(',');
+  // 12/10 대표 결정: 회사별 문의는 그 기업 담당자에게만 보냄(사무국·PCO 참조 없음). 기록은 「문의 기록」 탭에 남음.
   const subject = `[K-BUSINESS DAY 2026] 바이어 문의 / Buyer inquiry – ${c['회사명']} (${id})`;
   const body =
     `<p>K-BUSINESS DAY 2026 온라인 카탈로그를 통해 바이어 문의가 도착했습니다.<br>` +
@@ -92,8 +92,8 @@ function message(d) {
   const name = s['보내는 사람 이름'] || 'K-BUSINESS DAY 2026 Catalog';
   let result = 'sent';
   try {
-    if (s['보내는 주소']) GmailApp.sendEmail(c['담당자 이메일'], subject, '', { htmlBody: body, replyTo: b.email, cc: cc || undefined, name, from: s['보내는 주소'] });
-    else MailApp.sendEmail(Object.assign({ to: c['담당자 이메일'], subject, htmlBody: body, replyTo: b.email, name }, cc ? { cc } : {}));
+    if (s['보내는 주소']) GmailApp.sendEmail(c['담당자 이메일'], subject, '', { htmlBody: body, replyTo: b.email, name, from: s['보내는 주소'] });
+    else MailApp.sendEmail({ to: c['담당자 이메일'], subject, htmlBody: body, replyTo: b.email, name });
     MailApp.sendEmail({ to: b.email, name, subject: `Your message to ${c['회사명']} – K-BUSINESS DAY 2026`,
       htmlBody: `<p>Dear ${html(b.name)},</p><p>Your message has been sent to <b>${html(c['회사명'])}</b>. The company will reply to this e-mail address.</p>` +
                 `<p>K-BUSINESS DAY 2026 Secretariat</p>` });
@@ -108,7 +108,7 @@ function inquiry(d) {
   if (d.website) return { ok: true };
   const b = { name: clip(d.name, 80), company: clip(d.company, 120), country: clip(d.country, 60),
               email: clip(d.email, 120), topic: clip(d.topic, 60), text: clip(d.text, 3000), lang: clip(d.lang, 10) };
-  if (!b.name || !b.company || !okMail(b.email) || b.text.length < 5 || d.consent !== true) return { ok: false, error: 'missing' };
+  if (!b.name || !okMail(b.email) || b.text.length < 5 || d.consent !== true) return { ok: false, error: 'missing' };
   const cache = CacheService.getScriptCache(), key = 'b:' + b.email.toLowerCase(), day = 'day:' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
   const nb = Number(cache.get(key) || 0), nd = Number(cache.get(day) || 0);
   if (nb >= LIMIT_PER_BUYER_HOUR || nd >= LIMIT_PER_DAY) return { ok: false, error: 'limit' };
@@ -119,9 +119,9 @@ function inquiry(d) {
   let result = 'sent';
   try {
     MailApp.sendEmail({ to, replyTo: b.email, name: s['보내는 사람 이름'] || 'K-BUSINESS DAY 2026',
-      subject: `[K-BUSINESS DAY 2026] 사이트 문의: ${b.topic} – ${b.company}`,
+      subject: `[K-BUSINESS DAY 2026] 사이트 문의: ${b.topic} – ${b.company || b.name}`,
       htmlBody: `<p><b>이 메일에 답장하면 문의한 분에게 바로 전달됩니다.</b></p>` +
-        `<p>${html(b.name)} / ${html(b.company)} / ${html(b.country)}<br>${html(b.email)}<br>${html(b.topic)}</p>` +
+        `<p>${html([b.name, b.company, b.country].filter(String).join(' / '))}<br>${html(b.email)}<br>${html(b.topic)}</p>` +
         `<h3 style="font-size:15px">문의 내용(원문)</h3><p>${html(b.text)}</p>` +
         (ko ? `<h3 style="font-size:15px">한국어 번역 (자동 번역, 참고용)</h3><p>${html(ko)}</p>` : '') });
   } catch (err) { result = 'failed: ' + err; }
