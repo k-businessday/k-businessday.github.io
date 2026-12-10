@@ -35,7 +35,7 @@ UI = [
  "Product videos come from each company's YouTube and play on this page; other video links open the company's own page. Prices are discussed at the meeting and are not shown here.",
  "{n} video",
  "{n} videos",
- "Photo to follow",
+ "Photo not provided by the company",
  "Logo to follow",
  "The company's settings allow this video to play only on YouTube.",
  "Watch on YouTube",

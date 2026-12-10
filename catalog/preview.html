@@ -237,7 +237,7 @@ function toAll(){const el=$('#all');if(el)scrollTo(0,el.getBoundingClientRect().
 function hay(c){return (c.name+' '+c.p.join(' ')+' '+c.ac.join(' ')+' '+c.id).toLowerCase();}
 function list(){const s=q.trim().toLowerCase();return C.filter(c=>(s?hay(c).includes(s):c.vol===vol)&&(!cat||c.cats.includes(cat))&&(!ch||c.ch===ch)&&(!vonly||c.v>0));}
 function card(c){const nv=c.v;const vf=nv?`<span class="vflag">${camIcon}${nv} video${nv>1?'s':''}</span>`:'';
- const media=c.th?`<div class="media ${c.tr?'':'sq'}"><img src="${img(c.id,c.th,'s')}" alt="" loading="lazy" decoding="async">${vf}</div>`:`<div class="media"><span class="nophoto">Photo to follow</span>${vf}</div>`;
+ const media=c.th?`<div class="media ${c.tr?'':'sq'}"><img src="${img(c.id,c.th,'s')}" alt="" loading="lazy" decoding="async">${vf}</div>`:`<div class="media"><span class="nophoto">Photo not provided by the company</span>${vf}</div>`;
  return `<a class="card" href="#${c.id}" style="--accent:${VOL[c.vol].accent}">${media}<div class="body"><div class="co">${esc(c.name)}</div><div class="pl">${c.p.map(esc).join('<br>')}</div><div class="ft">${c.cats.length?`<b>${esc(c.cats[0])}</b>`:esc(c.ch)}</div></div></a>`;}
 function renderList(keepFocus){const searching=!!q.trim();const box=$('#all');if(!box)return;
  const all=searching?C:C.filter(c=>c.vol===vol);const cats=count(all,c=>c.cats).map(a=>a[0]).sort();
@@ -262,7 +262,7 @@ function videoBox(p){const v=p.video;if(!v)return '';
  if(v.yt)return `<div class="video ${v.shorts?'shorts':''}"><div class="player" data-yt="${v.yt}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><button class="play" aria-label="Play product video"><b>${playIcon}</b><span>Watch the product video</span></button></div><div class="cap">${v.shorts?'Short, vertical · ':''}from the company's YouTube</div></div>`;
  return `<div class="video extv"><div class="ext">${playIcon}<span>The company shared a video on another site.</span><a class="btn sm" style="color:#fff;border-color:#555" href="${esc(v.link)}" target="_blank" rel="noopener">Open the video</a></div></div>`;}
 function product(p,c){const vb=videoBox(p);
- const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">Photo to follow</span></div>`;
+ const photo=p.photo?`<div class="photo ${p.photo.tr?'':'sq'}"><img src="${img(c.id,'P'+p.n,'l')}" alt="${esc(p.name)}" width="${p.photo.w}" height="${p.photo.h}" loading="lazy"></div>`:`<div class="photo"><span class="nophoto">Photo not provided by the company</span></div>`;
  return `<article class="product"><div class="media ${vb?'':'one'}">${photo}${vb}</div><div class="text"><h2>Product ${p.n} of ${c.products.length}</h2><h3>${esc(p.name)}</h3>
  <div class="meta">${p.cat?`<span class="chip">${esc(p.cat)}</span>`:''}${p.brand?`<span>Brand ${esc(p.brand)}</span>`:''}</div>
  ${p.intro?`<p>${esc(p.intro)}</p>`:''}${p.why?`<p><b>Why it stands out.</b> ${esc(p.why)}</p>`:''}${p.certs?`<p><b>Certifications.</b> ${esc(p.certs)}</p>`:''}
