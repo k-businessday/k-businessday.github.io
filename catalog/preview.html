@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--paper:#FBFAF8;--panel:#FFFFFF;--ink:#16181D;--slate:#646B78;--hair:#E6E4DF;--soft:#F1EFEA;
- --accent:#ED068B;--accent-ink:#FFFFFF;--tint:#FEEBF6;--font:Manrope,system-ui,sans-serif}
+ --accent:#D93587;--accent-ink:#FFFFFF;--tint:#FCEDF4;--font:Manrope,system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -177,16 +177,16 @@ const QS=new URLSearchParams(location.search);const HERO=QS.get('hero')||'a', BA
 function pvBar(){const mk=(k,v,l,cur)=>`<a href="?${new URLSearchParams({hero:k==='hero'?v:HERO,band:k==='band'?v:BAND})}${location.hash}" ${cur===v?'aria-current="true"':''}>${l}</a>`;
  $('#pv').innerHTML=`<b>Preview</b> Cover: ${mk('hero','a','A',HERO)}${mk('hero','b','B',HERO)} · Volume band: ${mk('band','vol','Volume colour',BAND)}${mk('band','k','Key visual',BAND)}`;}
 const VOL={
- 'Beauty & Health':{no:1,accent:'#ED068B',tint:'#FEEBF6',pat:'circles',
+ 'Beauty & Health':{no:1,accent:'#D93587',tint:'#FCEDF4',pat:'circles',
   blurb:'Skincare, cosmetics, personal care and medical devices.',
   text:['Korean skincare and color cosmetics, hair, body and oral care, beauty devices and tools, cosmetic ingredients, and medical devices for clinics and home use.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
- 'Fine Food':{no:2,accent:'#EE2123',tint:'#FEEDED',pat:'waves',
+ 'Fine Food':{no:2,accent:'#DA3E32',tint:'#FCEEED',pat:'waves',
   blurb:'Processed foods, beverages, health foods and ingredients.',
   text:['Korean processed and ready meals, rice cakes and noodles, sauces and fermented pastes, kimchi, seaweed and seafood, snacks and bakery, teas and beverages, red ginseng and health foods, and food ingredients.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
- 'Fashion & Textile':{no:3,accent:'#753DA2',tint:'#F4EFF8',pat:'weave',
+ 'Fashion & Textile':{no:3,accent:'#75509B',tint:'#F3EFF6',pat:'weave',
   blurb:'Fabrics, yarns, apparel, accessories and trims.',
   text:['Korean fabric mills and yarn makers, functional and sustainable materials, apparel for women and men, uniforms and sportswear, shoes, bags, scarves, accessories and trims.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']},
- 'Lifestyle':{no:4,accent:'#416EBF',tint:'#F0F3FA',pat:'diamonds',
+ 'Lifestyle':{no:4,accent:'#4571B4',tint:'#EEF2F8',pat:'diamonds',
   blurb:'Home and living, furniture, stationery, baby and maternity goods.',
   text:['Korean household goods and kitchenware, cleaning and hygiene products, small appliances, office and home furniture, interior decor, pet supplies, outdoor and sports goods, stationery, and baby and maternity products.','Each company shows up to two products it brings to the meeting, with photos and, where available, a product video.']}};
 const PAT={
