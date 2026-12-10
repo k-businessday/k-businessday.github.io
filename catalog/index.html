@@ -228,6 +228,7 @@ dialog#msgDlg::backdrop{background:rgba(22,24,29,.45)}
 @media (max-width:640px){.mast .wrap{gap:10px}.when{text-align:left;padding-left:42px;line-height:1.45}.when .sep{display:none}.when .d1,.when .d2{display:block}.when .d1{color:var(--ink);font-weight:600}.when .ko{margin-top:0}}
 .mast,.vols{background-color:#F6F1E4;background-image:var(--hg),url(kv/hanji-chj6.webp);background-size:100% 100%,1440px auto;background-repeat:no-repeat,repeat;background-attachment:scroll,fixed;background-position:0 0,0 0}.mast{--hg:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.5))}.vols{--hg:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.88))}
 .end{border-top:1px solid var(--hair);background:#fff}.end .wrap{padding-top:22px;padding-bottom:26px;font-size:14px;color:var(--slate);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}.end a{color:inherit}
+.gone{margin:18px 0 0;padding:12px 16px;border-radius:10px;background:#FFF7E6;border:1px solid #F1D9A6;color:#6B4E16;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -472,7 +473,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));let m;
  if(!h){q='';renderCover();scrollTo(0,0);return;}
  if((m=h.match(/^v([1-4])$/))){q='';cat='';ch='';vonly=false;shown=PAGE;listScroll=0;renderIntro(byNo(m[1]));return;}
  if((m=h.match(/^v([1-4])-list$/))){renderIntro(byNo(m[1]),true);return;}
- const c=C.find(x=>x.id===h);if(!c){renderCover();return;}
+ const c=C.find(x=>x.id===h);if(!c){renderCover();scrollTo(0,0);if(/^[A-Z]{3}-K-\d{3}$/.test(h))$('#main').insertAdjacentHTML('afterbegin',`<p class="gone" role="status">${t('This company is no longer taking part in K-BUSINESS DAY 2026. Please choose another company from the catalog.')}</p>`);return;}
  if(cache[h]){renderCompany(cache[h]);return;}
  fetch('c/'+h+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>overlay(d)).then(d=>{cache[h]=d;if(location.hash.slice(1)===h)renderCompany(d);})
   .catch(()=>{$('#main').innerHTML=`<p class="empty">${t('This company page could not be loaded. Check your connection and reload.')}</p>`;});}

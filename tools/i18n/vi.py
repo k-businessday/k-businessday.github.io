@@ -126,6 +126,7 @@ UI = [
  "Đơn vị hỗ trợ",
  "22–23 tháng 12 năm 2026",
  "COEX, phòng hội nghị E, Seoul",
+ "Doanh nghiệp này không còn tham gia K-BUSINESS DAY 2026. Vui lòng chọn doanh nghiệp khác trong danh mục."
 ]
 GLOSS = [
  "Làm đẹp","Thiết bị y tế","Thực phẩm","Dệt may & thời trang","Đời sống","Nội thất","Văn phòng phẩm","Mẹ & bé",

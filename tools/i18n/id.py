@@ -126,6 +126,7 @@ UI = [
  "Didukung oleh",
  "22–23 Desember 2026",
  "COEX Conference Room E, Seoul",
+ "Perusahaan ini tidak lagi berpartisipasi dalam K-BUSINESS DAY 2026. Silakan pilih perusahaan lain dari katalog."
 ]
 GLOSS = [
  "Kecantikan","Alat kesehatan","Makanan","Tekstil & fesyen","Gaya hidup","Furnitur & interior","Alat tulis","Ibu & bayi",

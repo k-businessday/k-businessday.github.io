@@ -126,6 +126,7 @@ UI = [
  "Supported by",
  "22–23 December 2026",
  "COEX Conference Room E, Seoul",
+ "This company is no longer taking part in K-BUSINESS DAY 2026. Please choose another company from the catalog."
 ]
 GLOSS = [
  # chapters
