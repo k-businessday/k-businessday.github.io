@@ -27,6 +27,7 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out({ ok: false, error: 'bad request' }); }
   try {
     if (d.type === 'message') return out(message(d));
+    if (d.type === 'inquiry') return out(inquiry(d));
     if (d.type === 'track') return out(track(d));
     if (d.type === 'supplyCheck') return out(supplyCheck(d));
     if (d.type === 'supply') return out(supply(d));
@@ -87,7 +88,7 @@ function message(d) {
     `<h3 style="font-size:15px">Message (original)</h3><p>${html(b.text)}</p>` +
     (ko ? `<h3 style="font-size:15px">한국어 번역 (자동 번역, 참고용)</h3><p>${html(ko)}</p>` : '') +
     (en ? `<h3 style="font-size:15px">English (machine translation)</h3><p>${html(en)}</p>` : '') +
-    `<hr><p style="color:#666;font-size:12px">K-BUSINESS DAY 2026 · 22–23 December 2026 · COEX Conference E, Seoul</p>`;
+    `<hr><p style="color:#666;font-size:12px">K-BUSINESS DAY 2026 · 22–23 December 2026 · COEX Conference Room E, Seoul</p>`;
   const name = s['보내는 사람 이름'] || 'K-BUSINESS DAY 2026 Catalog';
   let result = 'sent';
   try {
@@ -95,11 +96,39 @@ function message(d) {
     else MailApp.sendEmail(Object.assign({ to: c['담당자 이메일'], subject, htmlBody: body, replyTo: b.email, name }, cc ? { cc } : {}));
     MailApp.sendEmail({ to: b.email, name, subject: `Your message to ${c['회사명']} – K-BUSINESS DAY 2026`,
       htmlBody: `<p>Dear ${html(b.name)},</p><p>Your message has been sent to <b>${html(c['회사명'])}</b>. The company will reply to this e-mail address.</p>` +
-                `<p>Meeting schedules for 22–23 December are arranged by the organizer.</p><hr><p>${html(b.text)}</p>` });
+                `<p>K-BUSINESS DAY 2026 Secretariat</p>` });
   } catch (err) { result = 'failed: ' + err; }
   cache.put(key, String(nb + 1), 3600); cache.put(day, String(nd + 1), 86400);
   sh(TAB.log).appendRow([new Date(), id, c['회사명'], c['담당 PCO'], b.name, b.company, b.country, b.email, b.wa, b.lang, b.text, en || b.text, ko, result]);
   return { ok: result === 'sent', error: result === 'sent' ? '' : 'send' };
+}
+
+/* ---------- 1-2. website Contact form → 사무국 ---------- */
+function inquiry(d) {
+  if (d.website) return { ok: true };
+  const b = { name: clip(d.name, 80), company: clip(d.company, 120), country: clip(d.country, 60),
+              email: clip(d.email, 120), topic: clip(d.topic, 60), text: clip(d.text, 3000), lang: clip(d.lang, 10) };
+  if (!b.name || !b.company || !okMail(b.email) || b.text.length < 5 || d.consent !== true) return { ok: false, error: 'missing' };
+  const cache = CacheService.getScriptCache(), key = 'b:' + b.email.toLowerCase(), day = 'day:' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
+  const nb = Number(cache.get(key) || 0), nd = Number(cache.get(day) || 0);
+  if (nb >= LIMIT_PER_BUYER_HOUR || nd >= LIMIT_PER_DAY) return { ok: false, error: 'limit' };
+  const s = settings();
+  let en = '', ko = '';
+  try { ko = LanguageApp.translate(b.text, '', 'ko'); en = LanguageApp.translate(b.text, '', 'en'); } catch (err) {}
+  const to = okMail(s['사무국 참조 메일']) ? s['사무국 참조 메일'] : 'info@globalfairs.co.kr';
+  let result = 'sent';
+  try {
+    MailApp.sendEmail({ to, replyTo: b.email, name: s['보내는 사람 이름'] || 'K-BUSINESS DAY 2026',
+      subject: `[K-BUSINESS DAY 2026] 사이트 문의: ${b.topic} – ${b.company}`,
+      htmlBody: `<p><b>이 메일에 답장하면 문의한 분에게 바로 전달됩니다.</b></p>` +
+        `<p>${html(b.name)} / ${html(b.company)} / ${html(b.country)}<br>${html(b.email)}<br>${html(b.topic)}</p>` +
+        `<h3 style="font-size:15px">문의 내용(원문)</h3><p>${html(b.text)}</p>` +
+        (ko ? `<h3 style="font-size:15px">한국어 번역 (자동 번역, 참고용)</h3><p>${html(ko)}</p>` : '') });
+  } catch (err) { result = 'failed: ' + err; }
+  cache.put(key, String(nb + 1), 3600); cache.put(day, String(nd + 1), 86400);
+  const safe = v => /^[=+\-@]/.test(v) ? "'" + v : v;
+  sh(TAB.log).appendRow([new Date(), 'SITE', '사무국 (' + b.topic + ')', '', b.name, b.company, b.country, b.email, '', b.lang, b.text, en, ko, result].map(v => typeof v === 'string' ? safe(v) : v));
+  return { ok: true };
 }
 
 /* ---------- 2. button clicks ---------- */
