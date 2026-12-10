@@ -35,7 +35,7 @@ UI = [
  "Video produk berasal dari YouTube masing-masing perusahaan dan diputar di halaman ini; tautan video lain membuka halaman perusahaan. Harga dibahas saat pertemuan dan tidak ditampilkan di sini.",
  "{n} video",
  "{n} video",
- "Foto menyusul",
+ "Foto tidak disediakan oleh perusahaan",
  "Logo menyusul",
  "Sesuai pengaturan perusahaan, video ini hanya dapat diputar di YouTube.",
  "Tonton di YouTube",

@@ -35,7 +35,7 @@ UI = [
  "Ürün videoları her şirketin YouTube kanalından gelir ve bu sayfada oynatılır; diğer video bağlantıları şirketin kendi sayfasını açar. Fiyatlar görüşmede konuşulur ve burada gösterilmez.",
  "{n} video",
  "{n} video",
- "Fotoğraf eklenecek",
+ "Şirket fotoğraf sağlamadı",
  "Logo eklenecek",
  "Şirketin ayarları gereği bu video yalnızca YouTube'da oynatılabilir.",
  "YouTube'da izle",

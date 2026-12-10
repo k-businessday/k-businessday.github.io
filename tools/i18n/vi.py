@@ -35,7 +35,7 @@ UI = [
  "Video sản phẩm lấy từ kênh YouTube của từng doanh nghiệp và phát ngay trên trang này; các liên kết video khác sẽ mở trang của doanh nghiệp. Giá cả được trao đổi tại buổi gặp và không hiển thị ở đây.",
  "{n} video",
  "{n} video",
- "Ảnh sẽ được bổ sung",
+ "Doanh nghiệp không cung cấp ảnh",
  "Logo sẽ được bổ sung",
  "Theo cài đặt của doanh nghiệp, video này chỉ phát được trên YouTube.",
  "Xem trên YouTube",
