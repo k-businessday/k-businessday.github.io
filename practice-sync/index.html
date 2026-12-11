@@ -235,13 +235,15 @@ function slotState(day,slot){const ms=mine().filter(m=>m.day===day&&m.slot===slo
  return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
 function markNoShow(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
  Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:false,result:null,byDesk:false});}
-function vPick(){const q=pick.q.trim().toLowerCase(),i=slotState(pick.day,pick.slot),cur=i.ms.map(m=>m.coNo);
+function pickResults(){const q=pick.q.trim().toLowerCase(),i=slotState(pick.day,pick.slot),cur=i.ms.map(m=>m.coNo);
  const hit=Object.keys(COMPANIES).filter(k=>!q||k.toLowerCase().includes(q)||COMPANIES[k].name.toLowerCase().includes(q)||COMPANIES[k].products.some(x=>x[1].toLowerCase().includes(q)));const cs=hit.slice(0,30);
+ return `<p class="sub" style="margin:10px 0 0">이 태블릿에 받아 둔 참가기업 ${Object.keys(COMPANIES).length}곳 중 ${hit.length}곳${hit.length>cs.length?` (앞 ${cs.length}곳만 표시)`:''}</p>
+ <div class="rlist" style="margin-top:8px">${cs.length?cs.map(k=>{const c=COMPANIES[k];return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div>${cur.includes(k)?`<span class="pill p-mute">이 시간에 이미 있음</span>`:`<button class="btn small" data-act="swapreg" data-id="${k}">이 기업으로 등록</button>`}</div>`;}).join(''):`<div class="note n-info">찾는 기업이 없습니다. 번호나 이름을 다시 확인해 주세요.</div>`}</div>`;}
+function vPick(){const i=slotState(pick.day,pick.slot);
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="기업 고르기"><h2><span>${i.kind==='empty'?'상담 추가':'다른 기업으로 상담'}<span class="en">${DAYS[pick.day]} · ${pick.slot}번 ${SLOT[pick.slot]}</span></span><button class="btn ghost small" data-act="swapx">닫기</button></h2>
  ${i.kind==='planned'?`<div class="note n-warn">등록하면 원래 잡혀 있던 상담(${esc(i.active.co)})은 "기업 불참"으로 기록됩니다.</div>`:''}
  <div class="field"><label for="k-q">기업 번호, 회사명, 제품명으로 찾기 <span class="en">Search</span></label><input type="text" id="k-q" data-bind="pick:q" value="${esc(pick.q)}" placeholder="예: FOD-K-001, Food, Tumbler" autocomplete="off"></div>
- <p class="sub" style="margin:10px 0 0">이 태블릿에 받아 둔 참가기업 ${Object.keys(COMPANIES).length}곳 중 ${hit.length}곳${hit.length>cs.length?` (앞 ${cs.length}곳만 표시)`:''}</p>
- <div class="rlist" style="margin-top:8px">${cs.length?cs.map(k=>{const c=COMPANIES[k];return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div>${cur.includes(k)?`<span class="pill p-mute">이 시간에 이미 있음</span>`:`<button class="btn small" data-act="swapreg" data-id="${k}">이 기업으로 등록</button>`}</div>`;}).join(''):`<div class="note n-info">찾는 기업이 없습니다. 번호나 이름을 다시 확인해 주세요.</div>`}</div></div></div>`;}
+ <div id="k-res">${pickResults()}</div></div></div>`;}
 function markDesk(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
  Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
 const $=id=>document.getElementById(id);
@@ -596,7 +598,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{
  const k=ev.target.dataset.bind;if(!k)return;const v=ev.target.value,p=k.split(':');
  if(p[0]==='setup'){setupForm[p[1]]=v;return;}
- if(p[0]==='pick'){pick.q=v;render();const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}return;}
+ if(p[0]==='pick'){pick.q=v;const el=$('k-res');if(el)el.innerHTML=pickResults();return;}
  if(p[0]==='desk'){desk[p[1]]=v;if(p[1]==='q'){keepScroll(render);const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}}return;}
  if(p[0]==='coopn'){const s=st();(s.coopNotes=s.coopNotes||{})[p[1]]=v;if(p[1]==='COOP_Other')s.coopOther=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();return;}
  if(p[0]==='added'){const a=(st().added||[]).find(x=>x.no===p[1]);if(a){a.name=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();}return;}
