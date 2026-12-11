@@ -287,7 +287,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 9 (12/11 23:30) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 10 (12/11 23:35) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -302,7 +302,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 9 (12/11 23:30) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 10 (12/11 23:35) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -365,7 +365,7 @@ function vMeet(){
  }
  h+=`<div id="pending">${pendingInner()}</div>`;
  h+=`<div class="field"><button class="btn big" data-act="submit">${s.submittedAt?'수정 내용 다시 제출':'제출'} <span class="en" style="color:inherit;opacity:.85">Submit</span></button></div>`;
- if(!s.submittedAt)h+=`<div class="field" style="margin-top:40px;text-align:right"><button class="btn ghost small" data-act="delmeet" data-id="${m.id}">${delArm===m.id?'정말 지우려면 한 번 더 누르세요':'기업 번호를 잘못 넣었습니다 · 이 상담 지우기'}</button></div>`;
+ if(!s.submittedAt)h+=`<div class="field" style="margin-top:48px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap"><span class="sub" style="margin:0">다른 기업을 잘못 골라 들어왔을 때만 씁니다.</span><button class="btn ghost small" data-act="delmeet" data-id="${m.id}">${delArm===m.id?'정말 지우려면 한 번 더 누르세요':'이 상담 지우기'}</button></div>`;
  return h;
 }
 function vProduct(m,s,p){
