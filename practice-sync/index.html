@@ -198,7 +198,7 @@ if(!(D&&D.buyer&&D.companies))D=null;
 if(D){BUYERS[D.buyer.no]={name:D.buyer.name,country:D.buyer.country,pco:D.buyer.pco,table:D.buyer.table||''};
  Object.keys(D.companies).forEach(k=>{const c=D.companies[k];COMPANIES[k]={name:c.name,ind:c.ind,products:c.products.map(p=>[p[0],p[1],[1,1,1,1]])};});}
 const BASE=[];
-const DAY=(()=>{const n=new Date();return n.getMonth()===11&&n.getDate()===23?2:1;})();/* 12/23이면 2일차, 그 밖에는 1일차 */
+const dayNow=()=>{const n=new Date();return n.getMonth()===11&&n.getDate()===23?2:1;};/* 12/23이면 2일차, 그 밖에는 1일차. 화면을 밤새 켜 두어도 맞도록 쓸 때마다 계산한다 */
 const p2=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes());};
 const fmtT=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${hm(t)}`;};
@@ -288,11 +288,11 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 13 (12/12 00:30) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 14 (12/12 00:50) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
- return `<h1>상담일지 <span class="en">Meeting log</span></h1><p class="sub">${esc(BUYERS[S.tablet].name)} · ${DAY}일차 · ${VENUE_KO} <span class="en">${VENUE_EN}</span></p>
+ return `<h1>상담일지 <span class="en">Meeting log</span></h1><p class="sub">${esc(BUYERS[S.tablet].name)} · ${dayNow()}일차 · ${VENUE_KO} <span class="en">${VENUE_EN}</span></p>
  <div class="field"><button class="btn big" data-act="newmeet">새 상담 입력 <span class="en" style="color:inherit;opacity:.85">New meeting</span></button></div>
  <p class="sub" style="margin-top:8px">상담이 시작되면 누르고, 참가기업 명찰의 관리번호를 넣습니다.</p>
  <div class="note ${wait?'n-warn':'n-info'}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px"><span style="flex:1;min-width:200px">아직 올리지 않은 상담 <b>${wait}건</b> <span class="en">Not uploaded yet</span></span><button class="btn" data-act="upload" ${uploading||!wait?'disabled style="opacity:.45"':''}>${uploading?'올리는 중…':'구글 드라이브에 올리기'} <span class="en" style="color:inherit;opacity:.85">Upload</span></button></div>
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 13 (12/12 00:30) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 14 (12/12 00:50) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -314,7 +314,7 @@ function pickResults(){const raw=pick.q.trim();
  const cs=hit.slice(0,8);
  if(!cs.length)return `<div class="note n-crit">명단에 없는 번호입니다. 명찰의 번호를 다시 확인해 주세요.</div>`;
  return `<p class="sub" style="margin:10px 0 0">${exact.length?'번호가 일치하는 기업입니다. 앞에 앉은 기업이 맞는지 확인해 주세요.':`${hit.length}곳이 검색되었습니다${hit.length>cs.length?` (앞 ${cs.length}곳만 표시)`:''}. 맞는 기업을 고르세요.`}</p>
- <div class="rlist" style="margin-top:8px">${cs.map(k=>{const c=COMPANIES[k],had=S.extra.some(e=>e.id===`${S.tablet}-${DAY}-${k}`);return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div><div class="mact"><button class="btn small" data-act="pickgo" data-id="${k}">${had?'오늘 입력한 상담 열기':'이 기업 상담 입력'}</button>${had?'':`<button class="btn ghost small" data-act="picknoshow" data-id="${k}">기업 불참 <span class="en">Company no-show</span></button>`}</div></div>`;}).join('')}</div>`;}
+ <div class="rlist" style="margin-top:8px">${cs.map(k=>{const c=COMPANIES[k],had=S.extra.some(e=>e.id===`${S.tablet}-${dayNow()}-${k}`);return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div><div class="mact"><button class="btn small" data-act="pickgo" data-id="${k}">${had?'오늘 입력한 상담 열기':'이 기업 상담 입력'}</button>${had?'':`<button class="btn ghost small" data-act="picknoshow" data-id="${k}">기업 불참 <span class="en">Company no-show</span></button>`}</div></div>`;}).join('')}</div>`;}
 function vPick(){
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="새 상담 입력"><h2><span>새 상담 입력<span class="en">New meeting</span></span><button class="btn ghost small" data-act="pickx">닫기</button></h2>
  <div class="field"><label for="k-q">참가기업 관리번호 <span class="en">Company no.</span></label><input class="num" type="text" id="k-q" data-bind="pick:q" value="${esc(pick.q)}" placeholder="예: FOD-K-001" autocomplete="off" autocapitalize="characters"></div>
@@ -539,11 +539,11 @@ document.addEventListener('click',ev=>{
   case 'redl':setupForm={buyer:S.tablet||'',code:S.interp||'',err:''};view={name:'setup',id:null};render();window.scrollTo(0,0);return;
   case 'newmeet':pick={q:''};render();{const el=$('k-q');if(el)el.focus();}return;
   case 'pickx':pick=null;render();return;
-  case 'pickgo':{if(!COMPANIES[id])return;const nid=`${S.tablet}-${DAY}-${id}`;
-   if(!S.extra.some(e=>e.id===nid)){S.extra.push({id:nid,buyerNo:S.tablet,coNo:id,day:DAY,startedAt:new Date().toISOString()});S.m[nid]=blankM(mkMeeting(nid,S.tablet,0,'번호 입력',id));}
+  case 'pickgo':{if(!COMPANIES[id])return;const nid=`${S.tablet}-${dayNow()}-${id}`;
+   if(!S.extra.some(e=>e.id===nid)){S.extra.push({id:nid,buyerNo:S.tablet,coNo:id,day:dayNow(),startedAt:new Date().toISOString()});S.m[nid]=blankM(mkMeeting(nid,S.tablet,0,'번호 입력',id));}
    save();pick=null;view={name:'meet',id:nid};issues=[];render();window.scrollTo(0,0);return;}
-  case 'picknoshow':{if(!COMPANIES[id])return;const nid=`${S.tablet}-${DAY}-${id}`;if(S.extra.some(e=>e.id===nid)){toast('오늘 이미 입력한 기업입니다. 목록에서 열어 고쳐 주세요');return;}
-   const now=new Date().toISOString();S.extra.push({id:nid,buyerNo:S.tablet,coNo:id,day:DAY,startedAt:now});S.m[nid]=Object.assign(blankM(mkMeeting(nid,S.tablet,0,'번호 입력',id)),{status:'STATUS_CompanyNoShow',submittedAt:now,sent:false});
+  case 'picknoshow':{if(!COMPANIES[id])return;const nid=`${S.tablet}-${dayNow()}-${id}`;if(S.extra.some(e=>e.id===nid)){toast('오늘 이미 입력한 기업입니다. 목록에서 열어 고쳐 주세요');return;}
+   const now=new Date().toISOString();S.extra.push({id:nid,buyerNo:S.tablet,coNo:id,day:dayNow(),startedAt:now});S.m[nid]=Object.assign(blankM(mkMeeting(nid,S.tablet,0,'번호 입력',id)),{status:'STATUS_CompanyNoShow',submittedAt:now,sent:false});
    save();pick=null;view={name:'list',id:null};render();toast(COMPANIES[id].name+': 기업 불참으로 기록했습니다');return;}
   case 'delmeet':{const x=S.m[id];if(!x||x.submittedAt)return;if(hasContent(x)&&delArm!==id){delArm=id;render();return;}
    S.extra=S.extra.filter(e=>e.id!==id);delete S.m[id];delArm=null;save();render();toast('삭제했습니다');return;}
