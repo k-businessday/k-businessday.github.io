@@ -288,7 +288,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 11 (12/11 23:45) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 12 (12/11 23:50) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 11 (12/11 23:45) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 12 (12/11 23:50) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -314,7 +314,7 @@ function pickResults(){const raw=pick.q.trim();
  const cs=hit.slice(0,8);
  if(!cs.length)return `<div class="note n-crit">명단에 없는 번호입니다. 명찰의 번호를 다시 확인해 주세요.</div>`;
  return `<p class="sub" style="margin:10px 0 0">${exact.length?'번호가 일치하는 기업입니다. 앞에 앉은 기업이 맞는지 확인해 주세요.':`${hit.length}곳이 검색되었습니다${hit.length>cs.length?` (앞 ${cs.length}곳만 표시)`:''}. 맞는 기업을 고르세요.`}</p>
- <div class="rlist" style="margin-top:8px">${cs.map(k=>{const c=COMPANIES[k],had=S.extra.some(e=>e.id===`${S.tablet}-${DAY}-${k}`);return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div><div class="mact"><button class="btn small" data-act="pickgo" data-id="${k}">${had?'오늘 입력한 상담 열기':'이 기업 상담 입력'}</button>${had?'':`<button class="btn ghost small" data-act="picknoshow" data-id="${k}">오지 않음 · 기업 불참 기록</button>`}</div></div>`;}).join('')}</div>`;}
+ <div class="rlist" style="margin-top:8px">${cs.map(k=>{const c=COMPANIES[k],had=S.extra.some(e=>e.id===`${S.tablet}-${DAY}-${k}`);return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div><div class="mact"><button class="btn small" data-act="pickgo" data-id="${k}">${had?'오늘 입력한 상담 열기':'이 기업 상담 입력'}</button>${had?'':`<button class="btn ghost small" data-act="picknoshow" data-id="${k}">기업 불참 <span class="en">Company no-show</span></button>`}</div></div>`;}).join('')}</div>`;}
 function vPick(){
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="새 상담 입력"><h2><span>새 상담 입력<span class="en">New meeting</span></span><button class="btn ghost small" data-act="pickx">닫기</button></h2>
  <div class="field"><label for="k-q">참가기업 관리번호 <span class="en">Company no.</span></label><input class="num" type="text" id="k-q" data-bind="pick:q" value="${esc(pick.q)}" placeholder="예: FOD-K-001" autocomplete="off" autocapitalize="characters"></div>
