@@ -219,18 +219,29 @@ function blankM(m){const lines={};m.products.forEach(p=>lines[p.no]={discussed:m
 function blank(){const o={tablet:D?D.buyer.no:null,extra:[],m:{}};BASE.forEach(m=>o.m[m.id]=blankM(m));return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.m){BASE.forEach(m=>{if(!j.m[m.id])j.m[m.id]=blankM(m);});return j;}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-let S=load();S.tablet=D?D.buyer.no:null;S.extra=[];let view={name:S.tablet?'list':'setup',id:null};let draft=null;let confirmBox=null;let issues=[];let offline=false;
+let S=load();S.tablet=D?D.buyer.no:null;S.extra=(S.extra||[]).filter(e=>e.buyerNo===S.tablet&&COMPANIES[e.coNo]&&S.m[e.id]);let pick=null;let view={name:S.tablet?'list':'setup',id:null};let draft=null;let confirmBox=null;let issues=[];let offline=false;
 let busy=false,uploading=false;let zoom=null;let simDue=false;let setupForm={buyer:'',code:'',err:''};let desk={pco:null,ok:false,code:'',buyer:null,pick:null,q:'',err:''};
 /* 기업이 등록한 제품(보통 2개)만 처음에 보여 주고, 통역원이 상담 중에 추가한 제품(S.m[id].added)을 뒤에 붙인다. 상담 1건에 제품은 모두 3개까지. */
 const MAX_PRODUCTS=3;
 function withAdded(m){if(!m.base)m.base=m.products;const s=S.m[m.id];m.products=m.base.concat(((s&&s.added)||[]).map(a=>({no:a.no,name:a.name,src:'현장 추가 제품',ind:m.ind,added:true})));return m;}
-const ALL=()=>BASE.concat(S.extra.map(e=>mkMeeting(e.id,e.buyerNo,e.slot,e.mode,e.coNo))).map(withAdded);
+const ALL=()=>BASE.concat(S.extra.map(e=>Object.assign(mkMeeting(e.id,e.buyerNo,e.slot,e.mode,e.coNo),{day:e.day===2?2:1,extra:true}))).map(withAdded);
 const mine=()=>ALL().filter(m=>m.buyerNo===S.tablet).sort((a,b)=>a.slot-b.slot||a.id.length-b.id.length||a.id.localeCompare(b.id));
 const hasContent=s=>s.requests.length>0||(s.added||[]).length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.usd||l.note);
 function slotInfo(buyerNo,slot){const ms=ALL().filter(m=>m.buyerNo===buyerNo&&m.slot===slot).sort((a,b)=>a.id.length-b.id.length||a.id.localeCompare(b.id));
  if(!ms.length)return {kind:'empty',ms};const a=ms[ms.length-1],s=S.m[a.id];
  return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
 const coBusy=(coNo,slot)=>ALL().some(m=>m.slot===slot&&m.coNo===coNo&&!(S.m[m.id].submittedAt&&S.m[m.id].status!=='STATUS_Held'));
+function slotState(day,slot){const ms=mine().filter(m=>m.day===day&&m.slot===slot);if(!ms.length)return {kind:'empty',ms};const a=ms[ms.length-1],s=S.m[a.id];
+ return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
+function markNoShow(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
+ Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:false,result:null,byDesk:false});}
+function vPick(){const q=pick.q.trim().toLowerCase(),i=slotState(pick.day,pick.slot),cur=i.ms.map(m=>m.coNo);
+ const hit=Object.keys(COMPANIES).filter(k=>!q||k.toLowerCase().includes(q)||COMPANIES[k].name.toLowerCase().includes(q)||COMPANIES[k].products.some(x=>x[1].toLowerCase().includes(q)));const cs=hit.slice(0,30);
+ return `<div class="ovl"><div class="sheet" role="dialog" aria-label="기업 고르기"><h2><span>${i.kind==='empty'?'상담 추가':'다른 기업으로 상담'}<span class="en">${DAYS[pick.day]} · ${pick.slot}번 ${SLOT[pick.slot]}</span></span><button class="btn ghost small" data-act="swapx">닫기</button></h2>
+ ${i.kind==='planned'?`<div class="note n-warn">등록하면 원래 잡혀 있던 상담(${esc(i.active.co)})은 "기업 불참"으로 기록됩니다.</div>`:''}
+ <div class="field"><label for="k-q">기업 번호, 회사명, 제품명으로 찾기 <span class="en">Search</span></label><input type="text" id="k-q" data-bind="pick:q" value="${esc(pick.q)}" placeholder="예: FOD-K-001, Food, Tumbler" autocomplete="off"></div>
+ <p class="sub" style="margin:10px 0 0">이 태블릿에 받아 둔 참가기업 ${Object.keys(COMPANIES).length}곳 중 ${hit.length}곳${hit.length>cs.length?` (앞 ${cs.length}곳만 표시)`:''}</p>
+ <div class="rlist" style="margin-top:8px">${cs.length?cs.map(k=>{const c=COMPANIES[k];return `<div class="rcard"><div><b style="font-family:var(--font-latin)">${esc(c.name)}</b><p>${k} · ${esc(c.ind)}</p><p>등록 제품: ${esc(c.products.map(x=>x[1]).join(', '))}</p></div>${cur.includes(k)?`<span class="pill p-mute">이 시간에 이미 있음</span>`:`<button class="btn small" data-act="swapreg" data-id="${k}">이 기업으로 등록</button>`}</div>`;}).join(''):`<div class="note n-info">찾는 기업이 없습니다. 번호나 이름을 다시 확인해 주세요.</div>`}</div></div></div>`;}
 function markDesk(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
  Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
 const $=id=>document.getElementById(id);
@@ -274,7 +285,7 @@ function render(){
  $('top').innerHTML=back+left+`<div class="grow"></div>${sync}${q}`;
  $('main').innerHTML=({setup:vSetup,list:vList,meet:vMeet,result:vResult,desk:vDesk})[view.name]();
  drawDue();
- $('overlay').innerHTML=draft?vDraft():confirmBox?vConfirm():(zoom&&view.name==='meet')?vZoom():'';
+ $('overlay').innerHTML=pick?vPick():draft?vDraft():confirmBox?vConfirm():(zoom&&view.name==='meet')?vZoom():'';
 }
 function vSetup(){
  return `<h1>데이터 받기 <span class="en">Download data</span></h1><p class="sub">태블릿 스티커의 바이어 번호와 통역원 이름을 입력하면, 이 바이어의 정보와 이틀 치 상담 시간표, 참가기업 명단을 구글 드라이브에서 받아 이 태블릿에 저장합니다. 받은 뒤에는 인터넷이 끊겨도 상담일지를 쓸 수 있습니다.</p>
@@ -292,11 +303,11 @@ function vList(){
  <div class="note ${wait?'n-warn':'n-info'}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">아직 올리지 않은 상담 <b>${wait}건</b> <span class="en">Not uploaded yet</span></span><button class="btn" data-act="upload" ${uploading||!wait?'disabled style="opacity:.45"':''}>${uploading?'올리는 중…':'구글 드라이브에 올리기'} <span class="en" style="color:inherit;opacity:.85">Upload</span></button></div>
  <div class="seg" style="margin-top:16px">${[1,2].map(d=>`<button class="chip" aria-pressed="${dayView===d}" data-act="day" data-val="${d}">${DAYS[d]}</button>`).join('')}</div>
  <div class="summary"><div class="tile"><b>${ms.length}</b><span>이날 상담</span></div><div class="tile"><b>${done}</b><span>제출 완료</span></div><div class="tile"><b>${ms.length-done}</b><span>미제출</span></div></div>
- <div class="mlist">`+ms.map(m=>{const s=S.m[m.id];const cls=s.submittedAt?(s.sent?'done':'wait'):'';
+ <div class="mlist">`+[1,2,3,4,5,6,7,8].map(n=>{const g=ms.filter(m=>m.slot===n);if(!g.length)return `<div class="mcard"><div class="slot">${SLOT[n].split('–')[0]}<small>${n}번 · 비어 있음</small></div><div class="who"><b style="color:var(--muted)">잡힌 상담 없음</b><span>이 시간에 상담이 생기면 기업을 골라 추가합니다</span></div><div class="mact"><button class="btn ghost small" data-act="swap" data-id="${n}">상담 추가</button></div></div>`;return g.map(m=>{const s=S.m[m.id];const last=g[g.length-1]===m,held=s.submittedAt&&s.status==='STATUS_Held',mid=!s.submittedAt&&hasContent(s);const cls=s.submittedAt?(s.sent?'done':'wait'):'';
   const pill=s.byDesk?`<span class="pill p-crit">기업 불참 · 매칭데스크 처리</span>`:s.submittedAt?(s.sent?`<span class="pill p-good">올림</span>`:`<span class="pill p-warn">제출함 · 올리지 않음</span>`):hasContent(s)?`<span class="pill p-warn">입력 중 · 미제출</span>`:`<span class="pill p-mute">미제출</span>`;
   return `<div class="mcard ${cls}"><div class="slot">${m.time.split('–')[0]}<small>${m.slot}번 · ${m.mode}</small></div>
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.id)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
-   <div class="mact">${s.seen?'':`<span class="pill p-warn">새 상담</span>`}${pill}${s.byDesk?'':`<button class="btn small" data-act="open" data-id="${m.id}">${s.submittedAt?'수정':hasContent(s)?'이어서 입력':'입력'}</button>`}</div></div>`;}).join('')+`</div>
+   <div class="mact">${s.seen?'':`<span class="pill p-warn">새 상담</span>`}${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">${s.submittedAt?'수정':hasContent(s)?'이어서 입력':'입력'}</button>${last&&!held&&!mid?`<button class="btn ghost small" data-act="swap" data-id="${m.slot}">다른 기업으로 상담</button>`:''}${m.extra&&!s.submittedAt&&!mid?`<button class="btn ghost small" data-act="swapdel" data-id="${m.id}">등록 취소</button>`:''}</div></div>`;}).join('');}).join('')+`</div>
  <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span>
   <button class="btn ghost small" data-act="simdue">${simDue?'종료 알림 미리 보기 끄기':'종료 5분 전 알림 미리 보기'}</button>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
@@ -517,6 +528,13 @@ document.addEventListener('click',ev=>{
   case 'open':S.m[id].seen=true;save();view={name:'meet',id};issues=[];render();window.scrollTo(0,0);return;
   case 'setupok':download();return;
   case 'upload':uploadAll();return;
+  case 'swap':pick={day:dayView,slot:+id,q:''};render();{const el=$('k-q');if(el)el.focus();}return;
+  case 'swapx':pick=null;keepScroll(render);return;
+  case 'swapdel':S.extra=S.extra.filter(e=>e.id!==id);delete S.m[id];save();keepScroll(render);toast('등록을 취소했습니다');return;
+  case 'swapreg':{const i=slotState(pick.day,pick.slot);if(i.kind==='held'||i.kind==='busy'){toast('이 시간은 바꿀 수 없습니다');pick=null;render();return;}
+   const base=`${S.tablet}-${pick.day}-${pick.slot}`;let nid=base,mode='현장 매칭';
+   if(i.kind!=='empty'){if(i.kind==='planned')markNoShow(i.active);let r=1;nid=base+'-R';while(S.m[nid]){r++;nid=base+'-R'+r;}mode='노쇼 대체';}
+   S.extra.push({id:nid,buyerNo:S.tablet,slot:pick.slot,day:pick.day,mode,coNo:id});S.m[nid]=blankM(mkMeeting(nid,S.tablet,pick.slot,mode,id));save();pick=null;keepScroll(render);toast('등록했습니다: '+nid);return;}
   case 'day':dayView=+v;render();return;
   case 'redl':setupForm={buyer:S.tablet||'',code:S.interp||'',err:''};view={name:'setup',id:null};render();window.scrollTo(0,0);return;
   case 'tabletreset':setupForm={buyer:'',code:'',err:''};view={name:'setup',id:null};render();window.scrollTo(0,0);return;
@@ -578,6 +596,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{
  const k=ev.target.dataset.bind;if(!k)return;const v=ev.target.value,p=k.split(':');
  if(p[0]==='setup'){setupForm[p[1]]=v;return;}
+ if(p[0]==='pick'){pick.q=v;render();const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}return;}
  if(p[0]==='desk'){desk[p[1]]=v;if(p[1]==='q'){keepScroll(render);const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}}return;}
  if(p[0]==='coopn'){const s=st();(s.coopNotes=s.coopNotes||{})[p[1]]=v;if(p[1]==='COOP_Other')s.coopOther=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();return;}
  if(p[0]==='added'){const a=(st().added||[]).find(x=>x.no===p[1]);if(a){a.name=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();}return;}
