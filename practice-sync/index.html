@@ -307,7 +307,7 @@ function vList(){
  <div class="summary"><div class="tile"><b>${ms.length}</b><span>이날 상담</span></div><div class="tile"><b>${done}</b><span>제출 완료</span></div><div class="tile"><b>${ms.length-done}</b><span>미제출</span></div></div>
  <div class="mlist">`+[1,2,3,4,5,6,7,8].map(n=>{const g=ms.filter(m=>m.slot===n);if(!g.length)return `<div class="mcard"><div class="slot">${SLOT[n].split('–')[0]}<small>${n}번 · 비어 있음</small></div><div class="who"><b style="color:var(--muted)">잡힌 상담 없음</b><span>이 시간에 상담이 생기면 기업을 골라 추가합니다</span></div><div class="mact"><button class="btn ghost small" data-act="swap" data-id="${n}">상담 추가</button></div></div>`;return g.map(m=>{const s=S.m[m.id];const last=g[g.length-1]===m,held=s.submittedAt&&s.status==='STATUS_Held',mid=!s.submittedAt&&hasContent(s);const cls=s.submittedAt?(s.sent?'done':'wait'):'';
   const pill=s.byDesk?`<span class="pill p-crit">기업 불참 · 매칭데스크 처리</span>`:s.submittedAt?(s.sent?`<span class="pill p-good">올림</span>`:`<span class="pill p-warn">제출함 · 올리지 않음</span>`):hasContent(s)?`<span class="pill p-warn">입력 중 · 미제출</span>`:`<span class="pill p-mute">미제출</span>`;
-  return `<div class="mcard ${cls}"><div class="slot">${m.time.split('–')[0]}<small>${m.slot}번 · ${m.mode}</small></div>
+  return `<div class="mcard ${cls}"${last?'':' style="opacity:.55"'}><div class="slot">${m.time.split('–')[0]}<small>${m.slot}번 · ${last?m.mode:'다른 기업으로 대체됨'}</small></div>
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.id)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${s.seen?'':`<span class="pill p-warn">새 상담</span>`}${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">${s.submittedAt?'수정':hasContent(s)?'이어서 입력':'입력'}</button>${last&&!held&&!mid?`<button class="btn ghost small" data-act="swap" data-id="${m.slot}">다른 기업으로 상담</button>`:''}${m.extra&&!s.submittedAt&&!mid?`<button class="btn ghost small" data-act="swapdel" data-id="${m.id}">등록 취소</button>`:''}</div></div>`;}).join('');}).join('')+`</div>
  <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span>
@@ -536,7 +536,7 @@ document.addEventListener('click',ev=>{
   case 'swapreg':{const i=slotState(pick.day,pick.slot);if(i.kind==='held'||i.kind==='busy'){toast('이 시간은 바꿀 수 없습니다');pick=null;render();return;}
    const base=`${S.tablet}-${pick.day}-${pick.slot}`;let nid=base,mode='현장 매칭';
    if(i.kind!=='empty'){if(i.kind==='planned')markNoShow(i.active);let r=1;nid=base+'-R';while(S.m[nid]){r++;nid=base+'-R'+r;}mode='노쇼 대체';}
-   S.extra.push({id:nid,buyerNo:S.tablet,slot:pick.slot,day:pick.day,mode,coNo:id});S.m[nid]=blankM(mkMeeting(nid,S.tablet,pick.slot,mode,id));save();pick=null;keepScroll(render);toast('등록했습니다: '+nid);return;}
+   S.extra.push({id:nid,buyerNo:S.tablet,slot:pick.slot,day:pick.day,mode,coNo:id});S.m[nid]=blankM(mkMeeting(nid,S.tablet,pick.slot,mode,id));save();pick=null;view={name:'meet',id:nid};issues=[];render();window.scrollTo(0,0);toast(COMPANIES[id].name+' 상담을 열었습니다. 내용을 입력해 주세요');return;}
   case 'day':dayView=+v;render();return;
   case 'redl':setupForm={buyer:S.tablet||'',code:S.interp||'',err:''};view={name:'setup',id:null};render();window.scrollTo(0,0);return;
   case 'tabletreset':setupForm={buyer:'',code:'',err:''};view={name:'setup',id:null};render();window.scrollTo(0,0);return;
