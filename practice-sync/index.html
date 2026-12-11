@@ -224,7 +224,7 @@ function tidy(){const keep=S.extra.filter(e=>{const x=S.m[e.id],c=COMPANIES[e.co
 function blank(){const o={tablet:D?D.buyer.no:null,extra:[],m:{}};BASE.forEach(m=>o.m[m.id]=blankM(m));return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.m){BASE.forEach(m=>{if(!j.m[m.id])j.m[m.id]=blankM(m);});return j;}}catch(e){}return blank();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-let S=load();S.tablet=D?D.buyer.no:null;S.extra=(S.extra||[]).filter(e=>e.buyerNo===S.tablet&&COMPANIES[e.coNo]&&S.m[e.id]);let pick=null,delArm=null,busy=false,uploading=false;setTimeout(()=>{tidy();save();render();},0);let view={name:S.tablet?'list':'setup',id:null};let draft=null;let confirmBox=null;let issues=[];let offline=false;
+let S=load();S.tablet=D?D.buyer.no:null;if(D&&!S.interp)S.interp=D.interp||'';if(D&&!S.interp){setTimeout(()=>{view={name:'setup',id:null};setupForm.buyer=D.buyer.no;setupForm.err='통역원 이름이 저장되어 있지 않습니다. 이름을 넣고 데이터를 다시 받아 주세요. 입력한 상담은 그대로 남습니다.';render();},0);}S.extra=(S.extra||[]).filter(e=>e.buyerNo===S.tablet&&COMPANIES[e.coNo]&&S.m[e.id]);let pick=null,delArm=null,busy=false,uploading=false;setTimeout(()=>{tidy();save();render();},0);let view={name:S.tablet?'list':'setup',id:null};let draft=null;let confirmBox=null;let issues=[];let offline=false;
 let zoom=null;let simDue=false;let setupForm={buyer:'',code:'',err:''};let desk={pco:null,ok:false,code:'',buyer:null,pick:null,q:'',err:''};
 /* 기업이 등록한 제품(보통 2개)만 처음에 보여 주고, 통역원이 상담 중에 추가한 제품(S.m[id].added)을 뒤에 붙인다. 상담 1건에 제품은 모두 3개까지. */
 const MAX_PRODUCTS=3;
@@ -288,7 +288,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 12 (12/11 23:50) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 13 (12/12 00:30) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 12 (12/11 23:50) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 13 (12/12 00:30) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -514,7 +514,7 @@ async function download(){
  busy=true;setupForm.err='';render();
  try{const j=await post({action:'fetch',buyerNo:b,interpreter:n});if(!j.ok)throw new Error(j.error||'받지 못했습니다.');
   const now=new Date();
-  localStorage.setItem(DKEY,JSON.stringify({buyer:j.buyer,companies:j.companies,fetchedAt:`${now.getMonth()+1}/${now.getDate()} ${hm(now)}`}));
+  localStorage.setItem(DKEY,JSON.stringify({buyer:j.buyer,companies:j.companies,interp:n,fetchedAt:`${now.getMonth()+1}/${now.getDate()} ${hm(now)}`}));
   S.interp=n;S.tablet=b;save();location.reload();}
  catch(e){busy=false;setupForm.err=/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'인터넷에 연결되지 않아 받지 못했습니다. 연결을 확인하고 다시 눌러 주세요.':String(e.message||e);render();}}
 async function uploadAll(){
