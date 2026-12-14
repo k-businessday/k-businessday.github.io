@@ -288,14 +288,14 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 화면입니다. 행사 당일에 쓰는 화면과 순서가 같습니다. 여기에 입력한 내용은 실제로 저장되지 않고, 몇 번이든 다시 할 수 있습니다.<br><br>연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 22 (12/15 08:45) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 23 (12/15 08:50) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
  return `<h1>상담일지 <span class="en">Meeting log</span></h1><p class="sub">${esc(BUYERS[S.tablet].name)} · ${dayNow()}일차 · ${VENUE_KO} <span class="en">${VENUE_EN}</span></p>
  <div class="field"><button class="btn big" data-act="newmeet">새 상담 입력 <span class="en" style="color:inherit;opacity:.85">New meeting</span></button></div>
  <p class="sub" style="margin-top:8px">상담이 시작되면 누르고, 참가기업 명찰의 관리번호를 넣습니다.</p>
- <div class="note ${wait?'n-warn':'n-info'}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px"><span style="flex:1;min-width:200px">아직 올리지 않은 상담 <b>${wait}건</b> <span class="en">Not uploaded yet</span></span><button class="btn" data-act="upload" ${uploading||!wait?'disabled style="opacity:.45"':''}>${uploading?'올리는 중…':'구글 드라이브에 올리기'} <span class="en" style="color:inherit;opacity:.85">Upload</span></button></div>
+ <div class="note ${wait?'n-warn':'n-info'}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px"><span style="flex:1;min-width:200px">아직 올리지 않은 상담 <b>${wait}건</b> <span class="en">Not uploaded yet</span></span><button class="btn" data-act="upload" ${uploading||!wait?'disabled style="opacity:.45"':''}>${uploading?'업로드 중…':'저장 & 업로드'} <span class="en" style="color:inherit;opacity:.85">Save & upload</span></button></div>
  <h2 style="margin-top:28px">입력한 상담 ${ms.length}건 <span class="en">제출 ${done}건 · Entered meetings</span></h2>
  <div class="mlist">`+(ms.length?ms.map(m=>{const s=S.m[m.id];const cls=s.submittedAt?(s.sent?'done':'wait'):'';
   const pill=s.submittedAt?(s.sent?`<span class="pill p-good">올림</span>`:`<span class="pill p-warn">제출함 · 올리지 않음</span>`):`<span class="pill p-mute">제출 전</span>`;
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 22 (12/15 08:45) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 23 (12/15 08:50) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -541,7 +541,7 @@ async function uploadAll(){
   try{const j=await post(Object.assign({action:'save',buyerNo:S.tablet,interpreter:S.interp||''},valuesOnly(sheetPayload(m,s))));if(!j.ok)throw new Error(j.error||'저장 실패');
    if(s.submittedAt===at){s.sent=true;s.result=SERVER.compute(m,s);s.savedAt=j.receivedAt||'';}ok++;save();}
   catch(e){fail++;why=/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'인터넷 연결을 확인해 주세요':String(e.message||e);}}
- uploading=false;render();toast(fail?`${ok}건 올림, ${fail}건은 올리지 못했습니다 (${why}). 다시 눌러 주세요.${bak?' 비상용 파일은 다운로드 폴더에 저장했습니다':''}`:`${ok}건을 올렸습니다 (연습용이라 구글에는 저장되지 않습니다)${bak?' · 비상용 파일도 다운로드 폴더에 저장했습니다':''}`);}
+ uploading=false;render();toast(fail?`${ok}건 올림, ${fail}건은 올리지 못했습니다 (${why}). 다시 눌러 주세요.${bak?' 태블릿에는 파일로 저장했습니다':''}`:`${ok}건을 업로드했습니다 (연습용이라 실제로 올라가지는 않습니다)${bak?' · 태블릿에도 파일로 저장했습니다':''}`);}
 function flush(){return;ALL().forEach(m=>{const s=S.m[m.id];if(SAVE_URL){if(s.submittedAt&&!s.sent)flushReal(m,s);return;}if(s.submittedAt&&!s.sent)setTimeout(()=>{if(offline||!s.submittedAt)return;s.sent=true;s.result=SERVER.compute(m,s);save();render();},900);});}
 
 /* ---------- 동작 ---------- */
@@ -616,7 +616,7 @@ document.addEventListener('click',ev=>{
   case 'cedit':confirmBox=null;render();return;
   case 'cok':if(s.status!=='STATUS_Held'){(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];m.base.forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));s.requests=[];s.coop=[];s.coopNotes={};s.coopOther='';s.memo='';}
    s.submittedAt=new Date().toISOString();s.sent=false;s.result=null;confirmBox=null;issues=[];save();view={name:'list',id:null};render();window.scrollTo(0,0);
-   toast('이 태블릿에 저장했습니다. "구글 드라이브에 올리기"를 누르면 올라갑니다');return;
+   toast('제출했습니다. 목록에서 "저장 & 업로드"를 눌러 주세요');return;
  }
  save();keepScroll(render);
 });
