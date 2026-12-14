@@ -288,7 +288,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 19 (12/15 07:40) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 20 (12/15 07:45) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 19 (12/15 07:40) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터</span><span class="pill p-mute">화면 버전 20 (12/15 07:45) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -361,7 +361,7 @@ function vMeet(){
    `<div class="field"><button class="btn ghost" data-act="addreq" data-id="COMMON">+ 공통 요청 추가 <span class="en">Add request</span></button></div></section>`;
   h+=`<section class="sec"><h2>희망 거래 형태<span class="en">Preferred type of business</span></h2><p class="sub">바이어가 이 기업과 원하는 거래 형태를 모두 고릅니다. 고른 항목마다 간단한 내용을 적을 수 있습니다. 언급이 없으면 비워 둡니다.</p>${chips(C.COOP,s.coop,'coop')}
    ${C.COOP.filter(o=>s.coop.includes(o[0])).map(o=>{const need=o[0]==='COOP_Other';return `<div class="field"><label for="cn-${o[0]}">${esc(o[1])}${need?'<span class="req">필수</span>':''} <span class="en">${need?'Describe in one line':'Note (optional)'}</span></label><input type="text" id="cn-${o[0]}" data-bind="coopn:${o[0]}" value="${esc(coopNote(s,o[0]))}" placeholder="${esc(COOP_HINT[o[0]]||'간단히 적어 주세요')}"></div>`;}).join('')}</section>`;
-  h+=`<section class="sec"><h2>그 밖의 메모<span class="en">Other notes (optional)</span></h2><p class="sub">선택 항목과 금액 메모에 담지 못한 내용이 있을 때만 적습니다. 없으면 비워 둡니다.</p>
+  h+=`<section class="sec"><h2>그 밖의 메모<span class="en">Other notes (optional)</span></h2><p class="sub">위에서 적지 못한 내용이 있을 때만 적습니다. 금액을 정하지 않은 제품의 결제·거래 조건도 여기에 적습니다. 없으면 비워 둡니다.</p>
    <textarea id="f-memo" data-bind="memo" placeholder="예: 바이어가 내년 3월 방한 예정">${esc(s.memo)}</textarea></section>`;
  }
  h+=`<div id="pending">${pendingInner()}</div>`;
@@ -379,8 +379,8 @@ function vProduct(m,s,p){
    <div class="usdrow"><span class="usdmark">US$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"></div>
    ${q?`<p class="usdecho">US$ ${fmt(q)}</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
   if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건 <span class="en">Basis and conditions of this amount (optional)</span></label>
-   <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 1회 주문 금액이면 "1회 주문"이라고 적습니다. 예: 주문 물량, 가격 조건, 인증 필요</p>
-   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 1회 주문 / 단가 인하가 조건">${esc(l.note||'')}</textarea></div>`;
+   <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 결제 조건, 최소 주문 수량, 시범 주문, 사양·포장 변경 같은 거래 조건을 여기에 적습니다. 1회 주문 금액이면 "1회 주문"이라고 적습니다.</p>
+   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 50% 선불, 50% 후불 / 시범 주문 300개 / 1회 주문">${esc(l.note||'')}</textarea></div>`;
   h+=`<div class="field"><span class="flabel">예상 시기 <span class="en">Expected timing</span></span>${chips(C.TIMING,l.timing,'timing','s4',`data-id="${p.no}"`)}</div>
    <div class="field"><span class="flabel">이 제품의 요청 <span class="en">Requests for this product</span></span>
    ${reqs.length?`<div class="rlist">${reqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:`<p class="sub" style="margin:0">샘플, 견적, 제품 정보, 인증·서류 등 이 제품에 대한 요청이 나오면 바로 추가합니다.</p>`}
