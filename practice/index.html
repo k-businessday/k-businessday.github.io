@@ -148,7 +148,7 @@ tfoot td{font-weight:600;border-bottom:0}
 /* ---------- 선택지 (구글 시트 Codes 탭에서 내려받을 값. 시제품은 페이지에 넣어 둠) ---------- */
 const C={
  STATUS:[['STATUS_Held','상담 진행','Held'],['STATUS_BuyerNoShow','바이어 불참','Buyer no-show'],['STATUS_CompanyNoShow','기업 불참','Company no-show'],['STATUS_Cancelled','취소','Cancelled']],
- REQ:[['REQ_Sample','샘플','Sample'],['REQ_Quotation','견적','Quotation'],['REQ_ProductSpecs','제품 정보','Product specifications'],['REQ_CertDocs','인증·서류','Certification or documents'],['REQ_TradeTerms','관심 거래 조건','Trade terms of interest'],['REQ_OEM','OEM·ODM·PB·맞춤 제작','OEM, ODM, private label or customization'],['REQ_TrialOrder','시범 주문','Trial order'],['REQ_FactoryVisit','공장·기업 방문','Factory or company visit'],['REQ_FollowUp','후속 미팅·통화','Follow-up meeting or call'],['REQ_Other','기타','Other']],
+ REQ:[['REQ_Sample','샘플','Sample'],['REQ_Quotation','견적','Quotation'],['REQ_ProductSpecs','제품 정보','Product specifications'],['REQ_CertDocs','인증·서류','Certification or documents'],['REQ_TradeTerms','관심 거래 조건','Trade terms of interest'],['REQ_OEM','맞춤 제작','Customization'],['REQ_TrialOrder','시범 주문','Trial order'],['REQ_FactoryVisit','공장·기업 방문','Factory or company visit'],['REQ_FollowUp','후속 미팅·통화','Follow-up meeting or call'],['REQ_Other','기타','Other']],
  REQDIR:[['REQDIR_B2C','바이어 → 기업','Buyer → Company'],['REQDIR_C2B','기업 → 바이어','Company → Buyer']],
  QUOTE:[['QUOTE_Formal','정식 견적','Formal'],['QUOTE_Indicative','참고 가격 범위','Indicative range']],
  SPEC:{FOD:[['SPEC_FOD_Ingredients','성분표·원재료(알레르기 포함)','Ingredients & raw materials'],['SPEC_FOD_Nutrition','영양성분','Nutrition facts'],['SPEC_FOD_ShelfLife','유통기한·보관','Shelf life & storage'],['SPEC_FOD_Process','제조 공정','Manufacturing process'],['SPEC_FOD_Packaging','포장 규격','Packaging specifications'],['SPEC_FOD_Other','기타','Other']],
@@ -288,7 +288,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 화면입니다. 행사 당일에 쓰는 화면과 순서가 같습니다. 여기에 입력한 내용은 실제로 저장되지 않고, 몇 번이든 다시 할 수 있습니다.<br><br>연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 16 (12/15 06:45) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 17 (12/15 07:30) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 16 (12/15 06:45) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 17 (12/15 07:30) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -390,7 +390,7 @@ function vProduct(m,s,p){
 }
 function reqTarget(m,r){if(r.product==='ALL')return '전체 제품';if(r.product==='COMMON'||!r.product)return '공통';const p=m.products.find(x=>x.no===r.product);return p?p.name:'';}
 /* 12/9: 요청 입력을 유형 → 내용 한 줄로 줄였다. 세부 선택, 누가 요청했나, 대응 버튼, 발송 기한, 후속 미팅 방법·날짜, 방문 예정 월은 없앴다. */
-const NOTE_HINT={REQ_Sample:'예: 5박스 무상, 2주 안에 보내기로 함',REQ_Quotation:'예: 정식 견적서, 1주 안에 보내기로 함',REQ_ProductSpecs:'예: 사양서와 사용설명서, 그 자리에서 전달',REQ_CertDocs:'예: CE 인증서 사본, 1주 안에 보내기로 함',REQ_TradeTerms:'예: 최소 주문 수량과 결제 조건 문의, 기업 검토 중',REQ_OEM:'예: 바이어 브랜드로 생산 가능하다고 답함',REQ_TrialOrder:'예: 기업이 300벌 시범 주문 제안, 바이어 검토 중',REQ_FactoryVisit:'예: 바이어가 내년 3월 방문 희망, 기업 수락',REQ_FollowUp:'예: 1월 12일 화상 미팅 하기로 함',REQ_Other:'예: 베트남 독점 요청, 최소 구매 조건 미정, 기업 검토 중'};
+const NOTE_HINT={REQ_Sample:'예: 5박스 무상, 2주 안에 보내기로 함',REQ_Quotation:'예: 정식 견적서, 1주 안에 보내기로 함',REQ_ProductSpecs:'예: 사양서와 사용설명서, 그 자리에서 전달',REQ_CertDocs:'예: CE 인증서 사본, 1주 안에 보내기로 함',REQ_TradeTerms:'예: 최소 주문 수량과 결제 조건 문의, 기업 검토 중',REQ_OEM:'예: 용량·포장 변경 가능 여부 문의, 기업 검토 중',REQ_TrialOrder:'예: 기업이 300벌 시범 주문 제안, 바이어 검토 중',REQ_FactoryVisit:'예: 바이어가 내년 3월 방문 희망, 기업 수락',REQ_FollowUp:'예: 1월 12일 화상 미팅 하기로 함',REQ_Other:'예: 베트남 독점 요청, 최소 구매 조건 미정, 기업 검토 중'};
 function reqNote(r){return (r.note||[r.sampleNote&&'샘플: '+r.sampleNote,r.detailName,r.otherNote,r.respNote].filter(Boolean).join(', ')||'').trim();}
 /* 희망 거래 형태: 고른 항목마다 한 줄 메모(s.coopNotes). 기타만 필수. */
 const COOP_HINT={COOP_Import:'예: 자사 매장 30곳에서 판매 예정',COOP_Distributor:'예: 베트남 전역 총판 희망',COOP_Agency:'예: 수수료 방식의 중개 희망',COOP_OEMODM:'예: 바이어 브랜드로 생산 희망',COOP_JointDev:'예: 현지용 신제품 공동 개발 제안',COOP_Other:'한 줄로 적어 주세요 / Describe in one line'};
