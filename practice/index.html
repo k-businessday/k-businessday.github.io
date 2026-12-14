@@ -288,7 +288,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 화면입니다. 행사 당일에 쓰는 화면과 순서가 같습니다. 여기에 입력한 내용은 실제로 저장되지 않고, 몇 번이든 다시 할 수 있습니다.<br><br>연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 20 (12/15 07:45) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 21 (12/15 08:00) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -303,7 +303,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 20 (12/15 07:45) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 21 (12/15 08:00) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -374,14 +374,14 @@ function vProduct(m,s,p){
  let h=`<div class="pcard ${l.discussed?'on':''}"><div class="phead">${p.added?'':`<button class="thumb" data-act="zoom" data-id="${p.no}" aria-label="제품 사진 크게 보기">${thumb(p)}</button>`}<div class="pname">${p.added?`<input type="text" id="pn-${p.no}" data-bind="added:${p.no}:name" value="${esc(p.name)}" placeholder="제품 이름 / Product name" autocomplete="off" style="width:100%">`:esc(p.name)}<small>${p.no} · ${p.src}</small></div>
   ${p.added?`<button class="btn ghost small" data-act="delprod" data-id="${p.no}">삭제</button>`:`<button class="toggle" data-act="disc" data-id="${p.no}" aria-pressed="${l.discussed}">${l.discussed?'선택됨':'제품 선택'}</button>`}</div>`;
  if(l.discussed){
-  h+=`<div class="field"><label for="u-${p.no}">상담 금액 (연간, USD) <span class="en">Deal amount discussed (per year, USD)</span></label>
-   <p class="sub" style="margin:-2px 0 10px">이 제품의 <b>연간 예상 거래 금액</b>을 미국 달러로 적습니다. 1회 주문만 언급되면 그 금액을 적고 아래 칸에 "1회 주문"이라고 씁니다. 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The expected annual deal amount for this product, in US dollars. If only a one-time order was mentioned, enter that amount and write "one-time order" below. Leave blank if no amount was mentioned.</span></p>
+  h+=`<div class="field"><label for="u-${p.no}">상담 금액 (USD) <span class="en">Deal amount discussed (USD)</span></label>
+   <p class="sub" style="margin:-2px 0 10px">바이어가 이 제품을 구입한다면 살 것으로 예상하는 금액을 미국 달러로 적습니다. <b>들은 금액을 그대로 적고, 1년 치로 바꿔 계산하지 않습니다.</b> 그 금액을 어느 기간에 걸쳐 살지는 아래 "예상 구매 기간"에서 고릅니다. 금액에 대한 언급이 없으면 비워 둡니다.<br><span class="en">The amount the buyer expects to purchase, in US dollars. Enter it as stated; do not convert it to a yearly figure. Leave blank if no amount was mentioned.</span></p>
    <div class="usdrow"><span class="usdmark">US$</span><input class="num" type="text" inputmode="decimal" id="u-${p.no}" data-bind="line:${p.no}:usd" value="${esc(l.usd)}" placeholder="예: 150000" autocomplete="off"></div>
    ${q?`<p class="usdecho">US$ ${fmt(q)}</p>`:''}${l.usd&&q===null?`<div class="note n-crit">숫자만 입력합니다. 만, 천 같은 글자나 통화 기호는 넣지 않습니다. 예: 150000</div>`:''}</div>`;
   if(q)h+=`<div class="field"><label for="n-${p.no}">이 금액의 근거·조건 <span class="en">Basis and conditions of this amount (optional)</span></label>
-   <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 결제 조건, 최소 주문 수량, 시범 주문, 사양·포장 변경 같은 거래 조건을 여기에 적습니다. 1회 주문 금액이면 "1회 주문"이라고 적습니다.</p>
-   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 50% 선불, 50% 후불 / 시범 주문 300개 / 1회 주문">${esc(l.note||'')}</textarea></div>`;
-  h+=`<div class="field"><span class="flabel">예상 시기 <span class="en">Expected timing</span></span>${chips(C.TIMING,l.timing,'timing','s4',`data-id="${p.no}"`)}</div>
+   <p class="sub" style="margin:-2px 0 10px">적을 내용이 있을 때만 짧게 적습니다. 결제 조건, 최소 주문 수량, 시범 주문, 사양·포장 변경 같은 거래 조건을 여기에 적습니다.</p>
+   <textarea id="n-${p.no}" data-bind="line:${p.no}:note" style="min-height:80px" placeholder="예: 50% 선불, 50% 후불 / 시범 주문 300개">${esc(l.note||'')}</textarea></div>`;
+  h+=`<div class="field"><span class="flabel">예상 구매 기간 <span class="en">Expected purchase period</span></span>${chips(C.TIMING,l.timing,'timing','s4',`data-id="${p.no}"`)}</div>
    <div class="field"><span class="flabel">이 제품의 요청 <span class="en">Requests for this product</span></span>
    ${reqs.length?`<div class="rlist">${reqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:`<p class="sub" style="margin:0">샘플, 견적, 제품 정보, 인증·서류 등 이 제품에 대한 요청이 나오면 바로 추가합니다.</p>`}
    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="addreq" data-id="${p.no}">+ 이 제품의 요청 추가</button></div></div>`;
@@ -422,7 +422,7 @@ function vConfirm(){
  const m=mt(),s=st(),held=s.status==='STATUS_Held';let body='';
  if(!held)body=`<p>상담이 진행되지 않아 입력을 마칩니다. 입력해 둔 금액과 요청이 있으면 지워집니다. 제출할까요?</p>`;
  else{const r=SERVER.compute(m,s);
-  body=`<p class="sub" style="margin-bottom:8px">상담 금액(연간) <span class="en">Deal amount discussed (per year)</span></p>`+(r.rows.length?`<ul>${r.rows.map(x=>`<li><b style="font-family:var(--font-latin)">${esc(x.name)}</b>: USD ${fmt(x.usd)}</li>`).join('')}</ul>${r.rows.length>1?`<p><b>합계 USD ${fmt(r.total)}</b></p>`:''}`:`<p>입력한 금액이 없습니다.</p>`)+
+  body=`<p class="sub" style="margin-bottom:8px">상담 금액 <span class="en">Deal amount discussed</span></p>`+(r.rows.length?`<ul>${r.rows.map(x=>`<li><b style="font-family:var(--font-latin)">${esc(x.name)}</b>: USD ${fmt(x.usd)}</li>`).join('')}</ul>${r.rows.length>1?`<p><b>합계 USD ${fmt(r.total)}</b></p>`:''}`:`<p>입력한 금액이 없습니다.</p>`)+
    `<p>${s.requests.length?`요청 ${s.requests.length}건`:'요청 0건입니다. 요청 없이 제출합니다.'}</p>`;
   if(confirmBox.large)body+=`<div class="note n-warn">평소보다 큰 금액입니다. 자릿수를 확인하세요.<br><span class="en" style="color:inherit">This amount is much larger than usual. Please check the number of digits.</span></div>`;}
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="제출 확인" style="max-width:560px"><h2>입력한 내용을 확인해 주세요<span class="en">Please check your entry</span></h2>${body}
@@ -449,7 +449,7 @@ function sheetTabs(m,s){const pad=n=>String(n).padStart(2,'0');
  /* 열: [시트 열 이름, 한국어 설명, 신규 열 여부, 뜻 열을 함께 저장할지] */
  const c1=[['ConsultationID','상담 번호'],['MatchMode','매칭 방식',0,1],['BuyerNo','바이어 번호'],['CompanyNo','기업 번호',0,1],['MeetingStatus','진행 상태',0,1],['CoopDirection','희망 거래 형태',0,1],['CoopOtherText','거래 형태별 내용'],['Memo','그 밖의 메모'],['SubmittedAt','제출 시각'],['StartedAt','입력 시작 시각']];
  const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?coopText(s):''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):''),cell(m.startedAt?fmtT(m.startedAt):'')]];
- const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 시기',0,1]];
+ const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 구매 기간',0,1]];
  const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.usd)?num(l.usd):'';
   return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.added?'PRODSRC_OnSite':p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
  const c3=[['RequestID','요청 번호'],['LineID','제품 줄 번호',0,1],['Scope','범위'],['ReqType','요청 유형',0,1],['Direction','누가 요청(공통 요청만)',0,1],['ResponseNote','내용 한 줄']];
