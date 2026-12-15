@@ -289,7 +289,7 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 화면입니다. 행사 당일에 쓰는 화면과 순서가 같습니다. 여기에 입력한 내용은 실제로 저장되지 않고, 몇 번이든 다시 할 수 있습니다.<br><br>연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 34 (12/15 09:55) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 35 (12/15 10:05) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -304,7 +304,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 34 (12/15 09:55) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 35 (12/15 10:05) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -511,19 +511,19 @@ function flushReal(m,s){if(sending.has(m.id))return;sending.add(m.id);const at=s
 const PRACTICE_BUYERS=[{"no": "PRA-A1-001", "pco": "PREMIEREANT", "country": "Vietnam", "name": "PRACTICE Trading Co.", "person": "Practice Buyer A", "i1": "김연습", "i2": "이연습", "table": "T-01"}, {"no": "PRA-A2-002", "pco": "WISE-ON", "country": "United States", "name": "PRACTICE Beauty Inc.", "person": "Practice Buyer B", "i1": "박연습", "i2": "박연습", "table": "T-02"}, {"no": "PRA-A1-003", "pco": "PREMIEREANT", "country": "United Arab Emirates", "name": "PRACTICE General LLC", "person": "Practice Buyer C", "i1": "최연습", "i2": "최연습", "table": "T-03"}];
 const PRACTICE_COMPANIES={"FOD-K-001": {"name": "SAMPLE Food Co. A", "ind": "FOD", "products": [["P1", "Kimchi Seasoning Sauce"], ["P2", "Instant Rice Cake"]]}, "BEA-K-001": {"name": "SAMPLE Beauty Co. B", "ind": "BEA", "products": [["P1", "Hydrating Face Mask"], ["P2", "Sun Cream SPF50"]]}, "MED-K-001": {"name": "SAMPLE Medical Co. C", "ind": "MED", "products": [["P1", "Digital Thermometer"], ["P2", "Blood Pressure Monitor"]]}, "LIF-K-001": {"name": "SAMPLE Living Co. D", "ind": "LIF", "products": [["P1", "Stainless Tumbler"], ["P2", "Silicone Kitchen Set"]]}, "TEX-K-001": {"name": "SAMPLE Apparel Co. E", "ind": "TEX", "products": [["P1", "Knit Scarf"], ["P2", "Down Jacket"]]}, "BAB-K-001": {"name": "SAMPLE Baby Co. F", "ind": "BAB", "products": [["P1", "Organic Baby Wipes"], ["P2", "Baby Lotion"]]}, "STA-K-001": {"name": "SAMPLE Stationery Co. G", "ind": "STA", "products": [["P1", "Gel Pen Set"], ["P2", "Sticky Note Pack"]]}, "TEX-K-002": {"name": "SAMPLE Fabric Co. H", "ind": "TEX", "products": [["P1", "Polyester Knit Fabric"], ["P2", "Cotton Blend Yarn"]]}, "FUR-K-001": {"name": "SAMPLE Furniture Co. I", "ind": "FUR", "products": [["P1", "Ergonomic Office Chair"], ["P2", "Modular Sofa Set"]]}};
 function post(body){const nz=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
- return new Promise(res=>setTimeout(()=>{const b=PRACTICE_BUYERS.find(x=>nz(x.no)===nz(body.buyerNo)&&nz(body.interpreter)&&(nz(x.i1)===nz(body.interpreter)||nz(x.i2)===nz(body.interpreter)));
+ return new Promise(res=>setTimeout(()=>{const nb=x=>nz(x).replace(/[-_.]/g,'');const b=PRACTICE_BUYERS.find(x=>nb(x.no)===nb(body.buyerNo)&&nz(body.interpreter)&&(nz(x.i1)===nz(body.interpreter)||nz(x.i2)===nz(body.interpreter)));
   if(!b){res({ok:false,error:'바이어 번호 또는 통역원 이름이 맞지 않습니다. 아래 연습용 값을 그대로 넣어 주세요.'});return;}
   if(body.action==='fetch')res({ok:true,buyer:{no:b.no,pco:b.pco,country:b.country,name:b.name,person:b.person,table:b.table},companies:PRACTICE_COMPANIES});
   else res({ok:true,id:body.id,receivedAt:''});},500));}
 async function download(){
- const b=setupForm.buyer.trim().toUpperCase(),n=setupForm.code.trim();
+ const b=setupForm.buyer.trim().toUpperCase().replace(/[\s_.]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,''),n=setupForm.code.trim();
  if(!b||!n){setupForm.err='바이어 번호와 통역원 이름을 모두 입력해 주세요.';render();return;}
  if(D&&D.buyer.no!==b&&Object.keys(S.m).some(k=>S.m[k].submittedAt&&!S.m[k].sent)){setupForm.err='이 태블릿에 아직 올리지 않은 상담이 있습니다. 먼저 올린 뒤에 다른 바이어의 데이터를 받아 주세요.';render();return;}
  busy=true;setupForm.err='';render();
  try{const j=await post({action:'fetch',buyerNo:b,interpreter:n});if(!j.ok)throw new Error(j.error||'받지 못했습니다.');
   const now=new Date();
   localStorage.setItem(DKEY,JSON.stringify({buyer:j.buyer,companies:j.companies,interp:n,fetchedAt:`${now.getMonth()+1}/${now.getDate()} ${hm(now)}`}));
-  S.interp=n;S.tablet=b;save();location.reload();}
+  S.interp=n;S.tablet=j.buyer.no;save();location.reload();}
  catch(e){busy=false;setupForm.err=/Failed to fetch|NetworkError|Load failed/i.test(String(e))?'인터넷에 연결되지 않아 받지 못했습니다. 연결을 확인하고 다시 눌러 주세요.':String(e.message||e);render();}}
 function backupFile(){
  try{const ms=mine();if(!ms.length)return '';const q=v=>{const t=String(v==null?'':v);return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
