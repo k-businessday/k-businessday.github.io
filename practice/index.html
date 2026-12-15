@@ -11,7 +11,7 @@
 <style>
 :root{
   /* layout: one centred column for a tablet; summary strip on top, large touch targets, Korean first with small English beneath */
-  --paper:#eef2f6; --card:#ffffff; --ink:#15233b; --muted:#5b6a80; --hint:#6f7d92; --line:#d3dbe5;
+  --paper:#eef2f6; --card:#ffffff; --ink:#15233b; --muted:#5b6a80; --hint:#808da0; --line:#d3dbe5;
   --accent:#0b5cad; --accent-ink:#ffffff; --accent-soft:#e2eefb;
   --good:#1c7c4a; --good-soft:#e1f3e8; --warn:#9a5b00; --warn-soft:#fdf0d5; --crit:#b3261e; --crit-soft:#fbe4e2;
   --font-body:"IBM Plex Sans KR","IBM Plex Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -22,7 +22,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --paper:#0e1622; --card:#172233; --ink:#e8eef6; --muted:#9aa9bd; --hint:#7d8ca1; --line:#2c3b50;
+    --paper:#0e1622; --card:#172233; --ink:#e8eef6; --muted:#9aa9bd; --hint:#6a788d; --line:#2c3b50;
     --accent:#6eb1f5; --accent-ink:#08213d; --accent-soft:#1c3552;
     --good:#6fd39b; --good-soft:#163526; --warn:#f0bd62; --warn-soft:#3a2c10; --crit:#ff9a92; --crit-soft:#40201d;
     --bar:#1b2a42; --bar-ink:#eef2f6;
@@ -30,7 +30,7 @@
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --paper:#0e1622; --card:#172233; --ink:#e8eef6; --muted:#9aa9bd; --hint:#7d8ca1; --line:#2c3b50;
+  --paper:#0e1622; --card:#172233; --ink:#e8eef6; --muted:#9aa9bd; --hint:#6a788d; --line:#2c3b50;
   --accent:#6eb1f5; --accent-ink:#08213d; --accent-soft:#1c3552;
   --good:#6fd39b; --good-soft:#163526; --warn:#f0bd62; --warn-soft:#3a2c10; --crit:#ff9a92; --crit-soft:#40201d;
     --bar:#1b2a42; --bar-ink:#eef2f6;
@@ -65,8 +65,8 @@ h1{font-size:22px;margin:20px 0 4px;font-weight:600;text-wrap:balance}
 h2{font-size:18px;margin:0 0 12px;font-weight:600}
 .en{font-family:var(--font-latin);font-size:.76em;color:var(--muted);font-weight:400}
 h2 .en{margin-left:8px}
-.sub .en{color:inherit}
-.sub{color:var(--hint);font-size:15px;margin:0 0 16px}
+.sub .en{color:inherit;font-size:.9em}
+.sub{color:var(--hint);font-size:13px;margin:0 0 16px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:16px}
 .summary{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 .tile{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
@@ -289,11 +289,11 @@ function vSetup(){
   <div class="field"><label for="s-code">통역원 이름 <span class="en">Interpreter name</span></label><input type="text" id="s-code" data-bind="setup:code" value="${esc(setupForm.code)}" placeholder="이름" autocomplete="off"></div>
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 화면입니다. 행사 당일에 쓰는 화면과 순서가 같습니다. 여기에 입력한 내용은 실제로 저장되지 않고, 몇 번이든 다시 할 수 있습니다.<br><br>연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 33 (12/15 09:40) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 34 (12/15 09:55) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
- return `<h1>상담일지 <span class="en">Meeting log</span></h1><p class="sub">${esc(BUYERS[S.tablet].name)} · ${dayNow()}일차</p>
+ return `<h1>상담일지 <span class="en">Meeting log</span></h1><p class="sub">${dayNow()}일차</p>
  <div class="field"><button class="btn big" data-act="newmeet">새 상담 입력 <span class="en" style="color:inherit;opacity:.85">New meeting</span></button></div>
  <p class="sub" style="margin-top:8px">상담이 시작되면 누르고, 참가기업 명찰의 관리번호를 넣습니다.</p>
  <div class="note ${wait?'n-warn':'n-info'}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px"><span style="flex:1;min-width:200px">아직 올리지 않은 상담 <b>${wait}건</b> <span class="en">Not uploaded yet</span></span><button class="btn" data-act="upload" ${uploading||!wait?'disabled style="opacity:.45"':''}>${uploading?'업로드 중…':'저장 & 업로드'} <span class="en" style="color:inherit;opacity:.85">Save & upload</span></button></div>
@@ -304,7 +304,7 @@ function vList(){
    <div class="who"><b>${esc(m.co)}</b><span>${esc(m.coNo)} · ${esc(m.products.map(p=>p.name).join(', '))}</span></div>
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참가기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 33 (12/15 09:40) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 34 (12/15 09:55) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
