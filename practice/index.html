@@ -220,7 +220,7 @@ const SERVER={
 /* ---------- 상태 ---------- */
 const KEY='kbd-practice-entry-offline-v1';
 function blankM(m){const lines={};m.products.forEach(p=>lines[p.no]={discussed:m.products.length===1,timing:'TIMING_Undecided',usd:'',note:''});
- return {status:'STATUS_Held',lines,added:[],requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
+ return {status:'STATUS_Held',lines,added:[],requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',mou:'',submittedAt:null,sent:false,result:null,byDesk:false,seen:true};}
 function tidy(){const keep=S.extra.filter(e=>{const x=S.m[e.id],c=COMPANIES[e.coNo];return x&&(x.submittedAt||hasContent(x)||(x.coop||[]).length>0||(c&&c.products.length>1&&Object.values(x.lines).some(l=>l.discussed)));});S.extra.forEach(e=>{if(!keep.includes(e))delete S.m[e.id];});S.extra=keep;}
 function blank(){const o={tablet:D?D.buyer.no:null,extra:[],m:{}};BASE.forEach(m=>o.m[m.id]=blankM(m));return o;}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.m){BASE.forEach(m=>{if(!j.m[m.id])j.m[m.id]=blankM(m);});return j;}}catch(e){}return blank();}
@@ -232,13 +232,13 @@ const MAX_PRODUCTS=3;
 function withAdded(m){if(!m.base)m.base=m.products;const s=S.m[m.id];m.products=m.base.concat(((s&&s.added)||[]).map(a=>({no:a.no,name:a.name,src:'현장 추가 제품',ind:m.ind,added:true})));return m;}
 const ALL=()=>S.extra.map(e=>Object.assign(mkMeeting(e.id,e.buyerNo,0,'번호 입력',e.coNo),{day:e.day,startedAt:e.startedAt,time:hm(e.startedAt)})).map(withAdded);
 const mine=()=>ALL().filter(m=>m.buyerNo===S.tablet).sort((a,b)=>String(a.startedAt).localeCompare(String(b.startedAt)));
-const hasContent=s=>s.requests.length>0||(s.added||[]).length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.usd||l.note);
+const hasContent=s=>!!String(s.mou||'').trim()||s.requests.length>0||(s.added||[]).length>0||s.memo.trim()!==''||Object.values(s.lines).some(l=>l.usd||l.note);
 function slotInfo(buyerNo,slot){const ms=ALL().filter(m=>m.buyerNo===buyerNo&&m.slot===slot).sort((a,b)=>a.id.length-b.id.length||a.id.localeCompare(b.id));
  if(!ms.length)return {kind:'empty',ms};const a=ms[ms.length-1],s=S.m[a.id];
  return {kind:s.submittedAt?(s.status==='STATUS_Held'?'held':'noshow'):(hasContent(s)?'busy':'planned'),active:a,ms};}
 const coBusy=(coNo,slot)=>ALL().some(m=>m.slot===slot&&m.coNo===coNo&&!(S.m[m.id].submittedAt&&S.m[m.id].status!=='STATUS_Held'));
 function markDesk(m){const s=S.m[m.id];(s.added||[]).forEach(a=>delete s.lines[a.no]);s.added=[];(m.base||m.products).forEach(p=>Object.assign(s.lines[p.no],{usd:'',note:''}));
- Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
+ Object.assign(s,{status:'STATUS_CompanyNoShow',requests:[],coop:[],coopNotes:{},coopOther:'',memo:'',mou:'',submittedAt:new Date().toISOString(),sent:true,result:null,byDesk:true});}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const t=String(v||'').replace(/,/g,'').trim();return /^\d+(\.\d{1,2})?$/.test(t)?parseFloat(t):null;};
@@ -290,7 +290,7 @@ function vSetup(){
   <div class="field"><button class="btn big" data-act="setupok" ${busy?'disabled':''}>${busy?'받는 중…':'데이터 받기'} <span class="en" style="color:inherit;opacity:.85">Download</span></button></div>
   <div class="note n-info">연습용 화면입니다. 행사 당일에 쓰는 화면과 순서가 같습니다. 여기에 입력한 내용은 실제로 저장되지 않고, 몇 번이든 다시 할 수 있습니다.<br><br>연습용 값 (가상 데이터)<br>PRA-A1-001 · 김연습 또는 이연습<br>PRA-A2-002 · 박연습<br>PRA-A1-003 · 최연습</div></section>
  <div class="proto"><a class="btn ghost small" style="text-decoration:none" href="../practice-guide/">사용 안내 보기 <span class="en">Guide</span></a><a class="btn ghost small" style="text-decoration:none" href="../practice-guide/kbd2026-meeting-log-guide.pptx" download="K-BUSINESS DAY 2026 상담일지 사용 안내.pptx">안내 슬라이드 내려받기 (PPT)</a></div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 39 (12/15 23:55) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 40 (12/16 11:55) · 번호 입력 방식</span>${D?`<button class="btn ghost small" data-act="back">← 돌아가기</button>`:''}</div>`;
 }
 function vList(){
  const ms=mine(),wait=ms.filter(m=>S.m[m.id].submittedAt&&!S.m[m.id].sent).length,done=ms.filter(m=>S.m[m.id].submittedAt).length;
@@ -306,7 +306,7 @@ function vList(){
    <div class="mact">${pill}${s.submittedAt&&s.status!=='STATUS_Held'?`<span class="pill p-crit">${lab(C.STATUS,s.status)}</span>`:''}<button class="btn small" data-act="open" data-id="${m.id}">열기</button></div></div>`;}).join(''):`<div class="note n-info" style="margin-top:0">아직 입력한 상담이 없습니다.</div>`)+`</div>
  <div class="note n-info" style="margin-top:24px">이 태블릿에 받은 데이터: 바이어 ${esc(D.buyer.no)} · 통역원 ${esc(S.interp||'')} · 참여기업 ${Object.keys(COMPANIES).length}곳 · 받은 시각 ${esc(D.fetchedAt||'')}</div>
  <div class="proto"><a class="btn ghost small" style="text-decoration:none" href="../practice-guide/">사용 안내 보기 <span class="en">Guide</span></a><a class="btn ghost small" style="text-decoration:none" href="../practice-guide/kbd2026-meeting-log-guide.pptx" download="K-BUSINESS DAY 2026 상담일지 사용 안내.pptx">안내 슬라이드 내려받기 (PPT)</a></div>
- <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 39 (12/15 23:55) · 번호 입력 방식</span>
+ <div class="proto"><span class="pill p-mute">연습용 · 가상 데이터 · 실제로 저장되지 않음</span><span class="pill p-mute">화면 버전 40 (12/16 11:55) · 번호 입력 방식</span>
   <button class="btn ghost small" data-act="redl">데이터 다시 받기</button>
   <button class="btn ghost small" data-act="reset">입력한 내용 모두 지우기</button></div>`;
 }
@@ -358,6 +358,7 @@ function vMeet(){
   ${held?'':`<div class="note n-info">상담이 진행되지 않아 입력을 마칩니다. 아래 제출만 누르면 됩니다.<br><span class="en">The meeting was not held. Entry is complete.</span></div>`}</section>`;
  if(held){
   h+=`<section class="sec"><h2>제품<span class="en">Products</span></h2><p class="sub">상담에서 다루는 제품을 선택하고, 상담에서 언급되는 금액과 요청을 입력합니다. 순서는 상관없고, 입력한 내용은 바로 저장됩니다.</p>`+m.products.map(p=>vProduct(m,s,p)).join('')+(m.products.length<MAX_PRODUCTS?`<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="addprod">+ 다른 제품 추가 <span class="en">Add another product</span></button></div><p class="sub" style="margin:8px 0 0">위에 없는 제품을 상담했을 때만 추가합니다. 제품 이름만 적으면 됩니다.</p>`:'')+`</section>`;
+  h+=`<section class="sec"><h2>MOU 금액 (USD)<span class="en">MOU amount (USD, optional)</span></h2><p class="sub">바이어와 참여기업이 MOU를 맺기로 한 금액을 미국 달러로 적습니다. 상담 한 건에 한 번만 적습니다. 위 상담 금액 안에 포함되는 금액이므로 상담 금액 합계보다 클 수 없습니다. MOU 이야기가 없었으면 비워 둡니다.<br><span class="en">The amount the buyer and the seller agreed to put in an MOU. It is part of the deal amount above. Leave blank if no MOU was discussed.</span></p><div class="usdrow"><span class="usdmark">US$</span><input class="num" type="text" inputmode="decimal" id="f-mou" data-bind="mou" value="${esc(s.mou||'')}" placeholder="예: 50000" autocomplete="off"></div><div id="mou-msg">${mouMsg(m,s)}</div></section>`;
   const creqs=s.requests.map((r,i)=>[r,i]).filter(x=>x[0].product==='COMMON'||!x[0].product);
   h+=`<section class="sec"><h2>공통 요청<span class="en">Requests not tied to a product</span></h2><p class="sub">특정 제품과 무관한 요청입니다: 공장·기업 방문, 후속 미팅·통화, 기타. 없으면 비워 둡니다.</p>`+
    (creqs.length?`<div class="rlist">${creqs.map(x=>vReqCard(m,x[0],x[1])).join('')}</div>`:'')+
@@ -427,6 +428,7 @@ function vConfirm(){
  if(!held)body=`<p>상담이 진행되지 않아 입력을 마칩니다. 입력해 둔 금액과 요청이 있으면 지워집니다. 제출할까요?</p>`;
  else{const r=SERVER.compute(m,s);
   body=`<p class="sub" style="margin-bottom:8px">상담 금액 <span class="en">Deal amount discussed</span></p>`+(r.rows.length?`<ul>${r.rows.map(x=>`<li><b style="font-family:var(--font-latin)">${esc(x.name)}</b>: USD ${fmt(x.usd)}</li>`).join('')}</ul>${r.rows.length>1?`<p><b>합계 USD ${fmt(r.total)}</b></p>`:''}`:`<p>입력한 금액이 없습니다.</p>`)+
+   (num(s.mou)?`<p><b>MOU 금액 USD ${fmt(num(s.mou))}</b> <span class="en">MOU amount</span></p>`:'')+
    `<p>${s.requests.length?`요청 ${s.requests.length}건`:'요청 0건입니다. 요청 없이 제출합니다.'}</p>`;
   if(confirmBox.large)body+=`<div class="note n-warn">평소보다 큰 금액입니다. 자릿수를 확인하세요.<br><span class="en" style="color:inherit">This amount is much larger than usual. Please check the number of digits.</span></div>`;}
  return `<div class="ovl"><div class="sheet" role="dialog" aria-label="제출 확인" style="max-width:560px"><h2>입력한 내용을 확인해 주세요<span class="en">Please check your entry</span></h2>${body}
@@ -451,8 +453,8 @@ function sheetTabs(m,s){const pad=n=>String(n).padStart(2,'0');
  const mode={'사전 매칭':'MATCHMODE_Pre','현장 매칭':'MATCHMODE_Walkin','노쇼 대체':'MATCHMODE_Replacement'}[m.mode]||'MATCHMODE_Entry';
  const cell=(v,k)=>({v:v==null?'':v,k:k||''}),short=t=>t.replace(/ ?\(.*\)$/,'');
  /* 열: [시트 열 이름, 한국어 설명, 신규 열 여부, 뜻 열을 함께 저장할지] */
- const c1=[['ConsultationID','상담 번호'],['MatchMode','매칭 방식',0,1],['BuyerNo','바이어 번호'],['CompanyNo','기업 번호',0,1],['MeetingStatus','진행 상태',0,1],['CoopDirection','희망 거래 형태',0,1],['CoopOtherText','거래 형태별 내용'],['Memo','그 밖의 메모'],['SubmittedAt','제출 시각'],['StartedAt','입력 시작 시각']];
- const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?coopText(s):''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):''),cell(m.startedAt?fmtT(m.startedAt):'')]];
+ const c1=[['ConsultationID','상담 번호'],['MatchMode','매칭 방식',0,1],['BuyerNo','바이어 번호'],['CompanyNo','기업 번호',0,1],['MeetingStatus','진행 상태',0,1],['MouUSD','MOU 금액(USD)'],['CoopDirection','희망 거래 형태',0,1],['CoopOtherText','거래 형태별 내용'],['Memo','그 밖의 메모'],['SubmittedAt','제출 시각'],['StartedAt','입력 시작 시각']];
+ const r1=[[cell(m.id),cell(mode,m.mode),cell(m.buyerNo),cell(m.coNo,m.co),cell(s.status,lab(C.STATUS,s.status)),cell(held&&num(s.mou)?num(s.mou):''),cell(held?s.coop.join(', '):'',held?s.coop.map(c=>lab(C.COOP,c)).join(', '):''),cell(held?coopText(s):''),cell(held?s.memo:''),cell(s.submittedAt?(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`)(new Date(s.submittedAt)):''),cell(m.startedAt?fmtT(m.startedAt):'')]];
  const c2=[['LineID','제품 줄 번호',0,1],['ProductNo','제품 번호'],['ProductSource','제품 출처',0,1],['Industry','산업군'],['Discussed','상담 여부'],['DirectUSDTotal','상담 금액(USD)'],['VolumeNote','금액의 근거·조건',1],['TimingCode','예상 구매 기간',0,1]];
  const r2=held?m.products.map(p=>{const l=s.lines[p.no],on=l.discussed,q=on&&num(l.usd)?num(l.usd):'';
   return [cell(m.id+'-'+p.no,p.name),cell(p.no),cell(p.added?'PRODSRC_OnSite':p.src==='사전 요청 제품'?'PRODSRC_PreRequested':'PRODSRC_Registered',p.src),cell(p.ind||m.ind),cell(on?'TRUE':'FALSE',on?'상담함':'상담 안 함'),cell(q),cell(q?l.note:''),cell(on?l.timing:'',on?lab(C.TIMING,l.timing):'')];}):[];
@@ -482,6 +484,9 @@ function vSheet(m,s){
 function pendingInner(){const s=st();if(s.status!=='STATUS_Held')return '';const e=validate(mt(),s);
  return e.length?`<div class="note n-warn"><b>제출 전에 채울 항목 ${e.length}개</b> <span class="en" style="color:inherit">To complete before submitting</span><ul>${e.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`
   :`<div class="note n-info">입력할 것을 모두 채웠습니다. 상담을 마칠 때 제출합니다. 제출한 뒤에도 고칠 수 있습니다.</div>`;}
+function mouTotal(m,s){return m.products.filter(p=>s.lines[p.no].discussed).reduce((a,p)=>a+(num(s.lines[p.no].usd)||0),0);}
+function mouErr(m,s){const v=String(s.mou||'').trim();if(!v)return '';const q=num(v);if(q===null||q<=0)return 'MOU 금액은 0보다 큰 숫자로 입력하세요. 숫자만 입력합니다.';const t=mouTotal(m,s);if(!t)return 'MOU 금액을 적으려면 상담 금액을 먼저 적어 주세요. MOU 금액은 상담 금액 안에 포함됩니다.';if(q>t)return `MOU 금액(US$ ${fmt(q)})이 상담 금액 합계(US$ ${fmt(t)})보다 큽니다. MOU 금액은 상담 금액 안에 포함됩니다.`;return '';}
+function mouMsg(m,s){const v=String(s.mou||'').trim();if(!v)return '';const e=mouErr(m,s);return e?`<div class="note n-crit">${esc(e)}</div>`:`<p class="usdecho">US$ ${fmt(num(v))}</p>`;}
 function validate(m,s){
  const e=[];if(s.status!=='STATUS_Held')return e;
  const disc=m.products.filter(p=>s.lines[p.no].discussed);
@@ -490,6 +495,7 @@ function validate(m,s){
  disc.forEach(p=>{const l=s.lines[p.no];if(!l.usd)return;const q=num(l.usd);
   if(q===null||q<=0){e.push(`${p.name}: 상담 금액은 0보다 큰 숫자로 입력하세요.`);return;}
 });
+ {const me=mouErr(m,s);if(me)e.push(me);}
  if(s.coop.includes('COOP_Other')&&!coopNote(s,'COOP_Other').trim())e.push('희망 거래 형태 기타 내용을 한 줄로 적어 주세요.');
  return e;
 }
@@ -629,6 +635,7 @@ document.addEventListener('input',ev=>{
  if(p[0]==='setup'){setupForm[p[1]]=v;return;}
  if(p[0]==='pick'){pick.q=v;const el=$('k-res');if(el)el.innerHTML=pickResults();return;}
  if(p[0]==='desk'){desk[p[1]]=v;if(p[1]==='q'){keepScroll(render);const el=$('k-q');if(el){el.focus();try{el.setSelectionRange(v.length,v.length);}catch(e){}}}return;}
+ if(p[0]==='mou'){const s=st();s.mou=v;save();const mm=$('mou-msg');if(mm)mm.innerHTML=mouMsg(mt(),s);const pe=$('pending');if(pe)pe.innerHTML=pendingInner();return;}
  if(p[0]==='coopn'){const s=st();(s.coopNotes=s.coopNotes||{})[p[1]]=v;if(p[1]==='COOP_Other')s.coopOther=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();return;}
  if(p[0]==='added'){const a=(st().added||[]).find(x=>x.no===p[1]);if(a){a.name=v;save();const pe=$('pending');if(pe)pe.innerHTML=pendingInner();}return;}
  if(p[0]==='line'){
