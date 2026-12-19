@@ -11,7 +11,7 @@ walk(document.body);
 document.querySelectorAll('svg text').forEach(e=>{if(e.closest('svg[aria-label^="Map of the"]'))return;const k=N(e.textContent);if(D[k]!=null&&!e.children.length)e.textContent=D[k];else e.childNodes.forEach(n=>n.nodeType===3&&tx(n))});
 ['placeholder','aria-label','title','alt'].forEach(a=>document.querySelectorAll('['+a+']').forEach(e=>{if(e.closest('.lgs'))return;const r=D[N(e.getAttribute(a))];if(r!=null)e.setAttribute(a,r)}));
 const t=D[N(document.title)];if(t)document.title=t;const m=document.querySelector('meta[name=description]');if(m&&D[N(m.content)])m.content=D[N(m.content)];
-H.lang=l;
+H.lang=l;document.querySelectorAll('img[data-limg]').forEach(i=>{i.src=i.dataset.limg.replace('{l}',l);if(i.parentElement.tagName==='A')i.parentElement.href=i.src});
 document.querySelectorAll('a[href*="/catalog/"]').forEach(a=>{const u=new URL(a.href,location.href);if(!u.searchParams.has('lang')){u.searchParams.set('lang',l);a.href=u.href}});
 const bn=e=>{const x=/^(\d+) buyer companies(?: interested in (.+))?$/.exec(e.textContent);if(x)e.textContent=x[2]?T.bci.replace('{n}',x[1]).replace('{i}',x[2]):T.bc.replace('{n}',x[1])},
 rs=e=>{const r=D[N(e.textContent)];if(r!=null)e.textContent=r};
